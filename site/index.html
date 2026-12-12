@@ -64,7 +64,18 @@ section.b{padding:36px 0}
 .fo[aria-pressed=true] i::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .fo[aria-pressed=true]{font-weight:600}.fo em{margin-left:auto;font-style:normal;color:var(--mut);font-size:13px}
 .fo[disabled]{opacity:.4;cursor:default}
-@media(max-width:900px){.shop2{grid-template-columns:1fr}.facets{position:static;max-height:none}}
+#fdone{display:none}
+@media(max-width:900px){.shop2{grid-template-columns:1fr;gap:12px}
+.facets{position:static;max-height:none;padding:0 12px}.facets summary{padding:12px 0;font-size:16px}
+.facets summary::after{content:'▾';float:right}.facets details[open] summary::after{content:'▴'}
+#facets{max-height:62vh;overflow:auto;padding-bottom:8px}
+.fg{padding:8px 0}.fg h3{margin:0 0 6px;font-size:11px}
+.fg>div{display:flex;flex-wrap:wrap;gap:6px}
+.fo{width:auto;min-height:36px;padding:0 12px;border:1px solid #cfc5b6;border-radius:18px;background:#fff;font-size:14px;gap:6px}
+.fo i{display:none}.fo em{margin-left:2px;font-size:12px}
+.fo[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.fo[aria-pressed=true] em{color:#ddd}
+#fclr{width:auto!important}
+#fdone{display:block;position:sticky;bottom:0;width:100%;margin-top:8px}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .chip{height:44px;padding:0 16px;border:1px solid #cfc5b6;background:var(--card);border-radius:22px;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -274,7 +285,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <div class="fg" id="fmg"><h3>Môj nákup</h3><div id="fmine" role="group" aria-label="Môj nákup"></div></div>
 <div class="fg" id="fog"><h3>Oxidant</h3><div id="fox" role="group" aria-label="Oxidant"></div></div>
 <div class="fg" id="fug"><h3>Účel starostlivosti</h3><div id="fuc" role="group" aria-label="Účel"></div></div>
-<button type="button" class="btn o s" id="fclr" style="width:100%">Zrušiť všetky filtre</button>
+<button type="button" class="btn o s" id="fclr" style="width:100%">Zrušiť všetky filtre</button><button type="button" class="btn s" id="fdone">Zobraziť produkty</button>
 </div></details></aside><div class="shopmain">
 <div class="chips" id="chips" role="group" aria-label="Značky" hidden></div>
 <div id="brandhint"></div>
@@ -786,7 +797,8 @@ function facets(){
   var uc=[];P.forEach(function(x){ucelOf(x).forEach(function(u){if(uc.indexOf(u)<0)uc.push(u)})});
   fgroup('fuc','fug',uc.map(function(u){return[u,u]}),FU,'u',function(x,v){return ucelOf(x).indexOf(v)>-1});
   var act=(S.brand!=='Všetky'?1:0)+FB.length+FO.length+FU.length+FM.length+(S.cat!=='Všetky'?1:0);
-  $('fcnt').textContent=act?'('+act+' aktívne)':'';$('fclr').hidden=!act}
+  $('fdone').textContent='Zobraziť produkty ('+P.filter(function(x){return fpass(x)}).length+')';$('fcnt').textContent=act?'('+act+' aktívne)':'';$('fclr').hidden=!act}
+$('fdone').onclick=function(){$('fdet').open=false;$('prod').scrollIntoView()};
 $('fclr').onclick=function(){S.brand='Všetky';S.cat='Všetky';FB=[];FO=[];FU=[];FM=[];chips();redrawProducts()};
 if(window.matchMedia&&matchMedia('(max-width:900px)').matches)$('fdet').open=false;
 function cats(){
