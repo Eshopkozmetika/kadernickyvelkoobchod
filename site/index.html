@@ -747,7 +747,7 @@ function drawColors(){
 $('cb').onchange=drawColors;
 
 /* ---------- PROMO ---------- */
-var BS={shades:{},giftMode:'default',giftMap:{},open:false,mod:null};
+var BS={gcat:'Tutto Farby',shades:{},giftMode:'default',giftMap:{},open:false,mod:null};
 function giftValue(m){var t=0;Object.keys(m).forEach(function(id){t+=m[id]*(prod(id).p||0)});return t}
 function drawPromo(){
   var list=$('promolist');
@@ -775,10 +775,11 @@ function drawGifts(){
   var gc=$('gcustom');
   if(BS.giftMode==='custom'){
     var used=giftValue(BS.giftMap);
-    var h='<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Využité: <strong>'+fmt(used)+' €</strong> z '+fmt(PROMO.budget)+' €</span><span class="'+(used>PROMO.budget?'bad':'pill')+'">Zostáva '+fmt(Math.max(0,PROMO.budget-used))+' €</span></div><div class="prog '+(used>PROMO.budget?'over':'')+'" style="margin:6px 0 12px"><i style="width:'+Math.min(100,used/PROMO.budget*100)+'%"></i></div><div class="tw"><table><tbody id="gtb"></tbody></table></div></div>';
+    var h='<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Využité: <strong>'+fmt(used)+' €</strong> z '+fmt(PROMO.budget)+' €</span><span class="'+(used>PROMO.budget?'bad':'pill')+'">Zostáva '+fmt(Math.max(0,PROMO.budget-used))+' €</span></div><div class="prog '+(used>PROMO.budget?'over':'')+'" style="margin:6px 0 12px"><i style="width:'+Math.min(100,used/PROMO.budget*100)+'%"></i></div><label style="display:flex;gap:8px;align-items:center;margin-bottom:8px">Produkty zo skladu, kategória: <select id="gcat">'+['Tutto Farby'].concat(B.filter(function(b){return b!=='Tutto Farby'&&P.some(function(x){return x.b===b&&x.p!==null})})).concat(['Všetky značky']).map(function(b){return '<option'+(b===BS.gcat?' selected':'')+'>'+esc(b)+'</option>'}).join('')+'</select></label><p class="pill" style="margin:0 0 8px">Predvolená je kategória, z ktorej vyberáte farby. Môžete prepnúť na inú. Zásoba sa overí v sklade Veľkoobchod.</p><div class="tw"><table><tbody id="gtb"></tbody></table></div></div>';
     gc.innerHTML=h;
+    $('gcat').onchange=function(){BS.gcat=this.value;drawGifts()};
     var tb=$('gtb');
-    P.filter(function(x){return x.p!==null&&x.b==='HC Laboratory'}).forEach(function(p){
+    P.filter(function(x){return x.p!==null&&(BS.gcat==='Všetky značky'||x.b===BS.gcat)}).forEach(function(p){
       var tr=document.createElement('tr');tr.innerHTML='<td>'+esc(p.n)+'</td><td><strong>'+fmt(p.p)+' €</strong></td><td></td>';
       var q=BS.giftMap[p.id]||0;var w=document.createElement('span');w.className='qty sm';
       var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+p.n);

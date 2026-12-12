@@ -55,6 +55,8 @@ ok(await p.locator('#padd').isDisabled(), '19 z 20 farieb: tlačidlo je neaktív
 await p.locator('#pgrid .sc').first().click();
 ok(!(await p.locator('#padd').isDisabled()), '20 z 20 farieb a predvolený darček: tlačidlo je aktívne');
 await p.check('input[name=gm][value=custom]');
+ok(await p.locator('#gcat').inputValue()==='Tutto Farby' && await p.locator('#gtb tr').count()>5, 'vlastný výber: predvolená kategória Tutto Farby zo skladu');
+await p.selectOption('#gcat','HC Laboratory');
 ok(await p.locator('#padd').isDisabled(), 'vlastný výber bez produktov: tlačidlo je neaktívne');
 const plus = () => p.locator('#gtb button', { hasText: '+' });
 await plus().nth(1).click(); await plus().nth(0).click();
