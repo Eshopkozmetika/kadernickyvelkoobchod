@@ -58,3 +58,7 @@ Zdroj: obrazovky Sklad → produkt (príklad Maria Nila Pure Volume šampón 350
 3. Registrácia a prihlásenie napojené na Adresár, ceny podľa cenníka.
 4. Objednávka do Lovare, faktúry a stav objednávok.
 5. Akcie a balíky, doobjednávanie, ostrá prevádzka.
+
+
+## Pravidlá zobrazenia cien a objednávania
+Pravidlo (viditeľnosť produktu, ceny, objednávanie) sa nastavuje pre **značku** a voliteľne prepíše pre **kategóriu v rámci značky** (napr. ceny oxidantov len pre schválených). Ak kategória nemá vlastné pravidlo, platí pravidlo značky. V ostrej verzii ich drží administrácia Lovare alebo administrácia veľkoobchodu a **server ich vynucuje** (demo ich skrýva len v prehliadači).

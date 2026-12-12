@@ -257,10 +257,14 @@ await p.reload(); await level(2);
 ok(await p.locator('.facets').isVisible() && /Zobrazujem 20 produktov/.test(await txt('#rescnt')), 'filtre sú vľavo a ukazujú počet produktov');
 await p.click('#fbrands .fo:has-text("Tutto Farby")'); await p.click('#fbrands .fo:has-text("HC Laboratory")');
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.b === 'Tutto Farby' || x.b === 'HC Laboratory').length), 'viac značiek naraz (Tutto + HC)');
-await p.fill('#fp0', '10'); await p.fill('#fp1', '13'); await p.press('#fp1', 'Enter'); await p.locator('#fp1').blur();
-ok(await p.locator('#grid .card').count() >= 1 && (await p.locator('#grid .card strong').allInnerTexts()).every(t => { const v = parseFloat(t.replace(',', '.')); return v >= 10 && v <= 13 }), 'filter ceny od–do');
+await p.click('#fox .fo:has-text("6 %")');
+ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.c === 'Oxidanty' && /6\s*%/.test(x.n) && (x.b === 'Tutto Farby' || x.b === 'HC Laboratory')).length), 'filter oxidantu podľa %');
 await p.click('#fclr');
 ok(await p.locator('#grid .card').count() === 20, 'zrušenie filtrov vráti všetky produkty');
+// 21) pravidlo ceny podľa kategórie
+await p.reload(); await level(0);
+ok(await p.evaluate(() => { CR['HC Laboratory||Oleje a séra'] = { price: 'schvalenie' }; return canSeePrice('HC Laboratory', 'Oleje a séra') === false && canSeePrice('HC Laboratory', 'Šampóny') === true; }), 'cena sa dá skryť len pre kategóriu značky');
+await p.evaluate(() => { delete CR['HC Laboratory||Oleje a séra']; });
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
