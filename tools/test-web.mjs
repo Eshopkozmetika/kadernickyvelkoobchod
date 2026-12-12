@@ -152,6 +152,22 @@ await p.locator('#regs tr', { hasText: 'Salón Odporúčaný' }).getByText('Schv
 ok(/Schválený/.test(await txt('#refs')), 'po schválení je odporúčanie Schválený');
 await p.locator('#refs tr', { hasText: 'Salón Odporúčaný' }).getByText('Prvá objednávka zaplatená').click();
 ok(/Odmena pripísaná/.test(await txt('#refs')), 'po zaplatení sa odmena pripíše');
+// 12) druhá akcia: 15 farieb + 3 zadarmo, úprava v administrácii
+await p.reload(); await level(2); await go('promo');
+ok(await p.locator('#promolist [data-pid]').count() === 2, 'v akciách sú dve karty');
+await p.click('#promolist [data-pid="tutto-15"]');
+await p.fill('#pgrid input[type=text]', '6-2 x15'); await p.click('#pgrid .btn.s');
+ok(await p.locator('#padd').isDisabled(), '15 farieb bez farieb zadarmo: tlačidlo neaktívne');
+await p.fill('#fgrid input[type=text]', '7.6 x3'); await p.click('#fgrid .btn.s');
+ok(!(await p.locator('#padd').isDisabled()), '15 + 3 zadarmo: tlačidlo aktívne');
+await p.click('#padd');
+const ol = await p.evaluate(() => orderLines().map(x => [x.typ, x.qty, x.spolu, x.zlava, x.akcia]));
+ok(ol.filter(x => x[0] === 'darček').reduce((a, x) => a + x[1], 0) === 3 && ol.filter(x => x[0] === 'darček').every(x => x[2] === 0 && x[3] === 100), '3 farby zadarmo sú riadky za 0 € so zľavou 100 %');
+ok(ol.filter(x => x[0] === 'platená').reduce((a, x) => a + x[1], 0) === 15 && ol.every(x => /tutto-15/.test(x[4])), '15 platených farieb a všetky riadky nesú označenie akcie');
+await go('admin');
+await p.selectOption('#ap-sel', 'tutto-15'); await p.fill('#ap-f', '2'); await p.press('#ap-f', 'Tab');
+await go('promo');
+ok(/2 farby/.test(await txt('#promolist')), 'zmena v administrácii sa prejaví v akciách');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
