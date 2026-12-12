@@ -205,6 +205,23 @@ await p.click('#hq [data-hp="tutto-15"], [data-hp="tutto-15"]');
 ok(/15 farieb \+ 3 zadarmo/.test(await txt('#builder')) && /Vyberte 3 farby zadarmo/.test(await txt('#builder')), 'tlačidlo 15+3 na úvode otvorí zostavovač 15+3');
 await go('colors');
 ok(await p.locator('#fm .cl').first().isVisible() && /\d/.test(await p.locator('#fm .cl').first().innerText()), 'v tabuľke odtieňov sú vľavo viditeľné základné čísla riadkov');
+// 16) odporúčanie e-mailom a kupón 20 € od nákupu 150 €
+await p.reload(); await level(2);
+ok(/20,00 €/.test(await txt('#myrefs').catch(() => '') + await p.locator('body').innerText()) && /od 150,00 €/.test(await p.locator('body').innerText()), 'odporúčanie: odmena 20 € a uplatnenie od 150 € sú vidieť');
+await p.fill('#inv-em', 'zle'); await p.click('#invsend');
+ok(/platný e-mail/.test(await txt('#invmsg')), 'pozvánka vyžaduje platný e-mail');
+await p.fill('#inv-em', 'kolega@salon.sk'); await p.click('#invsend');
+ok(/odošle na kolega@salon.sk/.test(await txt('#invmsg')) && /Pozvánka odoslaná/.test(await txt('#myrefs')), 'pozvánka s kódom sa odošle e-mailom a eviduje');
+ok(/UIVANY-7K2/.test(await p.locator('#invprev').textContent()), 'e-mail obsahuje zľavový kód');
+await p.evaluate(() => { REFS[0].st = 'Odmena pripísaná'; });
+await p.click('#btiles .btile:has-text("HC Laboratory")');
+const oil2 = p.locator('#grid .card', { hasText: 'Arganový olej' });
+await oil2.getByText('Do košíka').click(); await oil2.locator('input[type=number]').fill('3'); await oil2.locator('input[type=number]').press('Tab');
+await p.click('#dshow'); await p.click('#cksum [data-w]');
+ok(/150,00 €/.test(await txt('#cpmsg')) , 'odmena sa pri nákupe pod 150 € neuplatní');
+await go('shop'); await p.locator('#grid .card', { hasText: 'Arganový olej' }).locator('input[type=number]').fill('6'); await p.locator('#grid .card', { hasText: 'Arganový olej' }).locator('input[type=number]').press('Tab');
+await p.click('#dshow'); await p.click('#cksum [data-w]');
+ok(await p.evaluate(() => { const z = orderLines().filter(x => x.typ === 'zľava'); return z.length === 1 && z[0].spolu === -20; }), 'odmena 20 € sa uplatní pri nákupe od 150 € ako riadok so zľavou');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
