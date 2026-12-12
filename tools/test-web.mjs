@@ -168,6 +168,18 @@ await go('admin');
 await p.selectOption('#ap-sel', 'tutto-15'); await p.fill('#ap-f', '2'); await p.press('#ap-f', 'Tab');
 await go('promo');
 ok(/2 farby/.test(await txt('#promolist')), 'zmena v administrácii sa prejaví v akciách');
+// 13) pokladňa: doručenie, platba, odporúčania, odoslanie
+await p.reload(); await level(2); await p.click('#btiles .btile:has-text("Tutto")');
+await p.locator('#grid .card').nth(1).getByText('Do košíka').click(); await p.click('#dshow');
+ok(await p.locator('#upgrid .up').count() > 0, 'pokladňa ponúka odporúčané produkty (upsell)');
+ok(await p.locator('input[name=dlv]').count() === 3 && await p.locator('input[name=pay]').count() >= 3, 'pokladňa ponúka výber doručenia a platby');
+await p.check('input[name=dlv][value=osobne]');
+ok(await p.locator('#o-shop').count() === 1 && await p.locator('input[name=pay][value=dobierka]').count() === 0 || await p.locator('input[name=pay][value=dobierka]').isDisabled(), 'osobný odber: výber predajne, bez dobierky');
+await p.check('input[name=dlv][value=packeta]');
+await p.click('#osend');
+ok(/výdajné miesto/i.test(await txt('#oerr')) && /podmienk/i.test(await txt('#oerr')), 'odoslanie vyžaduje výdajné miesto a súhlas');
+await p.fill('#o-pick', 'Test výdajňa'); await p.press('#o-pick', 'Tab'); await p.check('#o-ok'); await p.click('#osend');
+ok(/UKAZKA-/.test(await txt('#odone')), 'objednávka sa odošle (ukážka)');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

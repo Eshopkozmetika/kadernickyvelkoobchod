@@ -116,6 +116,29 @@ tr.gift td{background:#eef5ee}
 .prog.full i{background:var(--ok)}
 .prog.over i{background:var(--bad)}
 .promo{display:flex;flex-direction:column;gap:10px}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.ckmain{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cksum{position:sticky;top:76px;margin:0}
+@media(max-width:960px){.ck{grid-template-columns:1fr}.cksum{position:static}}
+.ckh{font-size:22px;margin:0 0 12px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid #cfc5b6;border-radius:8px;padding:12px;background:#fff;cursor:pointer}
+.opt.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(138,100,48,.18)}
+.opt.off{opacity:.55;cursor:not-allowed}
+.opt input{width:20px;height:20px;margin-top:2px}
+.opt .pr{margin-left:auto;white-space:nowrap;font-weight:600}
+.ckf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ckf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.ckf input,.ckx input,.ckx select{width:100%}
+.ckx{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ckx label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.up{border:1px solid #e3dccf;border-radius:8px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.up .im{height:90px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut)}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cl .pill{display:block;font-size:12px}
+.sr{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
+.sr.t{font-size:18px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
 .dock{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:12px 0;z-index:5}
 .dock .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .cartp{background:var(--card);color:var(--ink);border-radius:6px;padding:16px;margin-bottom:12px;max-height:50vh;overflow:auto}
@@ -266,23 +289,19 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 
 <!-- AUDIT -->
 <section id="s-cart"><div class="wrap" style="padding-bottom:48px">
-<h1 style="margin:24px 0 4px">Košík a objednávka</h1><p class="pill" style="margin:0 0 16px">Ukážka – nič sa naozaj neodošle.</p>
+<h1 style="margin:24px 0 4px">Košík a objednávka</h1><p class="pill" style="margin:0 0 16px">Ukážka – nič sa naozaj neodošle. Ceny dopravy a poplatkov doplní administrácia.</p>
 <div id="cartempty" hidden><p>Košík je prázdny.</p><button class="btn" type="button" id="cartback">Pokračovať v nákupe</button></div>
-<div id="cartwrap"><div class="cartp" id="cartp" style="max-height:none"></div>
-<div id="chk" style="background:var(--card);border-radius:6px;padding:16px;margin:16px 0">
-<h2 style="margin:0 0 12px;font-size:20px">Údaje k objednávke</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
-<label>Salón / firma<input id="o-firm" value="Salón U Ivany" style="width:100%"></label>
-<label>IČO<input id="o-ico" value="[IČO]" style="width:100%"></label>
-<label>Dodacia adresa<input id="o-adr" value="[adresa salónu]" style="width:100%"></label>
-<label>Telefón<input id="o-tel" value="[telefón]" style="width:100%"></label>
-<label>Doprava<select id="o-dop" style="width:100%"><option>Kuriér</option><option>Osobný odber</option></select></label>
-<label>Platba<select id="o-pla" style="width:100%"><option>Faktúra so splatnosťou</option><option>Dobierka</option><option>Platba vopred</option></select></label>
+<div id="cartwrap" class="ck"><div class="ckmain">
+<div class="box"><h2 class="ckh">1. Váš košík</h2><div class="cartp" id="cartp" style="max-height:none;padding:0"></div><button class="btn o s" type="button" id="cartback2" style="margin-top:12px">← Pokračovať v nákupe</button></div>
+<div class="box" id="upsell" hidden><h2 class="ckh">Odporúčame k vašej objednávke</h2><p class="pill" id="upwhy" style="margin:0 0 12px"></p><div class="ups" id="upgrid"></div></div>
+<div class="box"><h2 class="ckh">2. Doručenie</h2><div class="opts" id="dlv"></div><div id="dlvx"></div></div>
+<div class="box"><h2 class="ckh">3. Platba</h2><div class="opts" id="pay"></div></div>
+<div class="box"><h2 class="ckh">4. Údaje salónu</h2>
+<div class="ckf"><label>Salón / firma<input id="o-firm" value="Salón U Ivany"></label><label>IČO<input id="o-ico" value="[IČO]"></label><label>Kontaktná osoba<input id="o-os" value="[meno]"></label><label>Telefón<input id="o-tel" value="[telefón]"></label><label>E-mail<input id="o-em" value="[e-mail]"></label><label>Fakturačná adresa<input id="o-fa" value="[adresa salónu]"></label></div>
+<label style="display:block;margin-top:12px">Poznámka k objednávke<textarea id="o-note" rows="2" style="width:100%"></textarea></label>
+<label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="o-ok" style="width:20px;height:20px;margin-top:2px"><span>Súhlasím s obchodnými podmienkami a spracovaním osobných údajov <span class="pill">(pracovné znenie)</span></span></label></div>
 </div>
-<label style="display:block;margin-top:12px">Poznámka<textarea id="o-note" rows="2" style="width:100%"></textarea></label>
-<p class="pill" style="margin:8px 0">Ceny dopravy a splatnosť sa doplnia z administrácie [doplniť].</p>
-<button class="btn g" type="button" id="osend">Odoslať objednávku (ukážka)</button>
-<div id="odone" class="ok" hidden style="margin-top:12px;font-weight:600"></div></div></div>
+<aside class="cksum box" id="cksum"></aside></div>
 </div></section>
 <section id="s-audit"><div class="wrap aud" style="padding-bottom:48px" id="auditbox"></div></section>
 
@@ -413,22 +432,78 @@ function orderPreview(){
   h+='</tbody><tfoot><tr><td colspan="6"><strong>Spolu</strong></td><td colspan="2"><strong>'+fmt(tot)+' €</strong></td></tr></tfoot></table></div><p class="pill" style="margin:8px 0 0">Darčeky a bonusy idú ako samostatné riadky za 0,00 € (zľava 100 %), aby sklad odpísal kusy a účtovníctvo sedelo. Podmienky akcie pri odoslaní znova overí server podľa pravidla v administrácii.</p></details>';
   return h;
 }
+var DLV={kurier:{n:'Kuriér na adresu salónu',d:'Doručenie na adresu, zvyčajne do 1–2 pracovných dní.',c:'[cena dopravy]'},packeta:{n:'Výdajné miesto (Packeta)',d:'Vyzdvihnutie na výdajnom mieste alebo v boxe podľa vášho výberu.',c:'[cena dopravy]'},osobne:{n:'Osobný odber na predajni',d:'Pripravíme na odber v sklade Veľkoobchod alebo v predajni Hair Clinic. Pošleme vám e-mail, keď bude hotovo.',c:'0,00 €'}};
+var PAY={faktura:{n:'Faktúra so splatnosťou',d:'Pre schválené salóny. Splatnosť a limit nastavuje administrácia.',f:'[splatnosť]',need2:true},prevod:{n:'Bankový prevod vopred',d:'Pošleme platobné údaje, tovar vydáme po úhrade.',f:'0,00 €'},karta:{n:'Platba kartou online',d:'Bezpečná platba kartou cez platobnú bránu.',f:'0,00 €'},dobierka:{n:'Dobierka',d:'Platba kuriérovi pri prevzatí.',f:'[poplatok]',no:'osobne'},pri_odbere:{n:'Platba pri osobnom odbere',d:'Hotovosť alebo karta na predajni.',f:'0,00 €',only:'osobne'}};
+S.dlv='kurier';S.pay='prevod';S.pick='';S.shop='Sklad Veľkoobchod';
+function payAllowed(k){var o=PAY[k];if(o.only&&o.only!==S.dlv)return false;if(o.no&&o.no===S.dlv)return false;if(o.need2&&S.level<2)return false;return true}
+function upsellItems(){
+  var inCart={},brands={},hasShade=false;
+  Object.keys(S.cart).forEach(function(k){inCart[k]=1;var m=S.cart[k].meta;if(m&&(m.kind==='bundle'||m.kind==='shade'))hasShade=true;var x=prod(k);if(x)brands[x.b]=1});
+  if(hasShade)brands['Tutto Farby']=1;
+  var c=P.filter(function(x){return x.p!==null&&!inCart[x.id]&&canOrder(x.b)&&canSeePrice(x.b)});
+  var sc=function(x){var v=0;if(hasShade&&x.b==='Tutto Farby'&&/Oxidanty|Korektory|Pomôcky/.test(x.c))v=3;else if(brands[x.b])v=2;return v};
+  var l=c.filter(function(x){return sc(x)>0}).sort(function(a,b){return sc(b)-sc(a)}).slice(0,4);
+  return{items:l,why:hasShade?'K farbám sa hodia oxidanty, korektory a pomôcky, ktoré kaderníci dokupujú najčastejšie.':'Produkty z rovnakej značky ako máte v košíku.'};
+}
+function ckUI(){
+  /* doručenie */
+  var dh='';Object.keys(DLV).forEach(function(k){var o=DLV[k];dh+='<label class="opt'+(S.dlv===k?' on':'')+'"><input type="radio" name="dlv" value="'+k+'"'+(S.dlv===k?' checked':'')+'><span><strong>'+o.n+'</strong><br><span class="pill">'+o.d+'</span></span><span class="pr">'+o.c+'</span></label>'});
+  $('dlv').innerHTML=dh;
+  var x='';
+  if(S.dlv==='kurier')x='<div class="ckx"><label>Dodacia adresa<input id="o-adr" value="[adresa salónu]"></label><label>Kontakt pre kuriéra (telefón)<input id="o-ktel" value="[telefón]"></label></div>';
+  else if(S.dlv==='packeta')x='<div class="ckx"><label>Mesto alebo PSČ<input id="o-pm" placeholder="napr. mesto alebo PSČ"></label><label>Vybrané výdajné miesto<input id="o-pick" value="'+esc(S.pick)+'" placeholder="[výdajné miesto z Packeta]"></label></div><p class="pill" style="margin:8px 0 0">Na ostrom webe sa tu otvorí mapa výdajných miest Packeta a vybrané miesto sa uloží do objednávky.</p>';
+  else x='<div class="ckx"><label>Predajňa na odber<select id="o-shop"><option'+(S.shop==='Sklad Veľkoobchod'?' selected':'')+'>Sklad Veľkoobchod</option><option'+(S.shop==='Hair Clinic'?' selected':'')+'>Hair Clinic</option></select></label><div class="pill" style="align-self:end">Adresa a otváracie hodiny: [doplniť]. Tovar je rezervovaný podľa skladu.</div></div>';
+  $('dlvx').innerHTML=x;
+  /* platba */
+  if(!payAllowed(S.pay))S.pay=Object.keys(PAY).filter(payAllowed)[0];
+  var ph='';Object.keys(PAY).forEach(function(k){var o=PAY[k],ok=payAllowed(k);if(o.only&&!ok)return;ph+='<label class="opt'+(S.pay===k?' on':'')+(ok?'':' off')+'"><input type="radio" name="pay" value="'+k+'"'+(S.pay===k?' checked':'')+(ok?'':' disabled')+'><span><strong>'+o.n+'</strong><br><span class="pill">'+(ok?o.d:(o.need2?'Dostupné po schválení salónu.':'Pri tomto doručení nie je dostupné.'))+'</span></span><span class="pr">'+o.f+'</span></label>'});
+  $('pay').innerHTML=ph;
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=dlv]'),function(r){r.onchange=function(){S.dlv=r.value;ckUI()}});
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=pay]'),function(r){r.onchange=function(){S.pay=r.value;ckUI()}});
+  if($('o-pick'))$('o-pick').onchange=function(){S.pick=this.value};
+  if($('o-shop'))$('o-shop').onchange=function(){S.shop=this.value};
+  /* súhrn */
+  var c=cartTotals(),bs=bonusState();
+  var h='<h2 class="ckh">Zhrnutie</h2><div class="sr"><span>Tovar ('+c.n+' ks) s DPH</span><strong>'+fmt(c.t)+' €</strong></div><div class="sr"><span class="pill">Tovar bez DPH</span><span class="pill">'+fmt(c.t/1.23)+' €</span></div>';
+  h+='<div class="sr"><span>Doprava: '+DLV[S.dlv].n+'</span><strong>'+DLV[S.dlv].c+'</strong></div>';
+  h+='<div class="sr"><span>Platba: '+PAY[S.pay].n+'</span><strong>'+PAY[S.pay].f+'</strong></div>';
+  if(S.bonus)h+='<div class="sr"><span>Uvítací bonus</span><strong>vybraný</strong></div>';
+  else if(bs&&!bs.ok)h+='<div class="sr"><span class="pill">Do uvítacieho bonusu chýba</span><strong>'+fmt(bs.missing)+' €</strong></div>';
+  h+='<div class="sr t"><span>Spolu za tovar</span><span>'+fmt(c.t)+' €</span></div><p class="pill" style="margin:6px 0 12px">K tomu sa pripočíta doprava a poplatok podľa výberu, ak sú v administrácii nastavené. Doprava zdarma od [hranica] €.</p>';
+  h+='<button class="btn g" type="button" id="osend" style="width:100%">Odoslať objednávku (ukážka)</button><div id="oerr" class="bad" style="margin-top:8px"></div><div id="odone" class="ok" hidden style="margin-top:12px;font-weight:600"></div>';
+  $('cksum').innerHTML=h;
+  $('osend').onclick=sendOrder;
+}
+function sendOrder(){
+  var c=cartTotals();if(!c.n)return;var er=[];
+  if(!$('o-ok').checked)er.push('Potvrďte súhlas s obchodnými podmienkami.');
+  if(S.dlv==='packeta'&&!(S.pick||'').trim())er.push('Vyberte výdajné miesto.');
+  if(S.dlv==='kurier'&&$('o-adr')&&!$('o-adr').value.trim())er.push('Vyplňte dodaciu adresu.');
+  $('oerr').textContent=er.join(' ');$('odone').hidden=true;
+  if(er.length)return;
+  $('odone').hidden=false;$('odone').textContent='Objednávka (ukážka) č. UKAZKA-'+(Date.now()%100000)+': '+orderLines().length+' riadkov pre sklad a účtovníctvo, tovar '+fmt(c.t)+' €, doručenie: '+DLV[S.dlv].n+(S.dlv==='osobne'?' ('+S.shop+')':'')+', platba: '+PAY[S.pay].n+'. Do Lovare by sa teraz odoslala. Nič sa naozaj neodoslalo.';
+}
 function cartUI(){
   var c=cartTotals();
   $('cn').textContent=c.n;$('ct').textContent=fmt(c.t);$('dn').textContent=c.n+' ks';$('dt').textContent=fmt(c.t)+' €';
   $('dock').hidden=c.n===0||CUR==='cart';$('cartempty').hidden=c.n>0;$('cartwrap').hidden=c.n===0;
   var ks=Object.keys(S.cart);
-  
-  var h='<ul>';ks.forEach(function(k){var l=S.cart[k];h+='<li><div><strong>'+esc(l.name)+'</strong>'+(l.detail?'<br><span class="pill">'+esc(l.detail)+'</span>':'')+'</div><div style="white-space:nowrap">'+l.qty+' × '+(l.unit?fmt(l.unit)+' €':'[CENA]')+' <button type="button" class="btn o s" data-rm="'+esc(k)+'" style="height:32px;padding:0 10px;margin-left:8px">Odobrať</button></div></li>'});
   var bs=bonusState();if(!bs||!bs.ok)S.bonus=null;
   $('dbonus').textContent=bs?(bs.ok?(S.bonus?'· uvítací bonus vybraný':'· vyberte uvítací bonus'):'· do uvítacieho bonusu chýba '+fmt(bs.missing)+' €'):'';
-  $('cartp').innerHTML=h+'</ul>'+(bs?bonusPanel(bs):'')+orderPreview();
+  var h='';ks.forEach(function(k){var l=S.cart[k],bun=l.meta&&l.meta.kind==='bundle';
+    h+='<div class="cl"><div><strong>'+esc(l.name)+'</strong>'+(l.detail?'<span class="pill">'+esc(l.detail)+'</span>':'')+'</div><div class="qc" data-q="'+esc(k)+'">'+(bun?'1 balík':'')+'</div><div style="white-space:nowrap"><strong>'+fmt(l.qty*(l.unit||0))+' €</strong></div><button type="button" class="btn o s" data-rm="'+esc(k)+'" style="height:32px;padding:0 10px">Odobrať</button></div>'});
+  $('cartp').innerHTML=h+(bs?bonusPanel(bs):'')+orderPreview();
+  Array.prototype.forEach.call($('cartp').querySelectorAll('[data-q]'),function(d){var k=d.getAttribute('data-q'),l=S.cart[k];if(!(l.meta&&l.meta.kind==='bundle'))d.appendChild(stepperEl(k,l.name,l.unit,l.detail,true))});
   Array.prototype.forEach.call($('cartp').querySelectorAll('input[name=wb]'),function(r){r.onchange=function(){S.bonus=r.value;cartUI()}});
   Array.prototype.forEach.call($('cartp').querySelectorAll('[data-rm]'),function(b){b.onclick=function(){delete S.cart[b.getAttribute('data-rm')];cartUI();redrawProducts()}});
+  /* odporúčania */
+  var u=upsellItems();$('upsell').hidden=!u.items.length||!c.n;$('upwhy').textContent=u.why;
+  var g=$('upgrid');g.innerHTML='';
+  u.items.forEach(function(x){var d=document.createElement('div');d.className='up';d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><strong>'+esc(x.n)+'</strong><span class="pill">'+esc(x.b)+'</span><span><strong>'+fmt(x.p)+' €</strong></span>';var b=document.createElement('button');b.type='button';b.className='btn s';b.textContent='Pridať do objednávky';b.onclick=function(){setLine(x.id,x.n,x.p,qtyOf(x.id)+1,x.b)};d.appendChild(b);g.appendChild(d)});
+  ckUI();
 }
 $('dshow').onclick=$('cartb').onclick=function(){go('cart')};
-$('cartback').onclick=function(){go('shop')};
-$('osend').onclick=function(){var c=cartTotals();if(!c.n)return;$('odone').hidden=false;$('odone').textContent='Objednávka (ukážka) č. UKAZKA-'+(Date.now()%100000)+' by sa teraz odoslala do Lovare: '+orderLines().length+' riadkov, spolu '+fmt(c.t)+' €. Nič sa naozaj neodoslalo.'};
+$('cartback').onclick=$('cartback2').onclick=function(){go('shop')};
 $('dc').onclick=function(){S.cart={};cartUI();redrawProducts()};
 $('go').onclick=function(){go('cart');setTimeout(function(){$('chk').scrollIntoView()},0)};
 
