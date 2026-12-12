@@ -105,6 +105,16 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 .p1{background:#f3d9c9;color:#6b2d0c}.p2{background:#f1e6c6;color:#5c4408}.p3{background:#dfe8d6;color:#2f4a1f}
 .f1 h3{font-size:17px;margin-bottom:4px}.f1 p{margin:0;font-size:15px;color:var(--mut)}
 .note{background:#e8dfd1;border-radius:6px;padding:14px 18px;font-size:14px;margin-top:16px}
+#ov{position:fixed;inset:0;background:rgba(28,26,31,.55);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+#ov[hidden]{display:none}
+.dlg{background:var(--card);border-radius:8px;max-width:560px;width:100%;padding:24px}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.fld label{font-size:13px;font-weight:600}
+.fld input,.fld textarea{height:44px;padding:0 12px;border:1px solid #cfc5b6;border-radius:4px;font:inherit;background:#fff;width:100%}
+.fld textarea{height:84px;padding:10px 12px;resize:vertical}
+.fld .err{font-size:12px;color:var(--bad);min-height:0}
+.fld input.bad{border-color:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
 @media(max-width:560px){.f1{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -125,7 +135,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 
 <header class="s"><div class="wrap">
 <div class="logo">Kadernícky<br>veľkoobchod</div>
-<form class="search" id="sf" role="search"><label for="q" style="position:absolute;left:-9999px">Hľadať</label><input id="q" type="search" placeholder="Hľadať produkt, značku alebo odtieň (7.1)" autocomplete="off"><button class="btn" type="submit">Hľadať</button></form>
+<form class="search" id="sf" role="search"><label for="q" style="position:absolute;left:-9999px">Hľadať</label><input id="q" type="search" placeholder="Hľadať produkt alebo odtieň (7.1)" autocomplete="off"><button class="btn" type="submit">Hľadať</button></form>
 <button class="btn g" id="qob" type="button">Rýchla objednávka</button>
 <div id="acct" style="font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
 <button class="btn o s" id="cartb" type="button" aria-expanded="false">Košík <span id="cn" style="margin:0 4px">0</span>ks · <span id="ct" style="margin-left:4px">0,00</span>&nbsp;€</button>
@@ -192,6 +202,9 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <p style="margin:0;color:var(--mut);max-width:780px">Pri každej značke sa nastavuje zvlášť, kto vidí produkt, kto vidí cenu a kto môže objednať. Zmena sa hneď prejaví v obchode. Hore si môžete zvoliť „Zobraziť ako“.</p></div>
 <div class="tw" style="margin-top:20px"><table><thead><tr><th>Značka</th><th>Viditeľnosť produktov</th><th>Viditeľnosť cien</th><th>Objednávanie</th><th>Cenník</th></tr></thead><tbody id="rules"></tbody></table></div>
 <div class="note">Dôležité: toto je len ukážka v prehliadači. V reálnom e-shope musí oprávnenia kontrolovať server. Chránené ceny sa nesmú posielať neprihlásenému návštevníkovi ani v skrytom texte, dátach stránky, vyhľadávaní či exportoch. To isté platí aj pri akciách a odporúčaných produktoch.</div>
+<h2 style="font-size:26px;margin:32px 0 12px">Registrácie salónov</h2>
+<div class="tw"><table><thead><tr><th>Salón</th><th>IČO</th><th>Kontakt</th><th>Stav</th><th>Cenník</th><th>Akcia</th></tr></thead><tbody id="regs"></tbody></table></div>
+<p class="pill" style="margin:8px 0 0">Prvé dva riadky sú ukážkové. Salón, ktorý zaregistrujete cez formulár v obchode, sa tu objaví hneď.</p>
 <h2 style="font-size:26px;margin:32px 0 12px">Nastavenie akcie</h2>
 <div class="box" style="max-width:720px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
 <div><label for="ap-n" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Počet farieb v balíku</label><input class="n" id="ap-n" type="number" min="5" max="50" value="20" style="width:100%"></div>
@@ -206,6 +219,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 
 </div>
 
+<div id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"></div></div>
 <div class="dock" id="dock" hidden><div class="wrap" style="display:block"><div class="cartp" id="cartp" hidden></div><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div aria-live="polite"><strong id="dn">0 ks</strong> · <span id="dt">0,00 €</span> <span style="color:#d9d3ca;font-size:13px">(ukážka)</span></div><div style="display:flex;gap:8px"><button class="btn o s" id="dshow" type="button" style="color:#fff;border-color:#fff">Zobraziť košík</button><button class="btn o s" id="dc" type="button" style="color:#fff;border-color:#fff">Vyprázdniť</button><button class="btn s g" id="go" type="button">Prejsť k objednávke</button></div></div></div></div>
 <footer class="f"><div class="wrap">Kadernícky veľkoobchod · Jégeho 10, Bratislava · Po–Pi 10:00–16:00 · 0917 963 024 · info@hairclinic.sk</div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -295,8 +309,8 @@ function acctUI(){
   if(S.level===0)a.innerHTML='<button class="btn o s" type="button" id="alog">Prihlásiť sa</button><button class="btn s" type="button" id="areg">Zaregistrovať salón</button>';
   else if(S.level===1)a.innerHTML='Salón U Ivany<br><span class="pill">Účet čaká na overenie</span>';
   else a.innerHTML='Salón U Ivany<br><span class="ok" style="font-size:13px">Schválený kaderník</span>';
-  if($('alog'))$('alog').onclick=function(){toast('Tu sa otvorí prihlásenie (ukážka). Prepnite hore na „Čakajúci účet“.')};
-  if($('areg'))$('areg').onclick=function(){toast('Tu sa otvorí registrácia salónu (ukážka).')};
+  if($('alog'))$('alog').onclick=function(){openLogin()};
+  if($('areg'))$('areg').onclick=function(){openReg()};
 }
 function bannerUI(){
   var b=$('statebanner');
@@ -323,8 +337,8 @@ function homeUI(){
   } else {
     A.innerHTML='';
     V.innerHTML='<section class="hero"><div style="flex:1 1 400px"><span class="eyebrow">Pre kaderníctva a salóny</span><h1>Profesionálna vlasová kozmetika za veľkoobchodné ceny</h1><p style="font-size:18px;color:var(--mut);max-width:540px;margin:0 0 24px">Značky ako Revox, Fanola, Joico, Olaplex či HC Laboratory na jednom mieste. Ceny a objednávanie sa odomknú po schválení vášho salónu.</p><div style="display:flex;gap:12px;flex-wrap:wrap">'+(S.level===0?'<button class="btn" id="hreg" type="button">Zaregistrovať salón</button><button class="btn o" id="hlog" type="button">Prihlásiť sa</button>':'<span class="pill">Registrácia odoslaná. Čakáme na overenie.</span>')+'</div></div><div class="ph">Hlavná fotografia – produkty alebo salón</div></section><h2 style="font-size:26px;margin-bottom:12px">Ako získate profesionálny cenník</h2><div class="steps"><div><h3 style="font-size:17px;margin-bottom:4px">Zaregistrujete salón</h3><p style="margin:0;font-size:14px;color:var(--mut)">Údaje o salóne a živnosti.</p></div><div><h3 style="font-size:17px;margin-bottom:4px">Overíme účet</h3><p style="margin:0;font-size:14px;color:var(--mut)">Schvaľujeme každý salón.</p></div><div><h3 style="font-size:17px;margin-bottom:4px">Uvidíte svoje ceny</h3><p style="margin:0;font-size:14px;color:var(--mut)">Cenník podľa vašej skupiny.</p></div></div>';
-    if($('hreg'))$('hreg').onclick=function(){toast('Tu sa otvorí registrácia salónu (ukážka).')};
-    if($('hlog'))$('hlog').onclick=function(){toast('Tu sa otvorí prihlásenie (ukážka).')};
+    if($('hreg'))$('hreg').onclick=function(){openReg()};
+    if($('hlog'))$('hlog').onclick=function(){openLogin()};
   }
 }
 function repeatOrder(){
@@ -365,7 +379,7 @@ function accessCell(x,td,card){
   if(!seep){
     var s=document.createElement('span');s.className='pill';s.textContent=lockMsg(x.b);
     td.appendChild(s);
-    if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať salón';b.onclick=function(){toast('Tu sa otvorí registrácia salónu (ukážka).')};td.appendChild(b)}
+    if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať salón';b.onclick=function(){openReg()};td.appendChild(b)}
     return;
   }
   var st=document.createElement('strong');st.style.fontSize=card?'19px':'15px';st.textContent=price;td.appendChild(st);
@@ -388,7 +402,7 @@ function redrawProducts(){
     var tr=document.createElement('tr');tr.innerHTML='<td>'+esc(x.n)+'</td><td>'+esc(x.b)+'</td><td></td><td></td>';
     var priceTd=tr.children[2],actTd=tr.children[3];
     var seep=canSeePrice(x.b);
-    if(!seep){priceTd.innerHTML='<span class="pill">'+esc(lockMsg(x.b))+'</span>';if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať salón';b.onclick=function(){toast('Tu sa otvorí registrácia salónu (ukážka).')};actTd.appendChild(b)}}
+    if(!seep){priceTd.innerHTML='<span class="pill">'+esc(lockMsg(x.b))+'</span>';if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať salón';b.onclick=function(){openReg()};actTd.appendChild(b)}}
     else{priceTd.innerHTML='<strong>'+(x.p===null?'[CENA]':fmt(x.p)+' €')+'</strong>';
       if(!canOrder(x.b))actTd.innerHTML='<span class="pill">Objednávanie po schválení</span>';
       else if(x.p!==null)actTd.appendChild(stepperEl(x.id,x.n,x.p,x.b))}
@@ -590,6 +604,7 @@ function promoState(){
 /* ---------- ADMIN ---------- */
 function selOpts(map,val){return Object.keys(map).map(function(k){return '<option value="'+k+'"'+(k===val?' selected':'')+'>'+map[k]+'</option>'}).join('')}
 function adminUI(){
+  regsUI();
   var tb=$('rules');tb.innerHTML='';
   B.forEach(function(b){
     var r=RULES[b];var tr=document.createElement('tr');
@@ -628,6 +643,68 @@ f('p1','Preplnená navigácia','16 položiek v jednej úrovni (10 značiek a 6 k
 f('p2','Dlhá hlavička a neaktuálny blog','Kontaktný riadok bol jeden dlhý reťazec. Jediný článok blogu je z roku 2022.')+
 f('p3','Chýbajú dôkazy dôveryhodnosti','Žiadne referencie ani certifikáty distribúcie značiek.');
 function f(p,h,t){return '<div class="f1"><span class="pr '+p+'">'+(p==='p1'?'VYSOKÁ':p==='p2'?'STREDNÁ':'NÍZKA')+'</span><div><h3>'+h+'</h3><p>'+t+'</p></div></div>'}
+
+
+/* ---------- REGISTRÁCIA A PRIHLÁSENIE ---------- */
+var REG={status:'none',data:null,list:'Salónny'};
+var SAMPLE_REGS=[{salon:'Salón Krása (ukážka)',ico:'[IČO]',contact:'info@krasa.example',status:'pending',list:'Salónny'},{salon:'Kaderníctvo Lucia (ukážka)',ico:'[IČO]',contact:'lucia@example.com',status:'pending',list:'Salónny'}];
+function openDlg(html){$('dlg').innerHTML=html;$('ov').hidden=false;var f=$('dlg').querySelector('input,button');if(f)f.focus()}
+function closeDlg(){$('ov').hidden=true;$('dlg').innerHTML=''}
+$('ov').onclick=function(e){if(e.target===$('ov'))closeDlg()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ov').hidden)closeDlg()});
+function setLevel(n){S.level=n;Array.prototype.forEach.call($('viewseg').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',+x.getAttribute('data-l')===n)});renderAll()}
+function openReg(){
+  if(REG.status==='pending'){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Registrácia už prebehla</h2><p>Váš účet čaká na overenie. Po schválení sa vám zobrazí cenník.</p><button class="btn" type="button" id="dx">Zavrieť</button>');$('dx').onclick=closeDlg;return}
+  var fields=[['salon','Názov salónu','text',1],['ico','IČO','text',1],['osoba','Kontaktná osoba','text',1],['email','E-mail','email',1],['tel','Telefón','tel',1],['adr','Adresa prevádzky','text',1]];
+  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Zaregistrovať salón</h2><p class="pill" style="margin:0 0 16px">Profesionálny cenník sa sprístupní po overení. Overenie robíme ručne pred každým schválením.</p><form id="rf" novalidate><div class="two">';
+  fields.forEach(function(f){h+='<div class="fld"><label for="r-'+f[0]+'">'+f[1]+'</label><input id="r-'+f[0]+'" type="'+f[2]+'" autocomplete="off"><span class="err" id="e-'+f[0]+'"></span></div>'});
+  h+='</div><div class="fld"><label for="r-pozn">Poznámka (nepovinné)</label><textarea id="r-pozn"></textarea></div><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:6px"><input type="checkbox" id="r-ok" style="width:20px;height:20px;margin-top:1px"><span>Súhlasím so spracovaním údajov na účely overenia salónu.</span></label><span class="err" id="e-ok" style="font-size:12px;color:var(--bad);display:block;margin-bottom:12px"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Odoslať registráciu</button><button class="btn o" type="button" id="rx">Zrušiť</button></div></form>';
+  openDlg(h);
+  $('rx').onclick=closeDlg;
+  $('rf').onsubmit=function(e){
+    e.preventDefault();var ok=true,d={};
+    fields.forEach(function(f){var el=$('r-'+f[0]),v=el.value.trim(),er=$('e-'+f[0]);d[f[0]]=v;var bad=!v||(f[2]==='email'&&!/^\S+@\S+\.\S+$/.test(v));el.className=bad?'bad':'';er.textContent=bad?(f[2]==='email'&&v?'Zadajte platný e-mail.':'Vyplňte toto pole.'):'';if(bad)ok=false});
+    if(!$('r-ok').checked){$('e-ok').textContent='Súhlas je potrebný.';ok=false}else $('e-ok').textContent='';
+    if(!ok){var b=$('dlg').querySelector('input.bad');if(b)b.focus();return}
+    REG.status='pending';REG.data=d;closeDlg();setLevel(1);adminUI();toast('Registrácia odoslaná. Účet čaká na overenie.');
+  };
+}
+function openLogin(){
+  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Prihlásenie</h2><p class="pill" style="margin:0 0 16px">Ukážka: heslo sa neoveruje. Prihlásiť sa dá len salón, ktorý ste zaregistrovali.</p><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div></form>';
+  openDlg(h);$('lx').onclick=closeDlg;
+  $('lf').onsubmit=function(e){
+    e.preventDefault();
+    if(REG.status==='none'){$('l-err').textContent='Účet neexistuje. Najprv zaregistrujte salón.';return}
+    closeDlg();setLevel(REG.status==='approved'?2:1);toast(REG.status==='approved'?'Prihlásený schválený kaderník.':'Prihlásený. Účet čaká na overenie.');
+  };
+}
+function regsUI(){
+  var tb=$('regs');tb.innerHTML='';
+  var rows=SAMPLE_REGS.map(function(r,i){return {k:'s'+i,salon:r.salon,ico:r.ico,contact:r.contact,status:r.status,list:r.list}});
+  if(REG.data)rows.push({k:'me',salon:REG.data.salon,ico:REG.data.ico,contact:REG.data.email,status:REG.status,list:REG.list});
+  rows.forEach(function(r){
+    var tr=document.createElement('tr');
+    var st=r.status==='approved'?'<span class="ok">Schválený</span>':r.status==='rejected'?'<span class="bad">Zamietnutý</span>':'<span class="pill">Čaká na overenie</span>';
+    tr.innerHTML='<td><strong>'+esc(r.salon)+'</strong></td><td>'+esc(r.ico)+'</td><td>'+esc(r.contact)+'</td><td>'+st+'</td><td></td><td></td>';
+    var sel=document.createElement('select');sel.setAttribute('aria-label','Cenník: '+r.salon);LST.forEach(function(x){var o=document.createElement('option');o.textContent=x;if(x===r.list)o.selected=true;sel.appendChild(o)});
+    sel.onchange=function(){if(r.k==='me')REG.list=sel.value;else SAMPLE_REGS[+r.k.slice(1)].list=sel.value};
+    tr.children[4].appendChild(sel);
+    var act=tr.children[5];
+    if(r.status==='pending'){
+      var ap=document.createElement('button');ap.className='btn s';ap.type='button';ap.textContent='Schváliť';
+      var rj=document.createElement('button');rj.className='btn o s';rj.type='button';rj.textContent='Zamietnuť';rj.style.marginLeft='6px';
+      ap.onclick=function(){
+        if(r.k==='me'){REG.status='approved';REG.list=sel.value;if(S.level===1)setLevel(2);toast('Salón schválený. Zákazník vidí cenník: '+REG.list+'.')}
+        else{SAMPLE_REGS[+r.k.slice(1)].status='approved';toast('Salón schválený (ukážka).')}
+        regsUI()};
+      rj.onclick=function(){
+        if(r.k==='me')REG.status='rejected';else SAMPLE_REGS[+r.k.slice(1)].status='rejected';
+        regsUI();toast('Registrácia zamietnutá.')};
+      act.appendChild(ap);act.appendChild(rj);
+    }
+    tb.appendChild(tr);
+  });
+}
 
 /* ---------- INIT ---------- */
 function renderAll(){acctUI();bannerUI();homeUI();chips();redrawProducts();adminUI();cartUI();if(CUR==='promo')drawPromo();if(CUR==='colors')drawColors()}

@@ -60,6 +60,28 @@ ok(/Akcia: 20 farieb/.test(await txt('#cartp') + await p.locator('#cartp').inner
 // 7) návštevník nevidí akcie
 await level(0); await go('promo'); await p.click('#pstart');
 ok(/pre schválených kaderníkov/.test(await txt('#promolist') + (await p.locator('#builder').innerText())), 'návštevník nemôže zostaviť balík');
+
+// 8) registrácia salónu -> overenie -> schválenie v administrácii
+await p.reload(); 
+await p.click('#areg');
+await p.click('#rf button[type=submit]');
+ok(/Vyplňte toto pole/.test(await txt('#dlg')) && /Súhlas je potrebný/.test(await txt('#dlg')), 'prázdny formulár ukáže chyby');
+await p.fill('#r-salon','Salón Test'); await p.fill('#r-ico','12345678'); await p.fill('#r-osoba','Jana Test');
+await p.fill('#r-email','zle'); await p.fill('#r-tel','0900111222'); await p.fill('#r-adr','Hlavná 1, Bratislava'); await p.check('#r-ok');
+await p.click('#rf button[type=submit]');
+ok(/platný e-mail/.test(await txt('#dlg')), 'neplatný e-mail je odmietnutý');
+await p.fill('#r-email','jana@example.com'); await p.click('#rf button[type=submit]');
+ok(/čaká na overenie/.test(await txt('#statebanner')), 'po registrácii účet čaká na overenie');
+ok(await p.locator('#ov').isHidden(), 'formulár sa zavrel');
+await go('admin');
+ok(/Salón Test/.test(await txt('#regs')), 'salón je v administrácii medzi registráciami');
+await p.locator('#regs tr', { hasText: 'Salón Test' }).getByText('Schváliť').click();
+await go('shop');
+ok(/doplniť zásoby/i.test(await txt('#homeA')), 'po schválení vidí zákazník pohľad schváleného kaderníka');
+// prihlásenie: bez registrácie chyba
+await p.reload(); await p.click('#alog');
+await p.fill('#l-e','x@y.sk'); await p.click('#lf button[type=submit]');
+ok(/Účet neexistuje/.test(await txt('#dlg')), 'prihlásenie bez registrácie ukáže chybu');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
