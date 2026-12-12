@@ -280,6 +280,12 @@ await p.locator('#rowsv .prow', { hasText: 'Thermo Protect' }).locator('h3').cli
 ok(/Thermo Protect/.test(await txt('#prodv h1')), 'kliknutie na riadok otvorí detail');
 // 23) dátum dodania +2 pracovné dni
 ok(await p.evaluate(() => dlvDate('2026-12-12T10:00:00') === '15. 12.' && dlvDate('2026-12-18T10:00:00') === '22. 12.' && dlvDate('2026-12-22T10:00:00') === '28. 12.'), 'dodanie: +2 pracovné dni, bez víkendov a sviatkov');
+// 24) odhlásenie a môj účet
+await p.reload(); await level(2);
+await p.click('.acm summary'); await p.click('#amy');
+ok(/Môj účet/.test(await txt('#dlg')) && /UIVANY-7K2/.test(await txt('#dlg')), 'Môj účet ukáže údaje salónu a odporúčací kód');
+await p.click('#acx'); await p.click('.acm summary'); await p.click('#aout');
+ok(await p.locator('#alog').isVisible(), 'odhlásenie vráti tlačidlo Prihlásiť sa');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
