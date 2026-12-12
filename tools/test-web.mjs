@@ -233,6 +233,12 @@ ok(/1 ks/.test(await txt('#cn').then(() => p.locator('#dn').innerText())), 'z de
 ok(await p.locator('#prel .up').count() >= 1, 'detail ponúka ďalšie produkty značky');
 await p.click('#pb1');
 ok(await p.locator('#grid .card').count() >= 1 && /Tabuľka|Karty/.test(await p.locator('body').innerText()), 'drobienková navigácia vedie späť na značku');
+// 18) množstvo na karte pred pridaním
+await p.reload(); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")');
+const c1 = p.locator('#grid .card', { hasText: 'Thermo Protect' });
+await c1.getByRole('button', { name: /Viac/ }).click(); await c1.getByRole('button', { name: /Viac/ }).click();
+await c1.getByText('Do košíka').click();
+ok(/3 ks/.test(await txt('#dn')), 'na karte sa dá zvoliť množstvo pred pridaním (3 ks)');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

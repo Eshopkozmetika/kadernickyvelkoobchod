@@ -116,6 +116,11 @@ tr.gift td{background:#eef5ee}
 .prog.full i{background:var(--ok)}
 .prog.over i{background:var(--bad)}
 .promo{display:flex;flex-direction:column;gap:10px}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
+.card .row>strong:first-child{flex:1 0 100%}
+.card .row .qty{flex:0 0 auto}
+.card .row .qty button{width:34px}.card .row .qty input{width:38px}
+.card .row .btn.s{flex:1 1 auto;justify-content:center}
 .pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
 @media(max-width:820px){.pd{grid-template-columns:1fr}}
 .pd .big{aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mut);overflow:hidden}
@@ -749,8 +754,17 @@ function accessCell(x,td,card){
   var st=document.createElement('strong');st.style.fontSize=card?'19px':'15px';st.textContent=price;td.appendChild(st);
   if(!ord){var s2=document.createElement('span');s2.className='pill';s2.textContent=S.level===0?'Objednávanie po schválení':'Objednávanie po overení účtu';td.appendChild(s2);return}
   if(x.p===null){return}
-  if(qtyOf(x.id)){td.appendChild(stepperEl(x.id,x.n,x.p,x.b))}
-  else{var a=document.createElement('button');a.className='btn s';a.type='button';a.textContent='Do košíka';a.onclick=function(){setLine(x.id,x.n,x.p,1,x.b)};td.appendChild(a)}
+  if(qtyOf(x.id)){if(card){var vk=document.createElement('span');vk.className='pill';vk.textContent='V košíku:';td.appendChild(vk)}td.appendChild(stepperEl(x.id,x.n,x.p,x.b))}
+  else if(card){
+    var q=1,w=document.createElement('span');w.className='qty';
+    var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+x.n);
+    var i=document.createElement('input');i.type='number';i.min=1;i.value=1;i.setAttribute('aria-label','Množstvo pred pridaním: '+x.n);
+    var pl=document.createElement('button');pl.type='button';pl.textContent='+';pl.setAttribute('aria-label','Viac: '+x.n);
+    function sync(v){q=Math.max(1,Math.min(999,v||1));i.value=q}
+    m.onclick=function(){sync(q-1)};pl.onclick=function(){sync(q+1)};i.onchange=function(){sync(parseInt(i.value,10))};
+    w.appendChild(m);w.appendChild(i);w.appendChild(pl);td.appendChild(w);
+    var a=document.createElement('button');a.className='btn s';a.type='button';a.textContent='Do košíka';a.onclick=function(){setLine(x.id,x.n,x.p,qtyOf(x.id)+q,x.b)};td.appendChild(a)}
+  else{var a2=document.createElement('button');a2.className='btn s';a2.type='button';a2.textContent='Do košíka';a2.onclick=function(){setLine(x.id,x.n,x.p,1,x.b)};td.appendChild(a2)}
 }
 function redrawProducts(){
   cats();
@@ -765,7 +779,7 @@ function redrawProducts(){
   l.forEach(function(x){
     var d=document.createElement('article');d.className='card';
     var pp=per100(x);
-    d.innerHTML='<div class="im lnk" data-open="'+x.id+'">'+imgTag(x.im,x.n)+'</div><p class="brand">'+esc(x.b.toUpperCase())+' · '+esc(x.c)+'</p><h3 class="lnk" data-open="'+x.id+'">'+esc(x.n)+'</h3><p class="pill" style="margin:0">Kód: '+esc(codeOf(x))+(pp&&canSeePrice(x.b)?' · '+pp.txt:'')+'</p><button type="button" class="btn o s" data-open="'+x.id+'" style="align-self:flex-start">Detail produktu</button>';
+    d.innerHTML='<div class="im lnk" data-open="'+x.id+'">'+imgTag(x.im,x.n)+'</div><p class="brand">'+esc(x.b.toUpperCase())+' · '+esc(x.c)+'</p><h3 class="lnk" data-open="'+x.id+'">'+esc(x.n)+'</h3><p class="pill" style="margin:0">Kód: '+esc(codeOf(x))+(pp&&canSeePrice(x.b)?' · '+pp.txt:'')+'</p>'+((PX[x.id]||{}).desc?'<p style="margin:0;font-size:13px;color:var(--mut)">'+esc(PX[x.id].desc.slice(0,90))+(PX[x.id].desc.length>90?'…':'')+'</p>':'')+'<button type="button" class="btn o s" data-open="'+x.id+'" style="align-self:flex-start">Detail produktu</button>';
     Array.prototype.forEach.call(d.querySelectorAll('[data-open]'),function(e){e.onclick=function(){openProd(x.id)}});
     var r=document.createElement('div');r.className='row';accessCell(x,r,true);d.appendChild(r);g.appendChild(d);
     var tr=document.createElement('tr');tr.innerHTML='<td><span class="lnk" data-open="'+x.id+'"><strong>'+esc(x.n)+'</strong></span><br><span class="pill">Kód: '+esc(codeOf(x))+(per100(x)&&canSeePrice(x.b)?' · '+per100(x).txt:'')+'</span></td><td>'+esc(x.b)+'</td><td></td><td></td>';tr.querySelector('[data-open]').onclick=function(){openProd(x.id)};
