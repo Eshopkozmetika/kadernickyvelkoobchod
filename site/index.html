@@ -117,7 +117,9 @@ tr.gift td{background:#eef5ee}
 .prog.over i{background:var(--bad)}
 .promo{display:flex;flex-direction:column;gap:10px}
 .card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
-.card .row>strong:first-child{flex:1 0 100%}
+.card .row>strong:first-child{flex:0 0 auto;font-size:24px}
+.card .row>.per100{flex:1 1 auto;font-size:13px;color:var(--mut)}
+.card.lnk{cursor:pointer}.card.lnk:hover{box-shadow:0 4px 18px rgba(0,0,0,.1)}
 .card .row .qty{flex:0 0 auto}
 .card .row .qty button{width:34px}.card .row .qty input{width:38px}
 .card .row .btn.s{flex:1 1 auto;justify-content:center}
@@ -779,9 +781,13 @@ function redrawProducts(){
   l.forEach(function(x){
     var d=document.createElement('article');d.className='card';
     var pp=per100(x);
-    d.innerHTML='<div class="im lnk" data-open="'+x.id+'">'+imgTag(x.im,x.n)+'</div><p class="brand">'+esc(x.b.toUpperCase())+' · '+esc(x.c)+'</p><h3 class="lnk" data-open="'+x.id+'">'+esc(x.n)+'</h3><p class="pill" style="margin:0">Kód: '+esc(codeOf(x))+(pp&&canSeePrice(x.b)?' · '+pp.txt:'')+'</p>'+((PX[x.id]||{}).desc?'<p style="margin:0;font-size:13px;color:var(--mut)">'+esc(PX[x.id].desc.slice(0,90))+(PX[x.id].desc.length>90?'…':'')+'</p>':'')+'<button type="button" class="btn o s" data-open="'+x.id+'" style="align-self:flex-start">Detail produktu</button>';
-    Array.prototype.forEach.call(d.querySelectorAll('[data-open]'),function(e){e.onclick=function(){openProd(x.id)}});
-    var r=document.createElement('div');r.className='row';accessCell(x,r,true);d.appendChild(r);g.appendChild(d);
+    d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><p class="brand">Kód: '+esc(codeOf(x))+'</p><h3>'+esc(x.n)+'</h3>';
+    d.className='card lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
+    d.onclick=function(e){if(e.target.closest('button,input,a'))return;openProd(x.id)};
+    d.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();openProd(x.id)}};
+    var r=document.createElement('div');r.className='row';accessCell(x,r,true);
+    var st=r.querySelector('strong');if(st&&pp&&canSeePrice(x.b)){var pl=document.createElement('span');pl.className='per100';pl.textContent=pp.txt;st.after(pl);st.classList.add('big')}
+    d.appendChild(r);g.appendChild(d);
     var tr=document.createElement('tr');tr.innerHTML='<td><span class="lnk" data-open="'+x.id+'"><strong>'+esc(x.n)+'</strong></span><br><span class="pill">Kód: '+esc(codeOf(x))+(per100(x)&&canSeePrice(x.b)?' · '+per100(x).txt:'')+'</span></td><td>'+esc(x.b)+'</td><td></td><td></td>';tr.querySelector('[data-open]').onclick=function(){openProd(x.id)};
     var priceTd=tr.children[2],actTd=tr.children[3];
     var seep=canSeePrice(x.b);

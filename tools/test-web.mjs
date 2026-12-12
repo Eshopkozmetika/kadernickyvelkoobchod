@@ -226,7 +226,7 @@ ok(await p.evaluate(() => { const z = orderLines().filter(x => x.typ === 'zľava
 await p.reload(); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")');
 const c0 = p.locator('#grid .card', { hasText: 'Arganový olej' });
 ok(/Kód: HC7001/.test(await c0.innerText()) && /26,00 € \/ 100 ml/.test(await c0.innerText()), 'karta ukazuje kód výrobku a cenu za 100 ml');
-await c0.getByText('Detail produktu').click();
+await c0.locator('h3').click();
 ok(/Arganový olej hydratačný 100 ml/.test(await txt('#prodv h1')) && /HC7001/.test(await txt('#prodv')) && /26,00 €/.test(await txt('#prodv')) && /bez DPH/.test(await txt('#prodv')), 'detail produktu: názov, kód, cena s DPH a bez DPH');
 await p.locator('#pbuy').getByText('Do košíka').click();
 ok(/1 ks/.test(await txt('#cn').then(() => p.locator('#dn').innerText())), 'z detailu sa dá pridať do košíka');
@@ -241,7 +241,7 @@ await c1.getByText('Do košíka').click();
 ok(/3 ks/.test(await txt('#dn')), 'na karte sa dá zvoliť množstvo pred pridaním (3 ks)');
 // 19) tlačidlá v detaile: obľúbené, rýchly nákup, poslať známemu
 await p.reload(); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")');
-await p.locator('#grid .card', { hasText: 'Thermo Protect' }).getByText('Detail produktu').click();
+await p.locator('#grid .card', { hasText: 'Thermo Protect' }).locator('h3').click();
 await p.click('#pfav');
 ok(/V obľúbených/.test(await txt('#pfav')) && await p.evaluate(() => (LISTS['Obľúbené produkty'] || []).length === 1), 'do obľúbených sa produkt uloží ako zoznam');
 await p.click('#psend');
