@@ -14,7 +14,7 @@ const level = n => p.click(`#viewseg [data-l="${n}"]`);
 const go = k => p.click(`#menu [data-go="${k}"]`);
 
 // 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
-ok(await p.locator('#grid .card').count() === 18, 'návštevník vidí 18 produktov');
+ok(await p.locator('#grid .card').count() === 20, 'návštevník vidí 20 produktov');
 ok(/Profesionálna cena po schválení/.test(await txt('#grid')), 'uzamknutá cena má text „po schválení účtu“');
 ok(/12,00 €/.test(await txt('#grid')), 'verejná cena HC Laboratory je viditeľná');
 // 2) čakajúci účet
@@ -24,9 +24,9 @@ ok(/čaká na overenie/.test(await txt('#statebanner')), 'čakajúci účet vid�
 await go('admin');
 await p.selectOption('select[aria-label="Viditeľnosť produktov: Nevitaly"]', 'opravnene');
 await go('shop');
-ok(await p.locator('#grid .card').count() === 17, 'produkt skrytý pravidlom značky');
+ok(await p.locator('#grid .card').count() === 19, 'produkt skrytý pravidlom značky');
 await level(2);
-ok(await p.locator('#grid .card').count() === 18, 'schválený kaderník vidí aj skryté produkty');
+ok(await p.locator('#grid .card').count() === 20, 'schválený kaderník vidí aj skryté produkty');
 // 4) košík a množstvo
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).getByText('Do košíka').click();
 await go('shop');
@@ -106,7 +106,7 @@ await p.reload();
 await p.click('#cats button:has-text("Šampóny")');
 ok(await p.locator('#grid .card').count() === 1, 'filter Zameranie: Šampóny ukáže 1 produkt');
 await p.click('#cats button:has-text("Všetky")');
-ok(await p.locator('#grid .card').count() === 18, 'Všetky zameranie vráti 18 produktov');
+ok(await p.locator('#grid .card').count() === 20, 'Všetky zameranie vráti 20 produktov');
 
 // 10) úvodná stránka schváleného kaderníka: akcie, značky, zoznamy, posledná objednávka
 await p.reload(); await level(2); await go('shop');
@@ -180,6 +180,23 @@ await p.click('#osend');
 ok(/výdajné miesto/i.test(await txt('#oerr')) && /podmienk/i.test(await txt('#oerr')), 'odoslanie vyžaduje výdajné miesto a súhlas');
 await p.fill('#o-pick', 'Test výdajňa'); await p.press('#o-pick', 'Tab'); await p.check('#o-ok'); await p.click('#osend');
 ok(/UKAZKA-/.test(await txt('#odone')), 'objednávka sa odošle (ukážka)');
+// 14) darček od sumy, kupón, odmena za odporúčanie
+await p.reload(); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")');
+const oil = p.locator('#grid .card', { hasText: 'Arganový olej' });
+await oil.getByText('Do košíka').click(); await oil.locator('input[type=number]').fill('3'); await oil.locator('input[type=number]').press('Tab');
+await p.click('#dshow');
+ok(/chýba/.test(await txt('#cartp')) && await p.locator('input[name=tg]').count() === 0, 'pod hranicou sa darček len avizuje (chýba suma)');
+await go('shop'); await p.locator('#grid .card', { hasText: 'Arganový olej' }).locator('input[type=number]').fill('4'); await p.locator('#grid .card', { hasText: 'Arganový olej' }).locator('input[type=number]').press('Tab');
+await p.click('#dshow');
+ok(await p.locator('input[name=tg]').count() === 3, 'od hranice sa dá vybrať darček (3 možnosti)');
+await p.check('input[name=tg]:first-of-type');
+ok(await p.evaluate(() => orderLines().some(x => x.akcia === 'darcek-k-objednavke' && x.spolu === 0 && x.zlava === 100)), 'darček od sumy je riadok za 0 € so zľavou 100 %');
+await p.fill('#o-cp', 'ukazka10'); await p.click('#cpgo');
+ok(await p.evaluate(() => { const z = orderLines().filter(x => x.typ === 'zľava'); return z.length === 1 && Math.abs(z[0].spolu + 10.4) < 0.001; }), 'kupón UKAZKA10 dá 10 % zľavu ako samostatný riadok');
+await p.fill('#o-cp', 'neexistuje'); await p.click('#cpgo');
+ok(/nenašiel/.test(await txt('#cpmsg')), 'neplatný kupón dá chybu');
+await p.evaluate(() => { REFS[0].st = 'Odmena pripísaná'; cartUI(); });
+ok(await p.locator('#cksum [data-w]').count() === 1, 'odmena za odporúčanie sa objaví ako kupón v pokladni');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
