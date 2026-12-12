@@ -286,6 +286,12 @@ await p.click('.acm summary'); await p.click('#amy');
 ok(/Môj účet/.test(await txt('#dlg')) && /UIVANY-7K2/.test(await txt('#dlg')), 'Môj účet ukáže údaje salónu a odporúčací kód');
 await p.click('#acx'); await p.click('.acm summary'); await p.click('#aout');
 ok(await p.locator('#alog').isVisible(), 'odhlásenie vráti tlačidlo Prihlásiť sa');
+// 25) hlas a skener
+await p.reload(); await level(2);
+ok(await p.locator('#qmic').isVisible() && await p.locator('#qscan').isVisible(), 'v hľadaní je tlačidlo hlasu a skenera');
+await p.click('#qscan');
+await p.fill('#scanin', 'HC7001'); await p.click('#scanf button[type=submit]');
+ok(await p.locator('#grid .card').count() === 1 && /Arganový olej/.test(await txt('#grid')), 'kód zadaný v skeneri nájde produkt podľa kódu');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

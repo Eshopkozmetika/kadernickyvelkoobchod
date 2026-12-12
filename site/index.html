@@ -33,6 +33,10 @@ header.s .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padd
 .search{flex:1 1 240px;display:flex;position:relative}
 .search input{flex:1;min-width:0;height:52px;border:1px solid #cfc5b6;border-right:0;border-radius:4px 0 0 4px;padding:0 16px;font:inherit;font-size:16px;background:#fff}
 .search .btn{height:52px;border-radius:0 4px 4px 0}
+.search .sbtn{width:48px;height:52px;border:1px solid #cfc5b6;border-left:0;background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.search .sbtn:hover{background:#f4eee2}.search .sbtn.on{background:#b3261e;color:#fff;border-color:#b3261e}
+.search input{border-right:0}
+.scanv{width:100%;max-height:50vh;background:#000;border-radius:6px}
 nav.m{background:var(--card);border-bottom:1px solid var(--line)}
 nav.m .wrap{display:flex;flex-wrap:wrap;gap:0 24px}
 nav.m button{height:48px;padding:0;border:0;background:none;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);border-bottom:3px solid transparent}
@@ -249,7 +253,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 
 <header class="s"><div class="wrap">
 <div class="logo">Kadernícky<br>veľkoobchod</div>
-<form class="search" id="sf" role="search"><label for="q" style="position:absolute;left:-9999px">Hľadať</label><input id="q" type="search" placeholder="Hľadať produkt alebo odtieň (7-6)" autocomplete="off"><button class="btn" type="submit">Hľadať</button></form>
+<form class="search" id="sf" role="search"><label for="q" style="position:absolute;left:-9999px">Hľadať</label><input id="q" type="search" placeholder="Hľadať produkt alebo odtieň (7-6)" autocomplete="off"><button class="sbtn" type="button" id="qmic" aria-label="Hľadať hlasom" title="Hľadať hlasom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="sbtn" type="button" id="qscan" aria-label="Skenovať čiarový kód" title="Skenovať čiarový kód"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h2M18 4h2a1 1 0 0 1 1 1v2M21 17v2a1 1 0 0 1-1 1h-2M6 20H4a1 1 0 0 1-1-1v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg></button><button class="btn" type="submit">Hľadať</button></form>
 <button class="btn g" id="qob" type="button">Rýchla objednávka</button>
 <div id="acct" style="font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
 <button class="btn o s" id="cartb" type="button" aria-expanded="false">Košík <span id="cn" style="margin:0 4px">0</span>ks · <span id="ct" style="margin-left:4px">0,00</span>&nbsp;€</button>
@@ -821,7 +825,7 @@ function cats(){
     fOpt(box,c,n,S.cat===c,function(){S.cat=c;redrawProducts()})
   });
 }
-function plist(){return P.filter(function(x){return fpass(x)&&(x.n+' '+x.b).toLowerCase().indexOf(S.q.toLowerCase())>-1})}
+function plist(){return P.filter(function(x){return fpass(x)&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().indexOf(S.q.toLowerCase().trim())>-1})}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
   var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+name);
@@ -911,6 +915,37 @@ function redrawProducts(){
   if(CUR==='prod')drawProd();
 }
 $('vr').onclick=function(){S.view='rows';redrawProducts()};$('vg').onclick=function(){S.view='group';redrawProducts()};$('vc').onclick=function(){S.view='cards';redrawProducts()};$('vq').onclick=function(){S.view='table';redrawProducts()};
+/* hlasové hľadanie */
+(function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
+  $('qmic').onclick=function(){
+    if(!SR){toast('Hlasové hľadanie tento prehliadač nepodporuje. Skúste Chrome alebo Edge.');return}
+    if(rec){rec.stop();return}
+    try{rec=new SR();rec.lang='sk-SK';rec.interimResults=false;rec.maxAlternatives=1}catch(e){toast('Hlasové hľadanie sa nepodarilo spustiť.');rec=null;return}
+    $('qmic').classList.add('on');toast('Počúvam… povedzte názov, značku alebo kód.');
+    rec.onresult=function(ev){var t=ev.results[0][0].transcript.replace(/[.!?]+$/,'');$('q').value=t;S.q=t;go('shop');redrawProducts();$('prod').scrollIntoView();toast('Hľadám: „'+t+'“')};
+    rec.onerror=function(ev){toast(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Prehliadač nemá povolený mikrofón.':'Hlas sa nepodarilo rozpoznať, skúste znova.')};
+    rec.onend=function(){$('qmic').classList.remove('on');rec=null};
+    try{rec.start()}catch(e){rec=null;$('qmic').classList.remove('on')}};
+})();
+/* skenovanie čiarového kódu */
+function scanDlg(){
+  var stream=null,timer=null,done=false;
+  function stop(){done=true;if(timer)clearInterval(timer);if(stream)stream.getTracks().forEach(function(t){t.stop()})}
+  function use(code){stop();closeDlg();$('q').value=code;S.q=code;go('shop');redrawProducts();$('prod').scrollIntoView();var n=plist().length;toast(n?'Načítaný kód '+code+': nájdených produktov '+n+'.':'Kód '+code+' sa v katalógu nenašiel.')}
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Skenovať čiarový kód</h2><p class="pill" style="margin:0 0 12px">Namierte kameru na čiarový kód produktu (EAN). Alebo kód zadajte ručne.</p><div id="scanbox"><video id="scanv" class="scanv" playsinline muted hidden></video><p class="pill" id="scanmsg" style="margin:8px 0"></p></div><form id="scanf" novalidate style="display:flex;gap:8px;margin-top:8px"><input id="scanin" type="text" inputmode="numeric" placeholder="kód výrobku alebo EAN" style="flex:1;height:44px;border:1px solid #cfc5b6;border-radius:4px;padding:0 12px;font:16px Inter,sans-serif"><button class="btn s" type="submit">Hľadať kód</button></form><div style="margin-top:12px"><button class="btn o" type="button" id="scanx">Zavrieť</button></div>');
+  $('scanx').onclick=function(){stop();closeDlg()};
+  $('scanf').onsubmit=function(e){e.preventDefault();var v=$('scanin').value.trim();if(v)use(v)};
+  var msg=$('scanmsg');
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='Skenovanie kamerou tento prehliadač nepodporuje. Použite Chrome alebo Edge, prípadne kód zadajte ručne.';return}
+  var det;try{det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','upc_a','qr_code']})}catch(e){msg.textContent='Skener sa nepodarilo spustiť. Zadajte kód ručne.';return}
+  msg.textContent='Žiadam o prístup ku kamere…';
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(st){
+    if(done){st.getTracks().forEach(function(t){t.stop()});return}
+    stream=st;var v=$('scanv');v.hidden=false;v.srcObject=st;v.play();msg.textContent='Hľadám kód…';
+    timer=setInterval(function(){if(v.readyState<2)return;det.detect(v).then(function(r){if(r.length&&!done)use(r[0].rawValue)}).catch(function(){})},400);
+  }).catch(function(){msg.textContent='Kamera nie je dostupná alebo nie je povolená. Kód zadajte ručne.'});
+}
+$('qscan').onclick=scanDlg;
 $('sf').onsubmit=function(e){e.preventDefault();S.q=$('q').value;redrawProducts();$('prod').scrollIntoView()};
 $('q').oninput=function(){S.q=this.value;redrawProducts()};
 
