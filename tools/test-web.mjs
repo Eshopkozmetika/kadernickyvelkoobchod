@@ -116,6 +116,33 @@ await p.locator('#lists .lcard', { hasText: 'Môj test' }).getByText('Vložiť d
 ok(await p.evaluate(() => Object.values(S.cart)[0].qty) === 2, 'zoznam sa vloží do košíka');
 await p.click('#repeat');
 ok(/Vložiť do košíka/.test(await txt('#repeatres')), 'posledná objednávka je tlačidlo s kontrolou zmien');
+
+// 11) uvítací bonus pri prvej objednávke (od 50 €, s akciou od vyššej hodnoty) a odporúčanie
+await p.reload(); await level(2); await p.check('#firstchk'); await go('shop');
+await p.click('#btiles .btile:has-text("HC Laboratory")');
+await p.locator('#grid .card', { hasText: 'Arganový šampón' }).getByText('Do košíka').click();
+await p.click('#dshow');
+ok(/chýba 38,00 €/.test(await txt('#cartp')), 'bonus: pri 12 € chýba 38,00 € do 50 €');
+await p.locator('#grid .card', { hasText: 'Arganový šampón' }).locator('input[type=number]').fill('5');
+await p.locator('#grid .card', { hasText: 'Arganový šampón' }).locator('input[type=number]').press('Tab');
+ok(/Vyberte si svoj uvítací bonus/.test(await txt('#cartp')), 'bonus: pri 60 € sa ponúkne výber bonusu');
+await p.check('input[name=wb][value=ship]');
+await p.evaluate(() => { document.getElementById('opv').open = true; });
+ok(/Uvítací bonus: Doprava zdarma/.test(await txt('#opv')), 'bonus ide do objednávky ako riadok za 0 €');
+ok(await p.locator('#opv tr.gift').count() === 1, 'bonus je riadok s darčekovým štýlom');
+ok(/chýba|vyberte|bonus/i.test(await txt('#dbonus')) || (await txt('#dbonus')) !== '', 'ukazovateľ bonusu v košíku');
+await p.check('#firstchk'); await p.uncheck('#firstchk');
+ok(!/uvítací bonus/i.test(await txt('#cartp')), 'bez prvej objednávky sa bonus neponúka');
+// odporúčanie: registrácia s kódom, schválenie, zaplatenie => odmena
+await p.reload(); await p.click('#areg');
+for (const [k, v] of [['salon','Salón Odporúčaný'],['ico','111'],['osoba','A'],['email','a@b.sk'],['tel','1'],['adr','x'],['ref','uivany-7k2']]) await p.fill('#r-' + k, v);
+await p.check('#r-ok'); await p.click('#rf button[type=submit]');
+await go('admin');
+ok(/Salón Odporúčaný/.test(await txt('#refs')) && /Registrovaný/.test(await txt('#refs')), 'odporúčanie je v administrácii (Registrovaný)');
+await p.locator('#regs tr', { hasText: 'Salón Odporúčaný' }).getByText('Schváliť').click();
+ok(/Schválený/.test(await txt('#refs')), 'po schválení je odporúčanie Schválený');
+await p.locator('#refs tr', { hasText: 'Salón Odporúčaný' }).getByText('Prvá objednávka zaplatená').click();
+ok(/Odmena pripísaná/.test(await txt('#refs')), 'po zaplatení sa odmena pripíše');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
