@@ -1,0 +1,66 @@
+// Test webu v prehliadači: pravidlá značiek, pohľady, rýchla objednávka, tabuľka farieb, akcia s darčekom.
+import { chromium } from 'playwright';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const url = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site/index.html');
+const launch = process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME, args: ['--no-sandbox'] } : {};
+const b = await chromium.launch(launch);
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/fonts\.g/.test(m.text()) && errs.push(m.text()));
+let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'CHYBA') + ' ' + m); if (!c) fails++; };
+await p.goto(url);
+const txt = s => p.locator(s).innerText();
+const level = n => p.click(`#viewseg [data-l="${n}"]`);
+const go = k => p.click(`#menu [data-go="${k}"]`);
+
+// 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
+ok(await p.locator('#grid .card').count() === 6, 'návštevník vidí 6 produktov');
+ok(/Profesionálna cena po schválení/.test(await txt('#grid')), 'uzamknutá cena má text „po schválení účtu“');
+ok(/12,00 €/.test(await txt('#grid')), 'verejná cena HC Laboratory je viditeľná');
+// 2) čakajúci účet
+await level(1);
+ok(/čaká na overenie/.test(await txt('#statebanner')), 'čakajúci účet vidí hlášku o overení');
+// 3) pravidlo v administrácii: Nevitaly produkty len pre oprávnených
+await go('admin');
+await p.selectOption('select[aria-label="Viditeľnosť produktov: Nevitaly"]', 'opravnene');
+await go('shop');
+ok(await p.locator('#grid .card').count() === 5, 'produkt skrytý pravidlom značky');
+await level(2);
+ok(await p.locator('#grid .card').count() === 6, 'schválený kaderník vidí aj skryté produkty');
+// 4) košík a množstvo
+await p.locator('#grid .card', { hasText: 'Arganový šampón' }).getByText('Do košíka').click();
+await p.locator('#grid .card', { hasText: 'Arganový šampón' }).locator('input[type=number]').fill('5');
+await p.locator('#grid .card', { hasText: 'Arganový šampón' }).locator('input[type=number]').press('Tab');
+ok((await txt('#cn')) === '5' && (await txt('#ct')) === '60,00', 'množstvo 5 ks = 60,00 €');
+// 5) tabuľka farieb: 110 dlaždíc, odobratie
+await go('colors');
+ok(await p.locator('#fm .sc').count() === 110, 'tabuľka má 110 odtieňov');
+await p.fill('#fm input[type=text]', '6-0 x3, 7.1, 8/3 x2');
+await p.click('#fm .btn.s');
+ok(/Vybrané odtiene: 3 druhov, 6 ks/.test(await txt('#fm')), 'rýchle zadanie kódov (6-0 x3, 7.1, 8/3 x2)');
+await p.click('#fm [data-m="-1"]');
+await p.locator('#fm .sc', { hasText: '6-0' }).first().click();
+ok(/6 ks|5 ks/.test(await txt('#fm')) && /5 ks/.test(await txt('#fm')), 'režim odoberania uberie kus');
+// 6) akcia: 20 farieb + darček do 30 €
+await go('promo');
+await p.click('#pstart');
+ok(await p.locator('#padd').isDisabled(), 'balík sa nedá vložiť bez výberu');
+await p.fill('#pgrid input[type=text]', '6-0 x19');
+await p.click('#pgrid .btn.s');
+ok(await p.locator('#padd').isDisabled(), '19 z 20 farieb: tlačidlo je neaktívne');
+await p.locator('#pgrid .sc').first().click();
+ok(!(await p.locator('#padd').isDisabled()), '20 z 20 farieb a predvolený darček: tlačidlo je aktívne');
+await p.check('input[name=gm][value=custom]');
+ok(await p.locator('#padd').isDisabled(), 'vlastný výber bez produktov: tlačidlo je neaktívne');
+const plus = () => p.locator('#gtb button', { hasText: '+' });
+await plus().nth(1).click(); await plus().nth(0).click();
+ok(await plus().nth(2).isDisabled(), 'rozpočet 30 €: ďalší produkt nad limit je zablokovaný');
+await p.click('#padd');
+ok(/Akcia: 20 farieb/.test(await txt('#cartp') + await p.locator('#cartp').innerHTML()), 'balík je v košíku');
+// 7) návštevník nevidí akcie
+await level(0); await go('promo'); await p.click('#pstart');
+ok(/pre schválených kaderníkov/.test(await txt('#promolist') + (await p.locator('#builder').innerText())), 'návštevník nemôže zostaviť balík');
+ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
+await b.close();
+if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
+console.log('Všetky testy prešli.');

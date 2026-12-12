@@ -1,0 +1,1 @@
+{ "name": "kadernicky-velkoobchod", "private": true, "scripts": { "test": "node tools/test-web.mjs", "shot": "node tools/shot.mjs" } }

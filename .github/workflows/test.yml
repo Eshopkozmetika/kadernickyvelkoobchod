@@ -1,0 +1,57 @@
+# Kadernícky veľkoobchod — každá zmena na main, claude/** alebo codex/** sa otestuje a nasadí na testovaciu adresu.
+#  1. test webu v prehliadači (tools/test-web.mjs),
+#  2. nasadenie cez SSH na server (deploy/server/kvo-gh-deploy.sh). Bez tajného kľúča DEPLOY_SSH_KEY sa nasadenie preskočí.
+name: Test
+on:
+  push:
+    branches: [main, 'claude/**', 'codex/**']
+  workflow_dispatch:
+concurrency:
+  group: deploy-kvo-test
+  cancel-in-progress: true
+jobs:
+  test:
+    name: Test a nasadenie
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test webu v prehliadači
+        run: |
+          npm i --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tools/test-web.mjs
+      - name: Je nastavený kľúč servera?
+        id: key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -n "$DEPLOY_SSH_KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "### ⏭️ Testy prešli, nasadenie preskočené: chýba tajný kľúč DEPLOY_SSH_KEY (docs/NASADENIE.md)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: SSH kľúč servera
+        if: steps.key.outputs.ready == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          cp .github/known_hosts ~/.ssh/known_hosts
+      - name: Nasadiť
+        if: steps.key.outputs.ready == 'true'
+        run: |
+          tar -czf "$RUNNER_TEMP/balik.tar.gz" -C site .
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes \
+            deployer@185.111.88.177 "deploy $GITHUB_SHA" < "$RUNNER_TEMP/balik.tar.gz" 2>&1 | tee deploy.log
+          grep -q '^TEST OK' deploy.log
+      - name: Zhrnutie
+        if: always() && steps.key.outputs.ready == 'true'
+        run: |
+          { if grep -q '^TEST OK' deploy.log 2>/dev/null; then echo "### ✅ Na teste: \`${GITHUB_SHA::12}\` — $(git log -1 --format=%s)"
+            else echo "### ❌ Nasadenie zlyhalo, test beží na predchádzajúcej verzii"; fi
+            echo '```'; cat deploy.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
