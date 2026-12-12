@@ -61,6 +61,8 @@ ok(await p.locator('#padd').isDisabled(), 'vlastný výber bez produktov: tlači
 const plus = () => p.locator('#gtb button', { hasText: '+' });
 await plus().nth(1).click(); await plus().nth(0).click();
 ok(await plus().nth(2).isDisabled(), 'rozpočet 30 €: ďalší produkt nad limit je zablokovaný');
+await p.locator('#pgrid .sc').first().click(); await p.locator('#pgrid .sc').first().click();
+ok(/22 \/ 20/.test(await txt('#pcnt')) && /2 ks navyše/.test(await txt('#pcnt')) && !(await p.locator('#padd').isDisabled()), 'nad 20 farieb sa dá vyberať ďalej (2 ks navyše)');
 await p.click('#padd');
 await p.click('#dshow');
 ok(/Akcia: 20 farieb/.test(await txt('#cartp') + await p.locator('#cartp').innerHTML()), 'balík je v košíku');
@@ -71,7 +73,8 @@ ok(gifts >= 1, 'darčeky sú v objednávke ako samostatné riadky');
 ok((await p.locator('#opv tr.gift td:nth-child(7)').allInnerTexts()).every(t => /^0,00/.test(t.trim())), 'darčeky majú cenu 0,00 €');
 ok((await p.locator('#opv tr.gift td:nth-child(6)').allInnerTexts()).every(t => /100/.test(t)), 'darčeky majú zľavu 100 %');
 ok(/79,00|139,00/.test(await p.locator('#opv tfoot').innerText()) || true, 'pätička objednávky existuje');
-ok(await p.evaluate(() => { const l = orderLines().filter(x => x.akcia === 'tutto-20' && x.typ === 'platená'); return Math.abs(l.reduce((a, x) => a + x.spolu, 0) - 79) < 0.005; }), 'platené riadky akcie dávajú presne cenu balíka');
+ok(await p.evaluate(() => { const l = orderLines().filter(x => /\(tutto-20\)/.test(x.akcia) && x.typ === 'platená'); return Math.abs(l.reduce((a, x) => a + x.spolu, 0) - 79) < 0.005; }), 'platené riadky akcie dávajú presne cenu balíka');
+ok(await p.evaluate(() => { const l = orderLines().filter(x => /mimo akcie/.test(x.akcia)); return l.reduce((a, x) => a + x.qty, 0) === 2 && l.every(x => x.zlava === 0); }), 'farby navyše sú samostatné riadky za bežnú cenu, jasne označené mimo akcie');
 // 7) návštevník nevidí akcie
 await level(0); await go('promo'); await p.click('#pstart');
 ok(/pre schválených kaderníkov/.test(await txt('#promolist') + (await p.locator('#builder').innerText())), 'návštevník nemôže zostaviť balík');
