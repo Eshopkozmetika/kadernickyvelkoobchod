@@ -922,7 +922,7 @@ function drawBuilder(){
     host.innerHTML='<div class="banner '+(S.level===1?'w':'i')+'"><strong>'+(S.level===1?'Váš účet čaká na overenie.':'Akcie sú dostupné pre schválených kaderníkov.')+'</strong> Po schválení účtu si tu zostavíte balík farieb s darčekom.</div>';return;
   }
   var n=PROMO.n;
-  host.innerHTML='<h2 style="font-size:26px;margin-bottom:12px">Zostavte balík: '+esc(PROMO.name)+'</h2><div class="box" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><strong>1. Vyberte farby</strong><span id="pcnt" aria-live="polite"></span></div><div class="prog" id="pprog"><i></i></div></div><div id="pgrid"></div>'+(PROMO.free?'<div class="box" style="margin-top:20px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><strong>2. Vyberte '+PROMO.free+' farby zadarmo</strong><span id="fcnt" aria-live="polite"></span></div><div id="fgrid"></div></div>':'')+'<div class="box" style="margin-top:20px" id="gifts"></div><div class="box" style="margin-top:20px" id="psum"></div>';
+  host.innerHTML='<h2 style="font-size:26px;margin-bottom:12px">Zostavte balík: '+esc(PROMO.name)+'</h2><div class="box" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><strong>1. Vyberte farby</strong><span id="pcnt" aria-live="polite"></span></div><div class="prog" id="pprog"><i></i></div></div><div id="pgrid"></div>'+(PROMO.free?'<div class="box" style="margin-top:20px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><strong>2. Vyberte '+PROMO.free+' farby zadarmo</strong><span id="fcnt" aria-live="polite"></span></div><p id="fmsg" class="bad" style="margin:0 0 8px"></p><div id="fgrid"></div></div>':'')+'<div class="box" style="margin-top:20px" id="gifts"></div><div class="box" style="margin-top:20px" id="psum"></div>';
   BS.mod=shadeModule($('pgrid'),{map:BS.shades,cap:null,onChange:function(){promoState()}});
   if(PROMO.free)BS.fmod=shadeModule($('fgrid'),{map:BS.free,cap:PROMO.free,onChange:function(){promoState()}});
   drawGifts();promoState();
@@ -964,6 +964,7 @@ function promoState(){
   $('pcnt').innerHTML='<strong>'+k+' / '+n+'</strong> farieb'+(k>n?' <span class="pill">+ '+(k-n)+' ks navyše za bežnú cenu</span>':'');
   var pr=$('pprog');pr.className='prog'+(k>=n?' full':'');pr.firstChild.style.width=Math.min(100,k/n*100)+'%';
   var giftOk=!PROMO.gprod||BS.giftMode==='default'||Object.keys(BS.giftMap).length>0;var fk=BS.fmod?BS.fmod.total():0,fval=0;Object.keys(BS.free).forEach(function(c){fval+=BS.free[c]*shadePrice(c)});
+  if(PROMO.free&&$('fgrid')){var lock=k<n;$('fgrid').hidden=lock;$('fmsg').hidden=!lock;$('fmsg').textContent=lock?'Farby zadarmo si môžete vybrať, až keď máte vybraných '+n+' farieb (chýba '+(n-k)+').':''}
   if(PROMO.free&&$('fcnt'))$('fcnt').innerHTML='<strong>'+fk+' / '+PROMO.free+'</strong> zadarmo';
   var sp=splitShades(BS.shades,n),extraCost=0;Object.keys(sp.extra).forEach(function(c){extraCost+=sp.extra[c]*shadePrice(c)});var ready=k>=n&&giftOk&&(!PROMO.free||fk===PROMO.free);
   var gv=!PROMO.gprod?0:BS.giftMode==='default'?giftValue(GIFT_DEFAULT.reduce(function(m,x){m[x.id]=x.qty;return m},{})):giftValue(BS.giftMap);gv+=fval;
