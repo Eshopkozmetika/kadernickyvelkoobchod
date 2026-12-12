@@ -100,6 +100,22 @@ await p.click('#cats button:has-text("Šampóny")');
 ok(await p.locator('#grid .card').count() === 1, 'filter Zameranie: Šampóny ukáže 1 produkt');
 await p.click('#cats button:has-text("Všetky")');
 ok(await p.locator('#grid .card').count() === 6, 'Všetky zameranie vráti 6 produktov');
+
+// 10) úvodná stránka schváleného kaderníka: akcie, značky, zoznamy, posledná objednávka
+await p.reload(); await level(2); await go('shop');
+ok(await p.locator('.pcards .pcard').count() === 3, 'akcie sú v rade (3 karty)');
+ok(await p.locator('#btiles .btile').count() === 10, 'menu značiek má 10 tlačidiel');
+await p.locator('#btiles .btile', { hasText: 'HC Laboratory' }).click();
+ok(await p.locator('#grid .card').count() === 5, 'klik na značku HC Laboratory ukáže jej produkty');
+ok(await p.locator('#chips').isHidden(), 'duplicitné chipy značiek sú pre schváleného skryté');
+ok(/Tutto/.test(await txt('#btiles')), 'značky ostávajú viditeľné');
+await p.locator('#grid .card').first().getByText('Do košíka').click();
+await p.click('#savelist'); await p.fill('#sl-n', 'Môj test'); await p.click('#slf button[type=submit]');
+ok(/Môj test/.test(await txt('#lists')), 'košík sa dá uložiť ako zoznam');
+await p.locator('#lists .lcard', { hasText: 'Môj test' }).getByText('Vložiť do košíka').click();
+ok(await p.evaluate(() => Object.values(S.cart)[0].qty) === 2, 'zoznam sa vloží do košíka');
+await p.click('#repeat');
+ok(/Vložiť do košíka/.test(await txt('#repeatres')), 'posledná objednávka je tlačidlo s kontrolou zmien');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

@@ -52,6 +52,7 @@ nav.m button[aria-current=true]{border-bottom-color:var(--gold);font-weight:600}
 .bar{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;padding-top:24px;padding-bottom:24px}
 section.b{padding:36px 0}
+.chips[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .chip{height:44px;padding:0 16px;border:1px solid #cfc5b6;background:var(--card);border-radius:22px;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -79,6 +80,27 @@ th{font-size:12px;letter-spacing:.06em;color:#6b5a40;text-transform:uppercase}
 .sc[data-q]{border-color:var(--ink)}
 .sc .bd{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .sc-empty{height:52px}
+.hhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:28px 0 8px}
+.hs{font-size:24px;margin:28px 0 12px}
+.btn.big{height:auto;padding:12px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.btn.big small{font-size:12px;font-weight:500;opacity:.8}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.pcard{background:var(--card);border:1px solid #e3dccf;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.pcard.hot{border-color:var(--gold);box-shadow:0 0 0 2px rgba(138,100,48,.15)}
+.pcard .pi{height:150px;background:#fff;display:flex;align-items:center;justify-content:center;color:#6b5a40;font-size:13px}
+.pcard .pb{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pcard .pb p{margin:0;font-size:14px;color:var(--mut)}
+.pcard .pb .btn{margin-top:auto;align-self:flex-start}
+.btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.btile{border:1px solid #cfc5b6;background:var(--card);border-radius:8px;padding:14px 12px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px;min-height:68px}
+.btile strong{font-size:15px}
+.btile span{font-size:12px;color:var(--mut)}
+.btile:hover{border-color:var(--gold)}
+.btile[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btile[aria-pressed=true] span{color:#d9d0c0}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.lcard{background:var(--card);border:1px solid #e3dccf;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lcard p{margin:0;font-size:14px;color:var(--mut)}
 .code{background:#1c1a1f;color:#f7f3ee;padding:14px;border-radius:6px;overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace;max-width:760px}
 tr.gift td{background:#eef5ee}
 .sc:disabled{opacity:.35;cursor:not-allowed}
@@ -171,9 +193,10 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <div><h3 style="font-size:18px">Platba faktúrou</h3><p style="margin:4px 0 0;font-size:14px;color:var(--mut)">Od objednávky nad 100 € po odsúhlasení.</p></div>
 </div></div>
 <div class="wrap"><section class="b" id="prod">
-<h2 style="font-size:32px">Nakupovať podľa značky</h2>
+<h2 style="font-size:32px" id="prodh">Nakupovať podľa značky</h2>
 <div class="chips" id="chips" role="group" aria-label="Značky"></div>
 <p class="pill" style="margin:0">Zameranie</p><div class="chips" id="cats" role="group" aria-label="Zameranie" style="margin-top:6px"></div>
+<div id="brandhint"></div>
 <div class="vt"><button class="chip" id="vc" type="button" aria-pressed="true">Karty</button><button class="chip" id="vq" type="button" aria-pressed="false">Rýchla objednávka (zoznam)</button></div>
 <div id="shadehit"></div>
 <p class="pill" id="empty" hidden></p>
@@ -358,26 +381,57 @@ function bannerUI(){
 
 /* ---------- HOME ---------- */
 var LAST=[{id:'p1',qty:6,was:12,st:'ok'},{id:'p2',qty:4,was:15.5,st:'ok'},{id:'p6',qty:2,was:null,st:'out'}];
-var LISTS={'Mesačné zásoby':[{id:'p1',q:6},{id:'p2',q:4}],'Starostlivosť':[{id:'p3',q:2},{id:'p4',q:2},{id:'p5',q:3}]};
+var BCOUNT={'Revox Plex':12,'Tutto Farby':139,'HC Laboratory':24,'Nevitaly':336,'Puring':69,'Fanola':285,'Oro Therapy':90,'Maria Nila':91,'Joico':19,'Olaplex':39}; /* počty produktov z pôvodného e-shopu */
+function snap(id,q){var p=prod(id);return{k:id,name:p.n,unit:p.p,qty:q,detail:p.b}}
+var LISTS={'Mesačné zásoby (ukážka)':[snap('p1',6),snap('p2',4)],'Starostlivosť (ukážka)':[snap('p3',2),snap('p4',2),snap('p5',3)]};
 function homeUI(){
   var A=$('homeA'),V=$('homeV');
   if(S.level===2){
     V.innerHTML='';
-    var h='<div style="padding:32px 0 8px"><span class="eyebrow">Doplniť zásoby</span><h1 style="font-size:34px;margin:8px 0 16px">Vitajte späť, Salón U Ivany</h1></div><div class="cols">';
-    h+='<div class="box"><h3 style="font-size:19px;margin-bottom:8px">Naposledy objednané</h3><p class="pill" style="margin:0 0 10px">Ukážková objednávka. Pred vložením vás upozorníme na zmenu ceny alebo nedostupný produkt.</p><div id="lastlines"></div><button class="btn" id="repeat" type="button" style="margin-top:12px">Zopakovať poslednú objednávku</button><div id="repeatres"></div></div>';
-    h+='<div class="box"><h3 style="font-size:19px;margin-bottom:8px">Uložené zoznamy</h3><p class="pill" style="margin:0 0 10px">Vložte celý zoznam jedným kliknutím.</p><div id="lists" style="display:flex;flex-direction:column;gap:8px"></div></div>';
-    h+='<div class="box"><h3 style="font-size:19px;margin-bottom:8px">Akcia pre vás</h3><p style="margin:0 0 12px;font-size:15px">Balík '+PROMO.n+' farieb s darčekom.</p><button class="btn g" type="button" data-go2="promo">Zostaviť balík</button></div></div>';
+    var h='<div class="hhead"><div><span class="eyebrow">Doplniť zásoby</span><h1 style="font-size:34px;margin:8px 0 0">Vitajte späť, Salón U Ivany</h1></div><button class="btn big" id="repeat" type="button">↻ Zopakovať poslednú objednávku<small>'+LAST.length+' položky · ukážková objednávka</small></button></div><div id="repeatres"></div>';
+    h+='<h2 class="hs">Akcie pre vás</h2><div class="pcards">';
+    h+='<div class="pcard hot"><div class="pi">'+imgTag(IM_PROMO,'Tutto Color akcia')+'</div><div class="pb"><span class="eyebrow">Akcia Tutto Color</span><h3 style="font-size:20px">'+PROMO.n+' farieb + darček</h3><p>Vyberiete si '+PROMO.n+' odtieňov. Darček dostanete zadarmo: predvolený (Oxidant 6 % 1000 ml a Maska KeepColor 500 ml), alebo vlastný výber do '+fmt(PROMO.budget)+' €.</p><button class="btn g" type="button" id="hpromo">Zostaviť balík</button></div></div>';
+    h+='<div class="pcard"><div class="pi">Akcie 15 a 25 farieb</div><div class="pb"><span class="eyebrow">Ďalšie akcie</span><h3 style="font-size:20px">Tutto 15 a 25 farieb, ŠTART balíky</h3><p>Rovnaký postup s iným počtom farieb. Podmienky a darčeky doplníme z Lovare.</p><button class="btn o" type="button" disabled>Pripravujeme</button></div></div>';
+    h+='<div class="pcard"><div class="pi">'+imgTag(IM_FRUITY,'Tutto Color FRUITY')+'</div><div class="pb"><span class="eyebrow">Rýchla objednávka</span><h3 style="font-size:20px">Tabuľka odtieňov Tutto</h3><p>Všetkých 106 odtieňov na jednej obrazovke. Klikajte na odtiene alebo zadajte kódy.</p><button class="btn" type="button" id="hcol">Otvoriť tabuľku odtieňov</button></div></div></div>';
+    h+='<h2 class="hs">Nakupovať podľa značky</h2><div class="btiles" id="btiles" role="group" aria-label="Značky"></div><p class="pill" style="margin:8px 0 0">Kliknite na značku a objednávajte. Počty produktov sú z pôvodného e-shopu.</p>';
+    h+='<h2 class="hs">Moje nákupné zoznamy</h2><p style="margin:0 0 12px;max-width:760px;font-size:15px;color:var(--mut)">Zoznam je vaša pripravená objednávka, napríklad mesačné zásoby. Raz ho uložíte a potom ho vložíte do košíka jedným kliknutím. Do košíka sa pridajú rovnaké produkty a množstvá, ceny sa vždy vezmú aktuálne.</p><div class="lcards" id="lists"></div><div style="margin-top:12px"><button class="btn o" type="button" id="savelist">Uložiť obsah košíka ako zoznam</button> <span class="pill" id="savehint"></span></div>';
     A.innerHTML=h;
-    $('lastlines').innerHTML=LAST.map(function(l){var p=prod(l.id);return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0"><span>'+l.qty+' × '+esc(p.n)+'</span></div>'}).join('');
     $('repeat').onclick=repeatOrder;
-    var L=$('lists');Object.keys(LISTS).forEach(function(k){var b=document.createElement('button');b.className='btn o';b.type='button';b.textContent=k+' ('+LISTS[k].length+' pol.)';b.onclick=function(){LISTS[k].forEach(function(it){var p=prod(it.id);if(canOrder(p.b)&&p.p!==null)setLine(p.id,p.n,p.p,qtyOf(p.id)+it.q,p.b)});toast('Zoznam „'+k+'“ vložený do košíka.')};L.appendChild(b)});
-    Array.prototype.forEach.call(A.querySelectorAll('[data-go2]'),function(b){b.onclick=function(){go(b.getAttribute('data-go2'))}});
-  } else {
+    $('hpromo').onclick=function(){BS.open=true;go('promo')};
+    $('hcol').onclick=function(){go('colors')};
+    var bt=$('btiles');
+    B.forEach(function(b){var t=document.createElement('button');t.type='button';t.className='btile';t.setAttribute('aria-pressed',S.brand===b);t.innerHTML='<strong>'+esc(b)+'</strong><span>'+BCOUNT[b]+' produktov</span>';
+      t.onclick=function(){S.brand=S.brand===b?'Všetky':b;S.cat='Všetky';chips();redrawProducts();homeUI();$('prod').scrollIntoView()};bt.appendChild(t)});
+    listsUI();
+    $('savelist').onclick=saveListDlg;
+    } else {
     A.innerHTML='';
     V.innerHTML='<section class="hero"><div style="flex:1 1 400px"><span class="eyebrow">Pre kaderníctva a salóny</span><h1>Profesionálna vlasová kozmetika za veľkoobchodné ceny</h1><p style="font-size:18px;color:var(--mut);max-width:540px;margin:0 0 24px">Značky ako Revox, Fanola, Joico, Olaplex či HC Laboratory na jednom mieste. Ceny a objednávanie sa odomknú po schválení vášho salónu.</p><div style="display:flex;gap:12px;flex-wrap:wrap">'+(S.level===0?'<button class="btn" id="hreg" type="button">Zaregistrovať salón</button><button class="btn o" id="hlog" type="button">Prihlásiť sa</button>':'<span class="pill">Registrácia odoslaná. Čakáme na overenie.</span>')+'</div></div><div class="ph" style="padding:0;overflow:hidden;background:#fff">'+imgTag(IM_PROMO,'Tutto Color')+'</div></section><h2 style="font-size:26px;margin-bottom:12px">Ako získate profesionálny cenník</h2><div class="steps"><div><h3 style="font-size:17px;margin-bottom:4px">Zaregistrujete salón</h3><p style="margin:0;font-size:14px;color:var(--mut)">Údaje o salóne a živnosti.</p></div><div><h3 style="font-size:17px;margin-bottom:4px">Overíme účet</h3><p style="margin:0;font-size:14px;color:var(--mut)">Schvaľujeme každý salón.</p></div><div><h3 style="font-size:17px;margin-bottom:4px">Uvidíte svoje ceny</h3><p style="margin:0;font-size:14px;color:var(--mut)">Cenník podľa vašej skupiny.</p></div></div>';
     if($('hreg'))$('hreg').onclick=function(){openReg()};
     if($('hlog'))$('hlog').onclick=function(){openLogin()};
   }
+}
+function listText(it){return it.map(function(x){return x.qty+'× '+x.name}).join(', ')}
+function listsUI(){
+  var L=$('lists');if(!L)return;L.innerHTML='';
+  var names=Object.keys(LISTS);
+  if(!names.length){L.innerHTML='<p class="pill">Zatiaľ nemáte žiadny zoznam. Naplňte košík a uložte ho ako zoznam.</p>';return}
+  names.forEach(function(k){
+    var d=document.createElement('div');d.className='lcard';
+    d.innerHTML='<h3 style="font-size:18px">'+esc(k)+'</h3><p>'+LISTS[k].length+' položky: '+esc(listText(LISTS[k]))+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button class="btn s" type="button" data-a="add">Vložiť do košíka</button><button class="btn o s" type="button" data-a="del">Zmazať zoznam</button></div>';
+    d.querySelector('[data-a=add]').onclick=function(){LISTS[k].forEach(function(it){setLine(it.k,it.name,it.unit,qtyOf(it.k)+it.qty,it.detail,it.meta)});toast('Zoznam „'+k+'“ je v košíku.')};
+    d.querySelector('[data-a=del]').onclick=function(){delete LISTS[k];listsUI();toast('Zoznam zmazaný.')};
+    L.appendChild(d);
+  });
+}
+function saveListDlg(){
+  var ks=Object.keys(S.cart).filter(function(k){var m=S.cart[k].meta;return !(m&&m.kind==='bundle')});
+  if(!ks.length){$('savehint').textContent='Košík je prázdny. Najprv pridajte produkty.';return}
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Uložiť zoznam</h2><p class="pill" style="margin:0 0 14px">'+ks.length+' položiek z košíka. Akciové balíky sa do zoznamu neukladajú.</p><form id="slf" novalidate><div class="fld"><label for="sl-n">Názov zoznamu</label><input id="sl-n" type="text" placeholder="napr. Mesačné farby"><span class="err" id="sl-e"></span></div><div style="display:flex;gap:8px"><button class="btn" type="submit">Uložiť</button><button class="btn o" type="button" id="slx">Zrušiť</button></div></form>');
+  $('slx').onclick=closeDlg;
+  $('slf').onsubmit=function(e){e.preventDefault();var n=$('sl-n').value.trim();if(!n){$('sl-e').textContent='Zadajte názov.';return}
+    LISTS[n]=ks.map(function(k){var l=S.cart[k];return{k:k,name:l.name,unit:l.unit,qty:l.qty,detail:l.detail,meta:l.meta}});
+    closeDlg();listsUI();toast('Zoznam „'+n+'“ uložený.')};
 }
 function repeatOrder(){
   var h='<ul style="list-style:none;margin:12px 0 0;padding:0;font-size:14px">';var ok=0;
@@ -392,6 +446,8 @@ function repeatOrder(){
 /* ---------- PRODUCTS ---------- */
 function normCode(q){var m=q.trim().match(/^(\d{1,2})\s*[-./]\s*(\d{1,2})$/);return m?m[1]+'-'+m[2]:null}
 function chips(){
+  $('chips').hidden=S.level===2;$('prodh').textContent=S.level===2?(S.brand==='Všetky'?'Všetky produkty':S.brand):'Nakupovať podľa značky';
+  Array.prototype.forEach.call(document.querySelectorAll('.btile'),function(t){t.setAttribute('aria-pressed',t.firstChild.textContent===S.brand)});
   var vis=P.filter(canSeeProd);
   $('chips').innerHTML='';
   ['Všetky'].concat(B).forEach(function(b){
@@ -439,6 +495,8 @@ function accessCell(x,td,card){
 }
 function redrawProducts(){
   cats();
+  var bh=$('brandhint');bh.innerHTML='';
+  if(S.brand==='Tutto Farby'&&canOrder('Tutto Farby')){bh.innerHTML='<div class="banner i"><strong>Farby Tutto objednáte najrýchlejšie v tabuľke odtieňov.</strong> <button type="button" class="btn s" id="bhgo" style="margin-left:8px">Otvoriť tabuľku odtieňov</button></div>';$('bhgo').onclick=function(){go('colors')}}
   var l=plist();var hidden=P.filter(function(x){return !canSeeProd(x)}).length;
   var em=$('empty');em.hidden=l.length>0;
   if(!l.length)em.textContent=S.q?'Nič sa nenašlo. Skúste iný výraz alebo značku.':(S.brand!=='Všetky'&&RULES[S.brand].vis==='opravnene'&&S.level<2?'Sortiment značky '+S.brand+' je viditeľný len pre oprávnené účty.':'V ukážke nie sú pre túto značku vložené produkty. V reálnom e-shope sa tu zobrazí celý sortiment.');
