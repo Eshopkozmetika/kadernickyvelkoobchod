@@ -8,9 +8,9 @@ Rovnaký vzor už používa Kavičkujem (Frontoffice + Backoffice), preto ho nem
 |---|---|---|
 | Produkty, kategórie, značky, fotky | Backoffice → Sklad Veľkoobchod | zobrazí |
 | Zásoby | Sklad Veľkoobchod | zobrazí skladom / dodanie, pri objednávke rezervuje |
-| Cenníky (Základný, Salónny, Partnerský, Individuálny) | Backoffice | zobrazí cenník prihláseného salónu |
+| Veľkoobchodná a maloobchodná cena | Backoffice (XML export) | zobrazí cenu podľa typu zákazníka |
 | Pravidlá značiek (viditeľnosť, cena, objednávanie) | Backoffice (nastavenie pri značke) | **vynúti na serveri**, nie v prehliadači |
-| Salóny, schvaľovanie, cenníková skupina | Adresár | registrácia ide do Adresára ako „čaká na overenie" |
+| Salóny, schvaľovanie, typ zákazníka | Adresár | registrácia pošle e-mail zamestnancovi, ten schváli v administrácii |
 | Objednávky, faktúry, platby | Objednávky, Faktúry, Banka | vytvorí objednávku, zákazník vidí stav a faktúry |
 | Akcie (balík 20 farieb + darček) | Marketing / Akcie | načíta pravidlá, server overí podmienku |
 | Texty, bannery, stránky | Frontoffice → Veľkoobchod | načíta z `lovare.sk/api/site-content/velkoobchod` |
@@ -41,17 +41,16 @@ Zdroj: obrazovky Sklad → produkt (príklad Maria Nila Pure Volume šampón 350
 | Zásoba (ks), šarže a spotreba | skladom / nedostupné; zásoba je spoločná pre všetky e-shopy |
 | Predáva sa aj v: Archív, Hair Clinic, Sklad Kavičkujem, Sklad Lovare, **Sklad Veľkoobchod** | do veľkoobchodu sa dostane len produkt so zaškrtnutým Skladom Veľkoobchod |
 
-### Čo v Lovare chýba a treba rozhodnúť
-1. **Jedna veľkoobchodná cena.** Ukážka počíta s cenníkmi Základný, Salónny, Partnerský, Individuálny. Možnosti: (a) pridať do Lovare viac cenových polí alebo cenníky, (b) ponechať jednu cenu a zľavu v % nastaviť pri salóne v Adresári. Odporúčam (b) na začiatok.
-2. **Pravidlá značky** (viditeľnosť, cena, objednávanie) nemajú v Lovare miesto, značka je len text. Navrhujem malú tabuľku značiek v Lovare, alebo nastavenie v administrácii veľkoobchodu.
-3. **Farby po odtieňoch:** jeden produkt s mnohými variantmi (pole Odtieň), nie 110 samostatných produktov. Overiť, ako to máte vedené.
-4. **Údaje na doplnenie:** pri ukážkovom produkte je veľkoobchodná aj nákupná cena prázdna, chýba objem a fotky.
+### Rozhodnuté (12. 12. 2026)
+1. **Dva cenníky:** veľkoobchodná a maloobchodná cena (obe sú v Lovare). Zákazník je buď **veľkoobchod**, alebo **maloobchod** a podľa toho vidí cenu. Cenník sa už nenastavuje pri značke.
+2. **Napojenie cez XML:** Lovare už má importy a exporty XML. Web číta XML export produktov, cien a zásob a objednávky odovzdáva XML importom do Lovare. Žiadne nové API netreba.
+3. **Schvaľovanie salónov:** nová registrácia pošle zamestnancovi e-mail (firma, IČO, adresa, e-mail, telefón). Zamestnanec údaje overí, v administrácii vyberie typ zákazníka a schváli. Zákazník dostane e-mail o schválení.
 
-## Čo potrebujeme od vás / Lovare
-1. Zoznam polí produktu v Lovare (kód, EAN, objem, kategória, značka, fotky) a ako sa exportujú.
-2. Ako sú v Lovare vedené cenníky a skupiny zákazníkov (alebo ich tam treba doplniť).
-3. Prístup k API alebo popis exportu (čítanie produktov a zásob, zápis objednávky a adresára).
-4. Rozhodnutie: schvaľuje salóny obsluha v Adresári Lovare, alebo v samostatnej obrazovke.
+### Ešte otvorené
+1. **Pravidlá značky** (viditeľnosť, cena, objednávanie): značka je v Lovare len text. Treba miesto, kde sa dajú nastaviť (tabuľka značiek v Lovare alebo administrácia veľkoobchodu).
+2. **Farby:** jeden produkt s mnohými variantmi podľa odtieňa, nie 110 samostatných produktov. Potvrdiť, ako to máte vedené.
+3. **Formát XML:** ukážka exportu produktov a ukážka importu objednávky, aby sme ich vedeli spracovať.
+4. **Údaje na doplnenie:** pri ukážkovom produkte chýba veľkoobchodná cena, objem a fotka.
 
 ## Poradie prác
 1. Ukážka a dizajn (hotové).

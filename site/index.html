@@ -201,11 +201,11 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <section id="s-admin"><div class="wrap" style="padding-bottom:40px">
 <div style="padding:32px 0 8px"><span class="eyebrow">Administrácia (ukážka)</span><h1 style="font-size:34px;margin:8px 0">Pravidlá podľa značky</h1>
 <p style="margin:0;color:var(--mut);max-width:780px">Pri každej značke sa nastavuje zvlášť, kto vidí produkt, kto vidí cenu a kto môže objednať. Zmena sa hneď prejaví v obchode. Hore si môžete zvoliť „Zobraziť ako“.</p></div>
-<div class="tw" style="margin-top:20px"><table><thead><tr><th>Značka</th><th>Viditeľnosť produktov</th><th>Viditeľnosť cien</th><th>Objednávanie</th><th>Cenník</th></tr></thead><tbody id="rules"></tbody></table></div>
+<div class="tw" style="margin-top:20px"><table><thead><tr><th>Značka</th><th>Viditeľnosť produktov</th><th>Viditeľnosť cien</th><th>Objednávanie</th></tr></thead><tbody id="rules"></tbody></table></div>
 <div class="note">Dôležité: toto je len ukážka v prehliadači. V reálnom e-shope musí oprávnenia kontrolovať server. Chránené ceny sa nesmú posielať neprihlásenému návštevníkovi ani v skrytom texte, dátach stránky, vyhľadávaní či exportoch. To isté platí aj pri akciách a odporúčaných produktoch.</div>
 <h2 style="font-size:26px;margin:32px 0 12px">Registrácie salónov</h2>
-<div class="tw"><table><thead><tr><th>Salón</th><th>IČO</th><th>Kontakt</th><th>Stav</th><th>Cenník</th><th>Akcia</th></tr></thead><tbody id="regs"></tbody></table></div>
-<p class="pill" style="margin:8px 0 0">Prvé dva riadky sú ukážkové. Salón, ktorý zaregistrujete cez formulár v obchode, sa tu objaví hneď.</p>
+<div class="tw"><table><thead><tr><th>Salón</th><th>IČO</th><th>Kontakt</th><th>Stav</th><th>Typ zákazníka (cenník)</th><th>Akcia</th></tr></thead><tbody id="regs"></tbody></table></div>
+<p class="pill" style="margin:8px 0 0">Postup: nová registrácia pošle zamestnancovi e-mail. Zamestnanec skontroluje firmu (IČO, adresa, e-mail, telefón), vyberie typ zákazníka a schváli. Zákazník dostane e-mail o schválení. Prvé dva riadky sú ukážkové.</p>
 <h2 style="font-size:26px;margin:32px 0 12px">Nastavenie akcie</h2>
 <div class="box" style="max-width:720px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
 <div><label for="ap-n" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Počet farieb v balíku</label><input class="n" id="ap-n" type="number" min="5" max="50" value="20" style="width:100%"></div>
@@ -243,12 +243,12 @@ var P=[
 ];
 var SHADE_PRICE=4.9; /* ukážková cena tuby */
 var RULES={};
-B.forEach(function(b){RULES[b]={vis:'verejne',price:'schvalenie',ord:'schvalenie',list:'Salónny'}});
-RULES['HC Laboratory']={vis:'verejne',price:'verejne',ord:'verejne',list:'Základný'};
+B.forEach(function(b){RULES[b]={vis:'verejne',price:'schvalenie',ord:'schvalenie'}});
+RULES['HC Laboratory']={vis:'verejne',price:'verejne',ord:'verejne'};
 var VIS={verejne:'Verejne',opravnene:'Iba oprávneným účtom'};
 var PRC={verejne:'Verejne',prihlasenie:'Po prihlásení',schvalenie:'Po schválení kaderníka'};
 var ORD={verejne:'Verejne',schvalenie:'Iba schváleným profesionálom'};
-var LST=['Základný','Salónny','Partnerský','Individuálny'];
+var LST=['Veľkoobchod','Maloobchod']; /* typ zákazníka = cenník: veľkoobchodná alebo maloobchodná cena */
 var S={level:0,brand:'Všetky',cat:'Všetky',q:'',view:'cards',cart:{},showCart:false};
 var PROMO={n:20,price:79,budget:30};
 var GIFT_DEFAULT=[{id:'p1',qty:1},{id:'p2',qty:1}];
@@ -621,7 +621,7 @@ function adminUI(){
   var tb=$('rules');tb.innerHTML='';
   B.forEach(function(b){
     var r=RULES[b];var tr=document.createElement('tr');
-    tr.innerHTML='<td><strong>'+esc(b)+'</strong></td><td><select data-k="vis" aria-label="Viditeľnosť produktov: '+esc(b)+'">'+selOpts(VIS,r.vis)+'</select></td><td><select data-k="price" aria-label="Viditeľnosť cien: '+esc(b)+'">'+selOpts(PRC,r.price)+'</select></td><td><select data-k="ord" aria-label="Objednávanie: '+esc(b)+'">'+selOpts(ORD,r.ord)+'</select></td><td><select data-k="list" aria-label="Cenník: '+esc(b)+'">'+LST.map(function(x){return '<option'+(x===r.list?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td>';
+    tr.innerHTML='<td><strong>'+esc(b)+'</strong></td><td><select data-k="vis" aria-label="Viditeľnosť produktov: '+esc(b)+'">'+selOpts(VIS,r.vis)+'</select></td><td><select data-k="price" aria-label="Viditeľnosť cien: '+esc(b)+'">'+selOpts(PRC,r.price)+'</select></td><td><select data-k="ord" aria-label="Objednávanie: '+esc(b)+'">'+selOpts(ORD,r.ord)+'</select></td>';
     Array.prototype.forEach.call(tr.querySelectorAll('select'),function(s){s.onchange=function(){RULES[b][s.getAttribute('data-k')]=s.value;chips();redrawProducts();toast('Pravidlo uložené: '+b)}});
     tb.appendChild(tr);
   });
@@ -665,8 +665,8 @@ function f(p,h,t){return '<div class="f1"><span class="pr '+p+'">'+(p==='p1'?'VY
 
 
 /* ---------- REGISTRÁCIA A PRIHLÁSENIE ---------- */
-var REG={status:'none',data:null,list:'Salónny'};
-var SAMPLE_REGS=[{salon:'Salón Krása (ukážka)',ico:'[IČO]',contact:'info@krasa.example',status:'pending',list:'Salónny'},{salon:'Kaderníctvo Lucia (ukážka)',ico:'[IČO]',contact:'lucia@example.com',status:'pending',list:'Salónny'}];
+var REG={status:'none',data:null,list:'Veľkoobchod'};
+var SAMPLE_REGS=[{salon:'Salón Krása (ukážka)',ico:'[IČO]',contact:'info@krasa.example',status:'pending',list:'Veľkoobchod'},{salon:'Kaderníctvo Lucia (ukážka)',ico:'[IČO]',contact:'lucia@example.com',status:'pending',list:'Veľkoobchod'}];
 function openDlg(html){$('dlg').innerHTML=html;$('ov').hidden=false;var f=$('dlg').querySelector('input,button');if(f)f.focus()}
 function closeDlg(){$('ov').hidden=true;$('dlg').innerHTML=''}
 $('ov').onclick=function(e){if(e.target===$('ov'))closeDlg()};
@@ -685,7 +685,7 @@ function openReg(){
     fields.forEach(function(f){var el=$('r-'+f[0]),v=el.value.trim(),er=$('e-'+f[0]);d[f[0]]=v;var bad=!v||(f[2]==='email'&&!/^\S+@\S+\.\S+$/.test(v));el.className=bad?'bad':'';er.textContent=bad?(f[2]==='email'&&v?'Zadajte platný e-mail.':'Vyplňte toto pole.'):'';if(bad)ok=false});
     if(!$('r-ok').checked){$('e-ok').textContent='Súhlas je potrebný.';ok=false}else $('e-ok').textContent='';
     if(!ok){var b=$('dlg').querySelector('input.bad');if(b)b.focus();return}
-    REG.status='pending';REG.data=d;closeDlg();setLevel(1);adminUI();toast('Registrácia odoslaná. Účet čaká na overenie.');
+    REG.status='pending';REG.data=d;closeDlg();setLevel(1);adminUI();toast('Registrácia odoslaná. Zamestnancovi sme poslali e-mail na overenie.');
   };
 }
 function openLogin(){
@@ -713,7 +713,7 @@ function regsUI(){
       var ap=document.createElement('button');ap.className='btn s';ap.type='button';ap.textContent='Schváliť';
       var rj=document.createElement('button');rj.className='btn o s';rj.type='button';rj.textContent='Zamietnuť';rj.style.marginLeft='6px';
       ap.onclick=function(){
-        if(r.k==='me'){REG.status='approved';REG.list=sel.value;if(S.level===1)setLevel(2);toast('Salón schválený. Zákazník vidí cenník: '+REG.list+'.')}
+        if(r.k==='me'){REG.status='approved';REG.list=sel.value;if(S.level===1)setLevel(2);toast('Salón schválený. Zákazník dostal e-mail a vidí '+(REG.list==='Maloobchod'?'maloobchodné':'veľkoobchodné')+' ceny.')}
         else{SAMPLE_REGS[+r.k.slice(1)].status='approved';toast('Salón schválený (ukážka).')}
         regsUI()};
       rj.onclick=function(){
