@@ -203,6 +203,8 @@ ok(await p.locator('#cksum [data-w]').count() === 1, 'odmena za odporúčanie sa
 await p.reload(); await level(2);
 await p.click('#hq [data-hp="tutto-15"], [data-hp="tutto-15"]');
 ok(/15 farieb \+ 3 zadarmo/.test(await txt('#builder')) && /Vyberte 3 farby zadarmo/.test(await txt('#builder')), 'tlačidlo 15+3 na úvode otvorí zostavovač 15+3');
+await go('colors');
+ok(await p.locator('#fm .cl').first().isVisible() && /\d/.test(await p.locator('#fm .cl').first().innerText()), 'v tabuľke odtieňov sú vľavo viditeľné základné čísla riadkov');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
