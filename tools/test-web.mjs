@@ -222,6 +222,17 @@ ok(/150,00 €/.test(await txt('#cpmsg')) , 'odmena sa pri nákupe pod 150 € n
 await go('shop'); await p.locator('#grid .card', { hasText: 'Arganový olej' }).locator('input[type=number]').fill('6'); await p.locator('#grid .card', { hasText: 'Arganový olej' }).locator('input[type=number]').press('Tab');
 await p.click('#dshow'); await p.click('#cksum [data-w]');
 ok(await p.evaluate(() => { const z = orderLines().filter(x => x.typ === 'zľava'); return z.length === 1 && z[0].spolu === -20; }), 'odmena 20 € sa uplatní pri nákupe od 150 € ako riadok so zľavou');
+// 17) karta produktu a detail
+await p.reload(); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")');
+const c0 = p.locator('#grid .card', { hasText: 'Arganový olej' });
+ok(/Kód: HC7001/.test(await c0.innerText()) && /26,00 € \/ 100 ml/.test(await c0.innerText()), 'karta ukazuje kód výrobku a cenu za 100 ml');
+await c0.getByText('Detail produktu').click();
+ok(/Arganový olej hydratačný 100 ml/.test(await txt('#prodv h1')) && /HC7001/.test(await txt('#prodv')) && /26,00 €/.test(await txt('#prodv')) && /bez DPH/.test(await txt('#prodv')), 'detail produktu: názov, kód, cena s DPH a bez DPH');
+await p.locator('#pbuy').getByText('Do košíka').click();
+ok(/1 ks/.test(await txt('#cn').then(() => p.locator('#dn').innerText())), 'z detailu sa dá pridať do košíka');
+ok(await p.locator('#prel .up').count() >= 1, 'detail ponúka ďalšie produkty značky');
+await p.click('#pb1');
+ok(await p.locator('#grid .card').count() >= 1 && /Tabuľka|Karty/.test(await p.locator('body').innerText()), 'drobienková navigácia vedie späť na značku');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
