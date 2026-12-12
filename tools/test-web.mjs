@@ -157,7 +157,7 @@ await p.reload(); await level(2); await go('promo');
 ok(await p.locator('#promolist [data-pid]').count() === 2, 'v akciách sú dve karty');
 await p.click('#promolist [data-pid="tutto-15"]');
 await p.fill('#pgrid input[type=text]', '6-2 x14'); await p.click('#pgrid .btn.s');
-ok(await p.locator('#fgrid').isHidden() && /chýba 1/.test(await txt('#fmsg')), 'farby zadarmo sú zamknuté, kým nie je vybraných 15 farieb');
+ok(await p.locator('#fgrid').isHidden() && /Chýba ešte 1 farbu/.test(await txt('#fmsg')), 'farby zadarmo sú zamknuté, kým nie je vybraných 15 farieb');
 await p.fill('#pgrid input[type=text]', '6-2 x1'); await p.click('#pgrid .btn.s');
 ok(await p.locator('#padd').isDisabled(), '15 farieb bez farieb zadarmo: tlačidlo neaktívne');
 await p.fill('#fgrid input[type=text]', '7.6 x3'); await p.click('#fgrid .btn.s');
