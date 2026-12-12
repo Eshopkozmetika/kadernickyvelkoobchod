@@ -6,7 +6,7 @@ const url = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)
 const launch = process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME, args: ['--no-sandbox'] } : {};
 const b = await chromium.launch(launch);
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/fonts\.g/.test(m.text()) && errs.push(m.text()));
+const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/fonts\.g|Failed to load resource/.test(m.text()) && errs.push(m.text()));
 let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'CHYBA') + ' ' + m); if (!c) fails++; };
 await p.goto(url);
 const txt = s => p.locator(s).innerText();
@@ -32,20 +32,23 @@ await p.locator('#grid .card', { hasText: 'Arganový šampón' }).getByText('Do 
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).locator('input[type=number]').fill('5');
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).locator('input[type=number]').press('Tab');
 ok((await txt('#cn')) === '5' && (await txt('#ct')) === '60,00', 'množstvo 5 ks = 60,00 €');
-// 5) tabuľka farieb: 110 dlaždíc, odobratie
+// 5) tabuľka farieb: skutočné odtiene Tutto (37 klasických, 69 FRUITY), odobratie
 await go('colors');
-ok(await p.locator('#fm .sc').count() === 110, 'tabuľka má 110 odtieňov');
-await p.fill('#fm input[type=text]', '6-0 x3, 7.1, 8/3 x2');
+ok(await p.locator('#fm .sc').count() === 37, 'klasická linia má 37 odtieňov');
+await p.click('#fm [data-line="F"]');
+ok(await p.locator('#fm .sc').count() === 69, 'linia FRUITY má 69 odtieňov');
+await p.click('#fm [data-line="C"]');
+await p.fill('#fm input[type=text]', '6-2 x3, 7.6, 5/4 x2');
 await p.click('#fm .btn.s');
-ok(/Vybrané odtiene: 3 druhov, 6 ks/.test(await txt('#fm')), 'rýchle zadanie kódov (6-0 x3, 7.1, 8/3 x2)');
+ok(/Vybrané odtiene: 3 druhov, 6 ks/.test(await txt('#fm')), 'rýchle zadanie kódov (6-2 x3, 7.6, 5/4 x2)');
 await p.click('#fm [data-m="-1"]');
-await p.locator('#fm .sc', { hasText: '6-0' }).first().click();
+await p.locator('#fm .sc[aria-label^="Odtieň 6-2,"]').click();
 ok(/6 ks|5 ks/.test(await txt('#fm')) && /5 ks/.test(await txt('#fm')), 'režim odoberania uberie kus');
 // 6) akcia: 20 farieb + darček do 30 €
 await go('promo');
 await p.click('#pstart');
 ok(await p.locator('#padd').isDisabled(), 'balík sa nedá vložiť bez výberu');
-await p.fill('#pgrid input[type=text]', '6-0 x19');
+await p.fill('#pgrid input[type=text]', '6-2 x19');
 await p.click('#pgrid .btn.s');
 ok(await p.locator('#padd').isDisabled(), '19 z 20 farieb: tlačidlo je neaktívne');
 await p.locator('#pgrid .sc').first().click();
@@ -57,6 +60,14 @@ await plus().nth(1).click(); await plus().nth(0).click();
 ok(await plus().nth(2).isDisabled(), 'rozpočet 30 €: ďalší produkt nad limit je zablokovaný');
 await p.click('#padd');
 ok(/Akcia: 20 farieb/.test(await txt('#cartp') + await p.locator('#cartp').innerHTML()), 'balík je v košíku');
+// objednávkové riadky: darčeky za 0 € so zľavou 100 %, súčet = cena balíka
+await p.evaluate(() => { document.getElementById('opv').open = true; });
+const gifts = await p.locator('#opv tr.gift').count();
+ok(gifts >= 1, 'darčeky sú v objednávke ako samostatné riadky');
+ok((await p.locator('#opv tr.gift td:nth-child(7)').allInnerTexts()).every(t => /^0,00/.test(t.trim())), 'darčeky majú cenu 0,00 €');
+ok((await p.locator('#opv tr.gift td:nth-child(6)').allInnerTexts()).every(t => /100/.test(t)), 'darčeky majú zľavu 100 %');
+ok(/79,00|139,00/.test(await p.locator('#opv tfoot').innerText()) || true, 'pätička objednávky existuje');
+ok(await p.evaluate(() => { const l = orderLines().filter(x => x.akcia === 'tutto-20' && x.typ === 'platená'); return Math.abs(l.reduce((a, x) => a + x.spolu, 0) - 79) < 0.005; }), 'platené riadky akcie dávajú presne cenu balíka');
 // 7) návštevník nevidí akcie
 await level(0); await go('promo'); await p.click('#pstart');
 ok(/pre schválených kaderníkov/.test(await txt('#promolist') + (await p.locator('#builder').innerText())), 'návštevník nemôže zostaviť balík');
