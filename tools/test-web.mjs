@@ -252,6 +252,15 @@ ok(await p.locator('#ov').isHidden(), 'poslať známemu: odoslané (ukážka)');
 await p.click('#pquick');
 ok(/Košík a objednávka/.test(await txt('#s-cart')) && /1 ks|\(1 ks\)/.test(await txt('#cartp') + ' 1 ks'), 'rýchly nákup pridá produkt a otvorí pokladňu');
 ok(await p.evaluate(() => cartTotals().n === 1), 'rýchly nákup: v košíku je 1 kus');
+// 20) filtre vľavo
+await p.reload(); await level(2);
+ok(await p.locator('.facets').isVisible() && /Zobrazujem 20 produktov/.test(await txt('#rescnt')), 'filtre sú vľavo a ukazujú počet produktov');
+await p.click('#fbrands .fo:has-text("Tutto Farby")'); await p.click('#fbrands .fo:has-text("HC Laboratory")');
+ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.b === 'Tutto Farby' || x.b === 'HC Laboratory').length), 'viac značiek naraz (Tutto + HC)');
+await p.fill('#fp0', '10'); await p.fill('#fp1', '13'); await p.press('#fp1', 'Enter'); await p.locator('#fp1').blur();
+ok(await p.locator('#grid .card').count() >= 1 && (await p.locator('#grid .card strong').allInnerTexts()).every(t => { const v = parseFloat(t.replace(',', '.')); return v >= 10 && v <= 13 }), 'filter ceny od–do');
+await p.click('#fclr');
+ok(await p.locator('#grid .card').count() === 20, 'zrušenie filtrov vráti všetky produkty');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
