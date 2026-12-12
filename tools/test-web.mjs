@@ -267,6 +267,17 @@ ok(await p.locator('#grid .card').count() === 20, 'zrušenie filtrov vráti vše
 await p.reload(); await level(0);
 ok(await p.evaluate(() => { CR['HC Laboratory||Oleje a séra'] = { price: 'schvalenie' }; return canSeePrice('HC Laboratory', 'Oleje a séra') === false && canSeePrice('HC Laboratory', 'Šampóny') === true; }), 'cena sa dá skryť len pre kategóriu značky');
 await p.evaluate(() => { delete CR['HC Laboratory||Oleje a séra']; });
+// 22) zobrazenie: riadky a riadky podľa kategórií
+await p.reload(); await level(2);
+await p.click('#vr');
+ok(await p.locator('#rowsv .prow').count() === 20 && await p.locator('#grid').isHidden(), 'zobrazenie Riadky ukáže všetky produkty v riadkoch');
+await p.locator('#rowsv .prow', { hasText: 'Arganový olej' }).getByRole('button', { name: /Viac/ }).click();
+await p.locator('#rowsv .prow', { hasText: 'Arganový olej' }).getByText('Do košíka').click();
+ok(/2 ks/.test(await txt('#dn')), 'v riadku sa dá zvoliť množstvo a pridať do košíka');
+await p.click('#vg');
+ok(await p.locator('#rowsv .gh').count() >= 5, 'riadky podľa kategórií majú nadpisy kategórií');
+await p.locator('#rowsv .prow', { hasText: 'Thermo Protect' }).locator('h3').click();
+ok(/Thermo Protect/.test(await txt('#prodv h1')), 'kliknutie na riadok otvorí detail');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

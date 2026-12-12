@@ -131,6 +131,16 @@ tr.gift td{background:#eef5ee}
 .card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
 .card .row>strong:first-child{flex:0 0 auto;font-size:24px}
 .card .row>.per100{font-size:13px;color:var(--mut)}
+.grid[hidden],.rowsv[hidden]{display:none}
+.rowsv{display:flex;flex-direction:column;border:1px solid #e2d9ca;border-radius:6px;background:var(--card);overflow:hidden}
+.prow{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:10px 14px;border-bottom:1px solid #eee5d6}
+.prow:last-child{border-bottom:0}.prow.lnk{cursor:pointer}.prow.lnk:hover{background:#faf5ea;text-decoration:none}.prow .im{font-size:10px;text-align:center;background:#f0e8db;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden;line-height:1.2}.prow:hover h3{text-decoration:underline}
+.prow .im{width:72px;height:72px;aspect-ratio:auto}.prow .im img{width:100%;height:100%;object-fit:contain}.prow .im .ph{width:100%;height:100%;aspect-ratio:auto;padding:2px;font-size:10px;flex:none}
+.prow h3{font-size:16px;margin:0 0 3px}.prow .brand{font-size:12.5px;letter-spacing:.02em}.prow .per100{font-size:13px;color:var(--mut)}
+.prow .row{margin:0;flex-wrap:nowrap;justify-content:flex-end;gap:12px}.prow .row>strong:first-child{font-size:19px;min-width:84px;text-align:right}
+.prow .row .btn.s{flex:0 0 auto;min-width:120px}
+.gh{margin:0;padding:12px 14px;font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#efe6d6;color:#5b4a30;position:sticky;top:0}
+@media(max-width:760px){.prow{grid-template-columns:56px 1fr}.prow .row{grid-column:1/-1;justify-content:space-between}.prow .im{width:56px;height:56px}}
 .card.lnk{cursor:pointer}.card.lnk:hover{box-shadow:0 4px 18px rgba(0,0,0,.1);text-decoration:none}
 .card.lnk:hover h3{text-decoration:underline}
 .card .brand{display:flex;justify-content:space-between;gap:8px}.card .brand{letter-spacing:.02em;white-space:nowrap}.card .brand span:first-child{overflow:hidden;text-overflow:ellipsis}.card .brand span:last-child{text-align:right;font-weight:500}
@@ -269,10 +279,10 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 </div></details></aside><div class="shopmain">
 <div class="chips" id="chips" role="group" aria-label="Značky" hidden></div>
 <div id="brandhint"></div>
-<div class="vt"><button class="chip" id="vc" type="button" aria-pressed="true">Karty</button><button class="chip" id="vq" type="button" aria-pressed="false">Rýchla objednávka (zoznam)</button></div>
+<div class="vt" role="group" aria-label="Zobrazenie produktov"><button class="chip" id="vc" type="button" aria-pressed="true">Karty</button><button class="chip" id="vr" type="button" aria-pressed="false">Riadky</button><button class="chip" id="vg" type="button" aria-pressed="false">Riadky podľa kategórií</button><button class="chip" id="vq" type="button" aria-pressed="false">Rýchla objednávka (zoznam)</button></div>
 <div id="shadehit"></div>
 <p class="pill" id="rescnt" style="margin:0 0 12px"></p><p class="pill" id="empty" hidden></p>
-<div class="grid" id="grid"></div>
+<div class="grid" id="grid"></div><div class="rowsv" id="rowsv" hidden></div>
 <div class="tw" id="tw" hidden><table><thead><tr><th>Produkt</th><th>Značka</th><th>Cena</th><th>Množstvo</th></tr></thead><tbody id="tb"></tbody></table></div>
 <p class="note">Ukážkové produkty: názvy a ceny HC Laboratory sú z aktuálneho e-shopu. Ostatné ceny sú v ukážke zástupné [CENA].</p>
 </div></div></section></div>
@@ -832,8 +842,8 @@ function redrawProducts(){
   var l=plist();$('rescnt').textContent='Zobrazujem '+l.length+' '+(l.length===1?'produkt':l.length>=2&&l.length<=4?'produkty':'produktov');var hidden=P.filter(function(x){return !canSeeProd(x)}).length;
   var em=$('empty');em.hidden=l.length>0;
   if(!l.length)em.textContent=S.q?'Nič sa nenašlo. Skúste iný výraz alebo značku.':(S.brand!=='Všetky'&&RULES[S.brand].vis==='opravnene'&&S.level<2?'Sortiment značky '+S.brand+' je viditeľný len pre oprávnené účty.':'V ukážke nie sú pre túto značku vložené produkty. V reálnom e-shope sa tu zobrazí celý sortiment.');
-  $('grid').hidden=S.view!=='cards';$('tw').hidden=S.view!=='table'||!l.length;
-  $('vc').setAttribute('aria-pressed',S.view==='cards');$('vq').setAttribute('aria-pressed',S.view==='table');
+  $('grid').hidden=S.view!=='cards';$('tw').hidden=S.view!=='table'||!l.length;$('rowsv').hidden=S.view!=='rows'&&S.view!=='group';
+  [['vc','cards'],['vr','rows'],['vg','group'],['vq','table']].forEach(function(v){$(v[0]).setAttribute('aria-pressed',S.view===v[1])});
   var g=$('grid'),tb=$('tb');g.innerHTML='';tb.innerHTML='';
   l.forEach(function(x){
     var d=document.createElement('article');d.className='card';
@@ -854,6 +864,18 @@ function redrawProducts(){
       else if(x.p!==null)actTd.appendChild(stepperEl(x.id,x.n,x.p,x.b))}
     tb.appendChild(tr);
   });
+  var rv=$('rowsv');rv.innerHTML='';
+  if(S.view==='rows'||S.view==='group'){
+    var lastC=null;
+    (S.view==='group'?l.slice().sort(function(a,b){return a.c<b.c?-1:a.c>b.c?1:0}):l).forEach(function(x){
+      if(S.view==='group'&&x.c!==lastC){lastC=x.c;var h=document.createElement('h3');h.className='gh';h.textContent=x.c+' ('+l.filter(function(y){return y.c===x.c}).length+')';rv.appendChild(h)}
+      var d=document.createElement('article');d.className='prow lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
+      var pp=per100(x);
+      d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><div class="pt"><h3>'+esc(x.n)+'</h3><p class="brand" style="display:block"><span>Kód: '+esc(codeOf(x))+'</span> · <span>'+esc(x.b)+(S.view==='rows'?' · '+esc(x.c):'')+'</span></p>'+(pp&&canSeePrice(x.b,x.c)?'<p class="per100" style="margin:2px 0 0">'+esc(pp.txt)+'</p>':'')+'</div>';
+      d.onclick=function(e){if(e.target.closest('button,input,a'))return;openProd(x.id)};
+      d.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();openProd(x.id)}};
+      var r=document.createElement('div');r.className='row';accessCell(x,r,true);d.appendChild(r);rv.appendChild(d)});
+  }
   /* shade code hit */
   var code=normCode(S.q),hit=$('shadehit');hit.innerHTML='';
   if(code&&(TSET.C[code]||TSET.F[code])){
@@ -864,7 +886,7 @@ function redrawProducts(){
   }
   if(CUR==='prod')drawProd();
 }
-$('vc').onclick=function(){S.view='cards';redrawProducts()};$('vq').onclick=function(){S.view='table';redrawProducts()};
+$('vr').onclick=function(){S.view='rows';redrawProducts()};$('vg').onclick=function(){S.view='group';redrawProducts()};$('vc').onclick=function(){S.view='cards';redrawProducts()};$('vq').onclick=function(){S.view='table';redrawProducts()};
 $('sf').onsubmit=function(e){e.preventDefault();S.q=$('q').value;redrawProducts();$('prod').scrollIntoView()};
 $('q').oninput=function(){S.q=this.value;redrawProducts()};
 
