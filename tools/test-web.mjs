@@ -82,6 +82,13 @@ ok(/doplniť zásoby/i.test(await txt('#homeA')), 'po schválení vidí zákazn�
 await p.reload(); await p.click('#alog');
 await p.fill('#l-e','x@y.sk'); await p.click('#lf button[type=submit]');
 ok(/Účet neexistuje/.test(await txt('#dlg')), 'prihlásenie bez registrácie ukáže chybu');
+
+// 9) filter podľa zamerania (podľa vzoru hairclinic.sk)
+await p.reload();
+await p.click('#cats button:has-text("Šampóny")');
+ok(await p.locator('#grid .card').count() === 1, 'filter Zameranie: Šampóny ukáže 1 produkt');
+await p.click('#cats button:has-text("Všetky")');
+ok(await p.locator('#grid .card').count() === 6, 'Všetky zameranie vráti 6 produktov');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

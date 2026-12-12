@@ -170,6 +170,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <div class="wrap"><section class="b" id="prod">
 <h2 style="font-size:32px">Nakupovať podľa značky</h2>
 <div class="chips" id="chips" role="group" aria-label="Značky"></div>
+<p class="pill" style="margin:0">Zameranie</p><div class="chips" id="cats" role="group" aria-label="Zameranie" style="margin-top:6px"></div>
 <div class="vt"><button class="chip" id="vc" type="button" aria-pressed="true">Karty</button><button class="chip" id="vq" type="button" aria-pressed="false">Rýchla objednávka (zoznam)</button></div>
 <div id="shadehit"></div>
 <p class="pill" id="empty" hidden></p>
@@ -233,12 +234,12 @@ function toast(t){var e=$('toast');e.textContent=t;e.className='toast on';clearT
 /* ---------- DATA ---------- */
 var B=['Revox Plex','Tutto Farby','HC Laboratory','Nevitaly','Puring','Fanola','Oro Therapy','Maria Nila','Joico','Olaplex'];
 var P=[
-{id:'p1',b:'HC Laboratory',n:'Arganový šampón hydratačný 250 ml',p:12},
-{id:'p2',b:'HC Laboratory',n:'Instant arganová keratínová maska 200 ml',p:16},
-{id:'p3',b:'HC Laboratory',n:'Arganová maska revitalizačná 300 ml',p:22},
-{id:'p4',b:'HC Laboratory',n:'Arganový olej hydratačný 100 ml',p:26},
-{id:'p5',b:'HC Laboratory',n:'Thermo Protect & Shine 200 ml',p:20.9},
-{id:'p6',b:'Nevitaly',n:'Oxidant 6 % / CC 6 % 1000 ml',p:null}
+{id:'p1',c:'Šampóny',b:'HC Laboratory',n:'Arganový šampón hydratačný 250 ml',p:12},
+{id:'p2',c:'Masky a kúry',b:'HC Laboratory',n:'Instant arganová keratínová maska 200 ml',p:16},
+{id:'p3',c:'Masky a kúry',b:'HC Laboratory',n:'Arganová maska revitalizačná 300 ml',p:22},
+{id:'p4',c:'Oleje a séra',b:'HC Laboratory',n:'Arganový olej hydratačný 100 ml',p:26},
+{id:'p5',c:'Tepelná ochrana',b:'HC Laboratory',n:'Thermo Protect & Shine 200 ml',p:20.9},
+{id:'p6',c:'Oxidanty',b:'Nevitaly',n:'Oxidant 6 % / CC 6 % 1000 ml',p:null}
 ];
 var SHADE_PRICE=4.9; /* ukážková cena tuby */
 var RULES={};
@@ -248,7 +249,7 @@ var VIS={verejne:'Verejne',opravnene:'Iba oprávneným účtom'};
 var PRC={verejne:'Verejne',prihlasenie:'Po prihlásení',schvalenie:'Po schválení kaderníka'};
 var ORD={verejne:'Verejne',schvalenie:'Iba schváleným profesionálom'};
 var LST=['Základný','Salónny','Partnerský','Individuálny'];
-var S={level:0,brand:'Všetky',q:'',view:'cards',cart:{},showCart:false};
+var S={level:0,brand:'Všetky',cat:'Všetky',q:'',view:'cards',cart:{},showCart:false};
 var PROMO={n:20,price:79,budget:30};
 var GIFT_DEFAULT=[{id:'p1',qty:1},{id:'p2',qty:1}];
 function prod(id){return P.filter(function(x){return x.id===id})[0]}
@@ -362,7 +363,18 @@ function chips(){
     c.onclick=function(){S.brand=b;chips();redrawProducts()};$('chips').appendChild(c);
   });
 }
-function plist(){return P.filter(function(x){return canSeeProd(x)&&(S.brand==='Všetky'||x.b===S.brand)&&(x.n+' '+x.b).toLowerCase().indexOf(S.q.toLowerCase())>-1})}
+function cats(){
+  var base=P.filter(function(x){return canSeeProd(x)&&(S.brand==='Všetky'||x.b===S.brand)});
+  var names=[];base.forEach(function(x){if(names.indexOf(x.c)<0)names.push(x.c)});
+  if(S.cat!=='Všetky'&&names.indexOf(S.cat)<0)S.cat='Všetky';
+  var box=$('cats');box.innerHTML='';
+  ['Všetky'].concat(names).forEach(function(c){
+    var n=c==='Všetky'?base.length:base.filter(function(x){return x.c===c}).length;
+    var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=c+' ('+n+')';b.setAttribute('aria-pressed',S.cat===c);
+    b.onclick=function(){S.cat=c;cats();redrawProducts()};box.appendChild(b);
+  });
+}
+function plist(){return P.filter(function(x){return canSeeProd(x)&&(S.brand==='Všetky'||x.b===S.brand)&&(S.cat==='Všetky'||x.c===S.cat)&&(x.n+' '+x.b).toLowerCase().indexOf(S.q.toLowerCase())>-1})}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
   var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+name);
@@ -389,6 +401,7 @@ function accessCell(x,td,card){
   else{var a=document.createElement('button');a.className='btn s';a.type='button';a.textContent='Do košíka';a.onclick=function(){setLine(x.id,x.n,x.p,1,x.b)};td.appendChild(a)}
 }
 function redrawProducts(){
+  cats();
   var l=plist();var hidden=P.filter(function(x){return !canSeeProd(x)}).length;
   var em=$('empty');em.hidden=l.length>0;
   if(!l.length)em.textContent=S.q?'Nič sa nenašlo. Skúste iný výraz alebo značku.':(S.brand!=='Všetky'&&RULES[S.brand].vis==='opravnene'&&S.level<2?'Sortiment značky '+S.brand+' je viditeľný len pre oprávnené účty.':'V ukážke nie sú pre túto značku vložené produkty. V reálnom e-shope sa tu zobrazí celý sortiment.');
@@ -397,7 +410,7 @@ function redrawProducts(){
   var g=$('grid'),tb=$('tb');g.innerHTML='';tb.innerHTML='';
   l.forEach(function(x){
     var d=document.createElement('article');d.className='card';
-    d.innerHTML='<div class="im">Fotka produktu</div><p class="brand">'+esc(x.b.toUpperCase())+'</p><h3>'+esc(x.n)+'</h3>';
+    d.innerHTML='<div class="im">Fotka produktu</div><p class="brand">'+esc(x.b.toUpperCase())+' · '+esc(x.c)+'</p><h3>'+esc(x.n)+'</h3>';
     var r=document.createElement('div');r.className='row';accessCell(x,r,true);d.appendChild(r);g.appendChild(d);
     var tr=document.createElement('tr');tr.innerHTML='<td>'+esc(x.n)+'</td><td>'+esc(x.b)+'</td><td></td><td></td>';
     var priceTd=tr.children[2],actTd=tr.children[3];
@@ -621,6 +634,12 @@ $('ap-b').onchange=function(){PROMO.budget=Math.max(0,parseFloat(this.value)||0)
 $('auditbox').innerHTML=
 '<h1 style="font-size:38px;margin-top:36px">Audit a plán nového e-shopu</h1>'+
 '<p style="color:var(--mut);max-width:780px">Vychádza z prezretia úvodnej stránky a z doplňujúceho auditu, ktorý ste poslali. Rýchlosť a návštevnosť som nemeral, preto sú tieto body len odporúčania na overenie.</p>'+
+'<h2>Prevzaté z maloobchodného webu hairclinic.sk</h2>'+
+f('p1','Filter podľa zamerania','Šampóny, masky, oleje a ďalšie kategórie s počtom produktov (hotové v ukážke).')+
+f('p2','Karta produktu','Značka, objem, kód produktu, stav skladu a termín dodania. Údaje doplníme z katalógu.')+
+f('p2','Výber podľa potreby','Ochrana farby, žlté tóny blond, poškodenie vlasov. Pre salóny ako filter a rýchle odkazy.')+
+f('p2','Hotové rutiny a balíčky','Napríklad „Po farbení“ a „Po zosvetlení“ ako salónne balíčky. Ceny pre veľkoobchod sa nepreberajú z maloobchodu.')+
+f('p3','Skenovanie čiarového kódu','Doplniť zásoby naskenovaním obalu. Hodí sa pri doobjednávaní v salóne.')+
 '<h2>Prvá verzia</h2>'+
 f('p1','Nový katalóg','Menu podľa typu sortimentu a samostatná cesta podľa značky.')+
 f('p1','Schvaľovanie salónov','Registrácia, stav „čaká na overenie“ a ručné schválenie.')+
