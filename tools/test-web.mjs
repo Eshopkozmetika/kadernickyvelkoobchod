@@ -83,7 +83,7 @@ ok(/pre schválených kaderníkov/.test(await txt('#promolist') + (await p.locat
 
 // 8) registrácia salónu -> overenie -> schválenie v administrácii
 await p.reload(); 
-await p.click('#areg');
+await p.click('#alog'); await p.click('#lreg');
 await p.click('#rf button[type=submit]');
 ok(/Vyplňte toto pole/.test(await txt('#dlg')) && /Súhlas je potrebný/.test(await txt('#dlg')), 'prázdny formulár ukáže chyby');
 await p.fill('#r-salon','Salón Test'); await p.fill('#r-ico','12345678'); await p.fill('#r-osoba','Jana Test');
@@ -145,7 +145,7 @@ ok(/chýba|vyberte|bonus/i.test(await txt('#dbonus')) || (await txt('#dbonus')) 
 await p.check('#firstchk'); await p.uncheck('#firstchk');
 ok(!/uvítací bonus/i.test(await txt('#cartp')), 'bez prvej objednávky sa bonus neponúka');
 // odporúčanie: registrácia s kódom, schválenie, zaplatenie => odmena
-await p.reload(); await p.click('#areg');
+await p.reload(); await p.click('#alog'); await p.click('#lreg');
 for (const [k, v] of [['salon','Salón Odporúčaný'],['ico','111'],['osoba','A'],['email','a@b.sk'],['tel','1'],['adr','x'],['ref','uivany-7k2']]) await p.fill('#r-' + k, v);
 await p.check('#r-ok'); await p.click('#rf button[type=submit]');
 await go('admin');
