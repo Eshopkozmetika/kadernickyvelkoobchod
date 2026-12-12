@@ -130,7 +130,7 @@ tr.gift td{background:#eef5ee}
 .promo{display:flex;flex-direction:column;gap:10px}
 .card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
 .card .row>strong:first-child{flex:0 0 auto;font-size:24px}
-.card .row>.per100{font-size:13px;color:var(--mut)}
+.card .row>.dlv,.prow .row>.dlv{font-size:12px;line-height:1.35;color:#2f6b3a;text-align:right;margin-left:auto}
 .grid[hidden],.rowsv[hidden]{display:none}
 .rowsv{display:flex;flex-direction:column;border:1px solid #e2d9ca;border-radius:6px;background:var(--card);overflow:hidden}
 .prow{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:10px 14px;border-bottom:1px solid #eee5d6}
@@ -146,7 +146,6 @@ tr.gift td{background:#eef5ee}
 .card .brand{display:flex;justify-content:space-between;gap:8px}.card .brand{letter-spacing:.02em;white-space:nowrap}.card .brand span:first-child{overflow:hidden;text-overflow:ellipsis}.card .brand span:last-child{text-align:right;font-weight:500}
 .qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.qty input{-moz-appearance:textfield;appearance:textfield}
 .card .row>strong:first-child{margin-right:0}
-.card .row>.per100{flex:1 0 100%;margin:-2px 0 4px}
 .card .row .qty{flex:0 0 auto}
 .card .row .qty button{width:34px}.card .row .qty input{width:38px}
 .card .row .btn.s{flex:1 1 auto;justify-content:center}
@@ -810,6 +809,9 @@ function stepperEl(id,name,unit,detail,sm){
   i.onchange=function(){setLine(id,name,unit,Math.max(0,Math.min(999,parseInt(i.value,10)||0)),detail)};
   w.appendChild(m);w.appendChild(i);w.appendChild(p);return w;
 }
+var SKH=['1.1','6.1','1.5','8.5','5.7','29.8','1.9','15.9','1.11','17.11','24.12','25.12','26.12'];
+function dlvDate(from){var d=new Date(from||Date.now()),n=0;while(n<2){d.setDate(d.getDate()+1);var w=d.getDay();if(w!==0&&w!==6&&SKH.indexOf(d.getDate()+'.'+(d.getMonth()+1))<0)n++}return d.getDate()+'. '+(d.getMonth()+1)+'.'}
+function dlvEl(){var e=document.createElement('span');e.className='dlv';e.innerHTML='Produkt Vám dodáme<br><strong>do '+dlvDate()+'</strong>';return e}
 function accessCell(x,td,card){
   /* returns price html and appends action to container */
   var seep=canSeePrice(x.b,x.c),ord=canOrder(x.b,x.c);
@@ -823,6 +825,7 @@ function accessCell(x,td,card){
   var st=document.createElement('strong');st.style.fontSize=card?'19px':'15px';st.textContent=price;td.appendChild(st);
   if(!ord){var s2=document.createElement('span');s2.className='pill';s2.textContent=S.level===0?'Objednávanie po schválení':'Objednávanie po overení účtu';td.appendChild(s2);return}
   if(x.p===null){return}
+  if(card)td.appendChild(dlvEl());
   if(qtyOf(x.id)){if(card){var vk=document.createElement('span');vk.className='pill';vk.textContent='V košíku:';td.appendChild(vk)}td.appendChild(stepperEl(x.id,x.n,x.p,x.b))}
   else if(card){
     var q=1,w=document.createElement('span');w.className='qty';
@@ -853,9 +856,8 @@ function redrawProducts(){
     d.onclick=function(e){if(e.target.closest('button,input,a'))return;openProd(x.id)};
     d.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();openProd(x.id)}};
     var r=document.createElement('div');r.className='row';accessCell(x,r,true);
-    var st=r.querySelector('strong');if(st&&pp&&canSeePrice(x.b,x.c)){var pl=document.createElement('span');pl.className='per100';pl.textContent=pp.txt;st.after(pl);st.classList.add('big')}
     d.appendChild(r);g.appendChild(d);
-    var tr=document.createElement('tr');tr.innerHTML='<td><span class="lnk" data-open="'+x.id+'"><strong>'+esc(x.n)+'</strong></span><br><span class="pill">Kód: '+esc(codeOf(x))+(per100(x)&&canSeePrice(x.b,x.c)?' · '+per100(x).txt:'')+'</span></td><td>'+esc(x.b)+'</td><td></td><td></td>';tr.querySelector('[data-open]').onclick=function(){openProd(x.id)};
+    var tr=document.createElement('tr');tr.innerHTML='<td><span class="lnk" data-open="'+x.id+'"><strong>'+esc(x.n)+'</strong></span><br><span class="pill">Kód: '+esc(codeOf(x))+'</span></td><td>'+esc(x.b)+'</td><td></td><td></td>';tr.querySelector('[data-open]').onclick=function(){openProd(x.id)};
     var priceTd=tr.children[2],actTd=tr.children[3];
     var seep=canSeePrice(x.b,x.c);
     if(!seep){priceTd.innerHTML='<span class="pill">'+esc(lockMsg(x.b,x.c))+'</span>';if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať salón';b.onclick=function(){openReg()};actTd.appendChild(b)}}
@@ -871,7 +873,7 @@ function redrawProducts(){
       if(S.view==='group'&&x.c!==lastC){lastC=x.c;var h=document.createElement('h3');h.className='gh';h.textContent=x.c+' ('+l.filter(function(y){return y.c===x.c}).length+')';rv.appendChild(h)}
       var d=document.createElement('article');d.className='prow lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
       var pp=per100(x);
-      d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><div class="pt"><h3>'+esc(x.n)+'</h3><p class="brand" style="display:block"><span>Kód: '+esc(codeOf(x))+'</span> · <span>'+esc(x.b)+(S.view==='rows'?' · '+esc(x.c):'')+'</span></p>'+(pp&&canSeePrice(x.b,x.c)?'<p class="per100" style="margin:2px 0 0">'+esc(pp.txt)+'</p>':'')+'</div>';
+      d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><div class="pt"><h3>'+esc(x.n)+'</h3><p class="brand" style="display:block"><span>Kód: '+esc(codeOf(x))+'</span> · <span>'+esc(x.b)+(S.view==='rows'?' · '+esc(x.c):'')+'</span></p>'+'</div>';
       d.onclick=function(e){if(e.target.closest('button,input,a'))return;openProd(x.id)};
       d.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();openProd(x.id)}};
       var r=document.createElement('div');r.className='row';accessCell(x,r,true);d.appendChild(r);rv.appendChild(d)});

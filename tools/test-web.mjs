@@ -227,7 +227,7 @@ ok(await p.evaluate(() => { const z = orderLines().filter(x => x.typ === 'zľava
 // 17) karta produktu a detail
 await p.reload(); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")');
 const c0 = p.locator('#grid .card', { hasText: 'Arganový olej' });
-ok(/Kód: HC7001/.test(await c0.innerText()) && /26,00 € \/ 100 ml/.test(await c0.innerText()), 'karta ukazuje kód výrobku a cenu za 100 ml');
+ok(/Kód: HC7001/.test(await c0.innerText()) && /Produkt Vám dodáme\s+do \d+\. \d+\./.test(await c0.innerText()) && !/100 ml\s*$/m.test(await c0.locator('.row').innerText()), 'karta ukazuje kód výrobku a dátum dodania (bez ceny za 100 ml)');
 await c0.locator('h3').click();
 ok(/Arganový olej hydratačný 100 ml/.test(await txt('#prodv h1')) && /HC7001/.test(await txt('#prodv')) && /26,00 €/.test(await txt('#prodv')) && /bez DPH/.test(await txt('#prodv')), 'detail produktu: názov, kód, cena s DPH a bez DPH');
 await p.locator('#pbuy').getByText('Do košíka').click();
@@ -278,7 +278,10 @@ await p.click('#vg');
 ok(await p.locator('#rowsv .gh').count() >= 5, 'riadky podľa kategórií majú nadpisy kategórií');
 await p.locator('#rowsv .prow', { hasText: 'Thermo Protect' }).locator('h3').click();
 ok(/Thermo Protect/.test(await txt('#prodv h1')), 'kliknutie na riadok otvorí detail');
+// 23) dátum dodania +2 pracovné dni
+ok(await p.evaluate(() => dlvDate('2026-12-12T10:00:00') === '15. 12.' && dlvDate('2026-12-18T10:00:00') === '22. 12.' && dlvDate('2026-12-22T10:00:00') === '28. 12.'), 'dodanie: +2 pracovné dni, bez víkendov a sviatkov');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 console.log('Všetky testy prešli.');
+
