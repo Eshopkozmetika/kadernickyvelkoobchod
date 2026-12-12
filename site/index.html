@@ -946,6 +946,14 @@ $('cb').onchange=drawColors;
 var BS={gcat:'Tutto Farby',free:{},fmod:null,shades:{},giftMode:'default',giftMap:{},open:false,mod:null};
 function giftValue(m){var t=0;Object.keys(m).forEach(function(id){t+=m[id]*(prod(id).p||0)});return t}
 function farb(n){return n===1?'farbu':(n>=2&&n<=4)?'farby':'farieb'}
+var FAVL='Obľúbené produkty';
+function sendFriendDlg(x){
+  var link='https://test.kadernickyvelkoobchod.sk/#produkt-'+x.id;
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Poslať známemu</h2><p class="pill" style="margin:0 0 14px">Pošleme odkaz na produkt <strong>'+esc(x.n)+'</strong>. Ceny kolega neuvidí, kým sa nezaregistruje a neschváli sa.</p><form id="sff" novalidate><div class="fld"><label for="sf-e">E-mail kolegu</label><input id="sf-e" type="email" placeholder="kolega@salon.sk"><span class="err" id="sf-er"></span></div><div class="fld"><label for="sf-m">Správa</label><textarea id="sf-m" rows="3">Pozri tento produkt vo veľkoobchode pre kaderníkov: '+esc(x.n)+'. '+link+'</textarea></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn g" type="submit">Odoslať</button><a class="btn o" id="sf-mail" href="#">Otvoriť v e-mailovom programe</a><button class="btn o" type="button" id="sf-x">Zavrieť</button></div></form>');
+  function upd(){$('sf-mail').href='mailto:'+encodeURIComponent($('sf-e').value)+'?subject='+encodeURIComponent('Odporúčam produkt: '+x.n)+'&body='+encodeURIComponent($('sf-m').value)}
+  $('sf-e').oninput=$('sf-m').oninput=upd;upd();$('sf-x').onclick=closeDlg;
+  $('sff').onsubmit=function(e){e.preventDefault();var v=$('sf-e').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('sf-er').textContent='Zadajte platný e-mail.';return}closeDlg();toast('Odkaz na produkt sa odošle na '+v+' (ukážka).')};
+}
 function openProd(id){S.pid=id;go('prod')}
 function drawProd(){
   var v=$('prodv'),x=P.filter(function(y){return y.id===S.pid})[0];
@@ -956,12 +964,20 @@ function drawProd(){
   h+='<div class="pd"><div class="big">'+imgTag(x.im,x.n)+'</div><div style="display:flex;flex-direction:column;gap:14px"><span class="eyebrow">'+esc(x.b)+' · '+esc(x.c)+'</span><h1 style="margin:0;font-size:32px;line-height:1.2">'+esc(x.n)+'</h1><p class="pill" style="margin:0">Kód výrobku: <strong>'+esc(codeOf(x))+'</strong>'+(pp?' · Objem: '+pp.vol:'')+'</p>';
   if(seep&&x.p!==null){h+='<div><div style="font-size:30px;font-weight:700">'+fmt(x.p)+' € <span class="pill" style="font-weight:400">s DPH</span></div><div class="pill">'+fmt(x.p/1.23)+' € bez DPH'+(pp?' · '+pp.txt+' s DPH':'')+'</div></div>'}
   h+='<div id="pbuy" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"></div>';
+  var isFav=!!(LISTS[FAVL]||[]).filter(function(i){return i.k===x.id}).length;
+  h+='<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn o" id="pfav" aria-pressed="'+isFav+'">'+(isFav?'♥ V obľúbených':'♡ Do obľúbených')+'</button><button type="button" class="btn o" id="pquick">Rýchly nákup</button><button type="button" class="btn o" id="psend">Poslať známemu</button></div>';
   h+='<p class="pill" style="margin:0">Dostupnosť: [zásoba zo skladu Veľkoobchod z Lovare]</p></div></div>';
   h+='<h2 style="font-size:24px;margin:32px 0 8px">Popis</h2><p style="max-width:760px;margin:0">'+esc((PX[x.id]||{}).desc||'[popis produktu z Lovare]')+'</p>';
   h+='<h2 style="font-size:24px;margin:28px 0 8px">Parametre</h2><table class="ptab" style="max-width:760px"><tbody><tr><td>Značka</td><td>'+esc(x.b)+'</td></tr><tr><td>Kategória</td><td>'+esc(x.c)+'</td></tr><tr><td>Kód výrobku</td><td>'+esc(codeOf(x))+'</td></tr><tr><td>Čiarový kód (EAN)</td><td>[z Lovare]</td></tr>'+(pp?'<tr><td>Objem / hmotnosť</td><td>'+pp.vol+'</td></tr>':'')+(pp&&seep?'<tr><td>Cena za 100 '+volOf(x).u+'</td><td>'+pp.txt.split(' / ')[0]+' s DPH</td></tr>':'')+'<tr><td>Sadzba DPH</td><td>23 %</td></tr></tbody></table>';
   if(rel.length){h+='<h2 style="font-size:24px;margin:32px 0 12px">Ďalšie produkty značky '+esc(x.b)+'</h2><div class="ups" id="prel"></div>'}
   v.innerHTML=h;
   accessCell(x,$('pbuy'),true);
+  $('pfav').onclick=function(){var L=LISTS[FAVL]||[];var has=L.filter(function(i){return i.k===x.id}).length;
+    if(has){L=L.filter(function(i){return i.k!==x.id});if(L.length)LISTS[FAVL]=L;else delete LISTS[FAVL];toast('Odstránené z obľúbených.')}
+    else{if(x.p===null||!canSeePrice(x.b)){toast('Obľúbené sa dajú ukladať po zobrazení ceny.');return}L.push({k:x.id,name:x.n,unit:x.p,qty:1,detail:x.b,meta:null});LISTS[FAVL]=L;toast('Pridané do obľúbených. Nájdete ich v nákupných zoznamoch.')}
+    drawProd();listsUI()};
+  $('pquick').onclick=function(){if(!canOrder(x.b)||x.p===null||!canSeePrice(x.b)){toast(S.level===0?'Rýchly nákup je dostupný po prihlásení schváleného salónu.':'Rýchly nákup je dostupný po schválení účtu.');return}if(!qtyOf(x.id))setLine(x.id,x.n,x.p,1,x.b);go('cart')};
+  $('psend').onclick=function(){sendFriendDlg(x)};
   if(seep&&x.p!==null){var st0=$('pbuy').querySelector('strong');if(st0)st0.remove()}
   $('pb0').onclick=function(){S.brand='Všetky';S.cat='Všetky';go('shop');chips();redrawProducts()};
   $('pb1').onclick=function(){S.brand=x.b;S.cat='Všetky';go('shop');chips();redrawProducts();homeUI();$('prod').scrollIntoView()};

@@ -239,6 +239,19 @@ const c1 = p.locator('#grid .card', { hasText: 'Thermo Protect' });
 await c1.getByRole('button', { name: /Viac/ }).click(); await c1.getByRole('button', { name: /Viac/ }).click();
 await c1.getByText('Do košíka').click();
 ok(/3 ks/.test(await txt('#dn')), 'na karte sa dá zvoliť množstvo pred pridaním (3 ks)');
+// 19) tlačidlá v detaile: obľúbené, rýchly nákup, poslať známemu
+await p.reload(); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")');
+await p.locator('#grid .card', { hasText: 'Thermo Protect' }).getByText('Detail produktu').click();
+await p.click('#pfav');
+ok(/V obľúbených/.test(await txt('#pfav')) && await p.evaluate(() => (LISTS['Obľúbené produkty'] || []).length === 1), 'do obľúbených sa produkt uloží ako zoznam');
+await p.click('#psend');
+await p.fill('#sf-e', 'zle'); await p.click('#sff button[type=submit]');
+ok(/platný e-mail/.test(await txt('#sf-er')), 'poslať známemu vyžaduje platný e-mail');
+await p.fill('#sf-e', 'kolega@salon.sk'); await p.click('#sff button[type=submit]');
+ok(await p.locator('#ov').isHidden(), 'poslať známemu: odoslané (ukážka)');
+await p.click('#pquick');
+ok(/Košík a objednávka/.test(await txt('#s-cart')) && /1 ks|\(1 ks\)/.test(await txt('#cartp') + ' 1 ks'), 'rýchly nákup pridá produkt a otvorí pokladňu');
+ok(await p.evaluate(() => cartTotals().n === 1), 'rýchly nákup: v košíku je 1 kus');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
