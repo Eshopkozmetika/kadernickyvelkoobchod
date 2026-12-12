@@ -260,12 +260,31 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 </div></section>
 
 <!-- AUDIT -->
+<section id="s-cart"><div class="wrap" style="padding-bottom:48px">
+<h1 style="margin:24px 0 4px">Košík a objednávka</h1><p class="pill" style="margin:0 0 16px">Ukážka – nič sa naozaj neodošle.</p>
+<div id="cartempty" hidden><p>Košík je prázdny.</p><button class="btn" type="button" id="cartback">Pokračovať v nákupe</button></div>
+<div id="cartwrap"><div class="cartp" id="cartp" style="max-height:none"></div>
+<div id="chk" style="background:var(--card);border-radius:6px;padding:16px;margin:16px 0">
+<h2 style="margin:0 0 12px;font-size:20px">Údaje k objednávke</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+<label>Salón / firma<input id="o-firm" value="Salón U Ivany" style="width:100%"></label>
+<label>IČO<input id="o-ico" value="[IČO]" style="width:100%"></label>
+<label>Dodacia adresa<input id="o-adr" value="[adresa salónu]" style="width:100%"></label>
+<label>Telefón<input id="o-tel" value="[telefón]" style="width:100%"></label>
+<label>Doprava<select id="o-dop" style="width:100%"><option>Kuriér</option><option>Osobný odber</option></select></label>
+<label>Platba<select id="o-pla" style="width:100%"><option>Faktúra so splatnosťou</option><option>Dobierka</option><option>Platba vopred</option></select></label>
+</div>
+<label style="display:block;margin-top:12px">Poznámka<textarea id="o-note" rows="2" style="width:100%"></textarea></label>
+<p class="pill" style="margin:8px 0">Ceny dopravy a splatnosť sa doplnia z administrácie [doplniť].</p>
+<button class="btn g" type="button" id="osend">Odoslať objednávku (ukážka)</button>
+<div id="odone" class="ok" hidden style="margin-top:12px;font-weight:600"></div></div></div>
+</div></section>
 <section id="s-audit"><div class="wrap aud" style="padding-bottom:48px" id="auditbox"></div></section>
 
 </div>
 
 <div id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"></div></div>
-<div class="dock" id="dock" hidden><div class="wrap" style="display:block"><div class="cartp" id="cartp" hidden></div><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div aria-live="polite"><strong id="dn">0 ks</strong> · <span id="dt">0,00 €</span> <span style="color:#d9d3ca;font-size:13px">(ukážka)</span> <span id="dbonus" style="color:#f0d9a8;font-size:13px"></span></div><div style="display:flex;gap:8px"><button class="btn o s" id="dshow" type="button" style="color:#fff;border-color:#fff">Zobraziť košík</button><button class="btn o s" id="dc" type="button" style="color:#fff;border-color:#fff">Vyprázdniť</button><button class="btn s g" id="go" type="button">Prejsť k objednávke</button></div></div></div></div>
+<div class="dock" id="dock" hidden><div class="wrap" style="display:block"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div aria-live="polite"><strong id="dn">0 ks</strong> · <span id="dt">0,00 €</span> <span style="color:#d9d3ca;font-size:13px">(ukážka)</span> <span id="dbonus" style="color:#f0d9a8;font-size:13px"></span></div><div style="display:flex;gap:8px"><button class="btn o s" id="dshow" type="button" style="color:#fff;border-color:#fff">Zobraziť košík</button><button class="btn o s" id="dc" type="button" style="color:#fff;border-color:#fff">Vyprázdniť</button><button class="btn s g" id="go" type="button">Prejsť k objednávke</button></div></div></div></div>
 <footer class="f"><div class="wrap">Kadernícky veľkoobchod · Jégeho 10, Bratislava · Po–Pi 10:00–16:00 · 0917 963 024 · info@hairclinic.sk</div></footer>
 <div class="toast" id="toast" role="status"></div>
 
@@ -283,11 +302,23 @@ var P=[
 {id:'p3',im:'feed/Maska%20hydra%20300ml-300x300-product_list.jpg',c:'Masky a kúry',b:'HC Laboratory',n:'Arganová maska revitalizačná 300 ml',p:22},
 {id:'p4',im:'feed/HC%20Olej%20New%20Formula%202-500x500-product_list.jpg',c:'Oleje a séra',b:'HC Laboratory',n:'Arganový olej hydratačný 100 ml',p:26},
 {id:'p5',im:'feed/Termo%20control%20Nova%20formula-500x500-product_list.jpg',c:'Tepelná ochrana',b:'HC Laboratory',n:'Thermo Protect & Shine 200 ml',p:20.9},
-{id:'p6',c:'Oxidanty',b:'Nevitaly',n:'Oxidant 6 % / CC 6 % 1000 ml',p:null}
+{id:'p6',c:'Oxidanty',b:'Nevitaly',n:'Oxidant 6 % / CC 6 % 1000 ml',p:null},
+{id:'t1',im:'feed/tuttooxid-500x500-product_list.jpg',c:'Oxidanty',b:'Tutto Farby',n:'OXIDANT 6% New TuttoColors 1 l',p:6.9},
+{id:'t2',c:'Oxidanty',b:'Tutto Farby',n:'OXIDANT 3% New TuttoColors 1 l',p:6.9},
+{id:'t3',c:'Oxidanty',b:'Tutto Farby',n:'OXIDANT 9% New TuttoColors 1 l',p:6.9},
+{id:'t4',c:'Oxidanty',b:'Tutto Farby',n:'OXIDANT 12% New TuttoColors 1 l',p:6.9},
+{id:'t5',c:'Oxidanty',b:'Tutto Farby',n:'OXIDANT 6% TuttoColors 150 ml',p:2.3},
+{id:'t6',c:'Zosvetľovače',b:'Tutto Farby',n:'Zosvetľovač WHITE TuttoColors',p:14.99},
+{id:'t7',c:'Zosvetľovače',b:'Tutto Farby',n:'Zosvetľovač BLUE TuttoColors',p:15.99},
+{id:'t8',c:'Korektory',b:'Tutto Farby',n:'Korektor BLUE TuttoColors',p:5.99},
+{id:'t9',c:'Korektory',b:'Tutto Farby',n:'Korektor RED TuttoColors',p:5.99},
+{id:'t10',c:'Pomôcky',b:'Tutto Farby',n:'Barrier cream TuttoColors',p:8.99},
+{id:'t11',im:'feed/tuttoliquedremover-500x500-product_list.jpg',c:'Pomôcky',b:'Tutto Farby',n:'Odstraňovač škvŕn tuhý TuttoColors',p:7.99},
+{id:'t12',c:'Pomôcky',b:'Tutto Farby',n:'Vzorkovník TuttoColors',p:40.0}
 ];
 var IMG='https://www.kadernickyvelkoobchod.sk/image/cache/catalog/'; /* fotky zatiaľ z pôvodného e-shopu (odkaz), na ostrom webe pôjdu z Lovare */
 var IM_PROMO='feed/tuttocolor-500x500-product_list.jpg',IM_FRUITY='feed/FRUITYcOLORtutto-500x500-product_list.jpg';
-function imgTag(f,alt){return f?'<img src="'+IMG+f+'" alt="'+esc(alt||'')+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px" onerror="this.parentNode.textContent=\'Fotka produktu\'">':'Fotka produktu'}
+function imgTag(f,alt){return f?'<img referrerpolicy="no-referrer" src="'+IMG+f+'" alt="'+esc(alt||'')+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px" onerror="this.parentNode.textContent=\'Fotka produktu\'">':'Fotka produktu'}
 var RULES={};
 B.forEach(function(b){RULES[b]={vis:'verejne',price:'schvalenie',ord:'schvalenie'}});
 RULES['HC Laboratory']={vis:'verejne',price:'verejne',ord:'verejne'};
@@ -374,9 +405,9 @@ function orderPreview(){
 function cartUI(){
   var c=cartTotals();
   $('cn').textContent=c.n;$('ct').textContent=fmt(c.t);$('dn').textContent=c.n+' ks';$('dt').textContent=fmt(c.t)+' €';
-  $('dock').hidden=c.n===0;
+  $('dock').hidden=c.n===0||CUR==='cart';$('cartempty').hidden=c.n>0;$('cartwrap').hidden=c.n===0;
   var ks=Object.keys(S.cart);
-  $('cartp').hidden=!S.showCart||!ks.length;$('dshow').textContent=S.showCart?'Skryť košík':'Zobraziť košík';$('cartb').setAttribute('aria-expanded',S.showCart);
+  
   var h='<ul>';ks.forEach(function(k){var l=S.cart[k];h+='<li><div><strong>'+esc(l.name)+'</strong>'+(l.detail?'<br><span class="pill">'+esc(l.detail)+'</span>':'')+'</div><div style="white-space:nowrap">'+l.qty+' × '+(l.unit?fmt(l.unit)+' €':'[CENA]')+' <button type="button" class="btn o s" data-rm="'+esc(k)+'" style="height:32px;padding:0 10px;margin-left:8px">Odobrať</button></div></li>'});
   var bs=bonusState();if(!bs||!bs.ok)S.bonus=null;
   $('dbonus').textContent=bs?(bs.ok?(S.bonus?'· uvítací bonus vybraný':'· vyberte uvítací bonus'):'· do uvítacieho bonusu chýba '+fmt(bs.missing)+' €'):'';
@@ -384,18 +415,20 @@ function cartUI(){
   Array.prototype.forEach.call($('cartp').querySelectorAll('input[name=wb]'),function(r){r.onchange=function(){S.bonus=r.value;cartUI()}});
   Array.prototype.forEach.call($('cartp').querySelectorAll('[data-rm]'),function(b){b.onclick=function(){delete S.cart[b.getAttribute('data-rm')];cartUI();redrawProducts()}});
 }
-$('dshow').onclick=$('cartb').onclick=function(){S.showCart=!S.showCart;cartUI();if(S.showCart)$('dock').scrollIntoView({block:'end'})};
+$('dshow').onclick=$('cartb').onclick=function(){go('cart')};
+$('cartback').onclick=function(){go('shop')};
+$('osend').onclick=function(){var c=cartTotals();if(!c.n)return;$('odone').hidden=false;$('odone').textContent='Objednávka (ukážka) č. UKAZKA-'+(Date.now()%100000)+' by sa teraz odoslala do Lovare: '+orderLines().length+' riadkov, spolu '+fmt(c.t)+' €. Nič sa naozaj neodoslalo.'};
 $('dc').onclick=function(){S.cart={};cartUI();redrawProducts()};
-$('go').onclick=function(){toast('Tu sa otvorí zhrnutie objednávky (ukážka).')};
+$('go').onclick=function(){go('cart');setTimeout(function(){$('chk').scrollIntoView()},0)};
 
 /* ---------- NAV ---------- */
 var CUR='shop';
 function go(p){
   CUR=p;
-  ['shop','colors','promo','admin','audit'].forEach(function(k){$('s-'+k).className=k===p?'on':''});
+  ['shop','colors','promo','admin','audit','cart'].forEach(function(k){$('s-'+k).className=k===p?'on':''});
   Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.removeAttribute('aria-current')});
   var m=$('menu').querySelector('[data-go="'+p+'"]');if(m&&p!=='shop')m.setAttribute('aria-current','true');
-  if(p==='promo')drawPromo();if(p==='colors')drawColors();
+  if(p==='cart')cartUI();if(p==='promo')drawPromo();if(p==='colors')drawColors();
   window.scrollTo(0,0);
 }
 Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.onclick=function(){go(b.getAttribute('data-go'));
@@ -543,7 +576,7 @@ function accessCell(x,td,card){
 function redrawProducts(){
   cats();
   var bh=$('brandhint');bh.innerHTML='';
-  if(S.brand==='Tutto Farby'&&canOrder('Tutto Farby')){bh.innerHTML='<div class="banner i"><strong>Farby Tutto objednáte najrýchlejšie v tabuľke odtieňov.</strong> <button type="button" class="btn s" id="bhgo" style="margin-left:8px">Otvoriť tabuľku odtieňov</button></div>';$('bhgo').onclick=function(){go('colors')}}
+  if(S.brand==='Tutto Farby'&&canOrder('Tutto Farby')){bh.innerHTML='<div class="banner i"><strong>Farby Tutto (106 odtieňov) objednáte v tabuľke odtieňov. Akcia: '+PROMO.n+' farieb + darčeky zadarmo.</strong> <button type="button" class="btn s" id="bhgo" style="margin-left:8px">Vybrať odtiene</button> <button type="button" class="btn g s" id="bhpr" style="margin-left:8px">Akcia '+PROMO.n+' farieb</button></div>';$('bhgo').onclick=function(){go('colors')};$('bhpr').onclick=function(){go('promo')}}
   var l=plist();var hidden=P.filter(function(x){return !canSeeProd(x)}).length;
   var em=$('empty');em.hidden=l.length>0;
   if(!l.length)em.textContent=S.q?'Nič sa nenašlo. Skúste iný výraz alebo značku.':(S.brand!=='Všetky'&&RULES[S.brand].vis==='opravnene'&&S.level<2?'Sortiment značky '+S.brand+' je viditeľný len pre oprávnené účty.':'V ukážke nie sú pre túto značku vložené produkty. V reálnom e-shope sa tu zobrazí celý sortiment.');
