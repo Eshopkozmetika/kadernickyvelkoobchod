@@ -130,8 +130,13 @@ tr.gift td{background:#eef5ee}
 .promo{display:flex;flex-direction:column;gap:10px}
 .card .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
 .card .row>strong:first-child{flex:0 0 auto;font-size:24px}
-.card .row>.per100{flex:1 1 auto;font-size:13px;color:var(--mut)}
-.card.lnk{cursor:pointer}.card.lnk:hover{box-shadow:0 4px 18px rgba(0,0,0,.1)}
+.card .row>.per100{font-size:13px;color:var(--mut)}
+.card.lnk{cursor:pointer}.card.lnk:hover{box-shadow:0 4px 18px rgba(0,0,0,.1);text-decoration:none}
+.card.lnk:hover h3{text-decoration:underline}
+.card .brand{display:flex;justify-content:space-between;gap:8px}.card .brand{letter-spacing:.02em;white-space:nowrap}.card .brand span:first-child{overflow:hidden;text-overflow:ellipsis}.card .brand span:last-child{text-align:right;font-weight:500}
+.qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.qty input{-moz-appearance:textfield;appearance:textfield}
+.card .row>strong:first-child{margin-right:0}
+.card .row>.per100{flex:1 0 100%;margin:-2px 0 4px}
 .card .row .qty{flex:0 0 auto}
 .card .row .qty button{width:34px}.card .row .qty input{width:38px}
 .card .row .btn.s{flex:1 1 auto;justify-content:center}
@@ -836,7 +841,7 @@ function redrawProducts(){
   l.forEach(function(x){
     var d=document.createElement('article');d.className='card';
     var pp=per100(x);
-    d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><p class="brand">Kód: '+esc(codeOf(x))+'</p><h3>'+esc(x.n)+'</h3>';
+    d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><p class="brand"><span>Kód: '+esc(codeOf(x))+'</span><span>'+esc(x.b)+'</span></p><h3>'+esc(x.n)+'</h3>';
     d.className='card lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
     d.onclick=function(e){if(e.target.closest('button,input,a'))return;openProd(x.id)};
     d.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();openProd(x.id)}};
