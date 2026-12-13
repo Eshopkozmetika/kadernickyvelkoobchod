@@ -73,6 +73,15 @@ section.b{padding:36px 0}
 .fo[aria-pressed=true]{font-weight:600}.fo em{margin-left:auto;font-style:normal;color:var(--mut);font-size:13px}
 .fo[disabled]{opacity:.4;cursor:default}
 #fdone{display:none}
+@media(max-width:640px){
+.top{padding:7px 0;font-size:12px}.top .topr,.top .topx{display:none}
+.demo{padding:6px 0}.demo .demohint{display:none}.demo strong{font-size:12px}.seg button{height:32px;padding:0 9px;font-size:12px}
+header.s .wrap{gap:10px 8px;padding-top:10px;padding-bottom:10px}
+.logo{font-size:18px;white-space:nowrap;flex:0 1 auto}.logo .lb{display:none}
+.search{order:5;flex:1 1 100%;min-width:0}.search input{height:46px;padding:0 10px}.search .sbtn{width:42px;height:46px}.search .btn{height:46px;padding:0 14px}
+#qob,#cartb,#acct .btn,#acct summary{height:40px;padding:0 9px;font-size:12.5px;white-space:nowrap}#acct{order:3;font-size:12px}#qob{order:2}#cartb{order:1;margin-left:auto}header.s .wrap>*{min-width:0}
+nav.m .wrap,#menu{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;-webkit-overflow-scrolling:touch}
+}
 @media(max-width:900px){.shop2{grid-template-columns:1fr;gap:12px}
 .facets{position:static;max-height:none;padding:0 12px}.facets summary{padding:12px 0;font-size:16px}
 .facets summary::after{content:'▾';float:right}.facets details[open] summary::after{content:'▴'}
@@ -258,13 +267,13 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <button type="button" data-l="2" aria-pressed="false">Schválený kaderník</button>
 </div>
 <label id="firstlbl" hidden style="display:none;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="firstchk"> Salón ešte nenakupoval (prvá objednávka)</label>
-<span style="color:var(--mut)">Vďaka tomuto prepínaču v administrácii hneď skontrolujete, čo kto uvidí.</span>
+<span class="demohint" style="color:var(--mut)">Vďaka tomuto prepínaču v administrácii hneď skontrolujete, čo kto uvidí.</span>
 </div></div>
 
-<div class="top"><div class="wrap"><span>Dobierka bez poplatku pri odbere nad 70 € · Faktúra nad 100 € po odsúhlasení</span><span>Jégeho 10, Bratislava · Po–Pi 10:00–16:00 · 0917 963 024</span></div></div>
+<div class="top"><div class="wrap"><span>Dobierka bez poplatku pri odbere nad 70 €<span class="topx"> · Faktúra nad 100 € po odsúhlasení</span></span><span class="topr">Jégeho 10, Bratislava · Po–Pi 10:00–16:00 · 0917 963 024</span></div></div>
 
 <header class="s"><div class="wrap">
-<div class="logo" id="logo" role="link" tabindex="0" aria-label="Domov" style="cursor:pointer">Kadernícky<br>veľkoobchod</div>
+<div class="logo" id="logo" role="link" tabindex="0" aria-label="Domov" style="cursor:pointer">Kadernícky<br class="lb"> veľkoobchod</div>
 <form class="search" id="sf" role="search"><label for="q" style="position:absolute;left:-9999px">Hľadať</label><input id="q" type="search" placeholder="Hľadať produkt alebo odtieň (7-6)" autocomplete="off"><button class="sbtn" type="button" id="qmic" aria-label="Hľadať hlasom" title="Hľadať hlasom"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="sbtn" type="button" id="qscan" aria-label="Skenovať čiarový kód" title="Skenovať čiarový kód"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h2M18 4h2a1 1 0 0 1 1 1v2M21 17v2a1 1 0 0 1-1 1h-2M6 20H4a1 1 0 0 1-1-1v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg></button><button class="btn" type="submit">Hľadať</button></form>
 <button class="btn g" id="qob" type="button">Rýchla objednávka</button>
 <div id="acct" style="font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
