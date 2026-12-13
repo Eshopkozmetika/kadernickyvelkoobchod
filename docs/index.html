@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kadernícky veľkoobchod – funkčná ukážka nového e-shopu</title>
+<link rel="canonical" href="">
 <meta name="claude:search" content="Funkčná ukážka B2B e-shopu s vlasovou kozmetikou: pravidlá cien a objednávania podľa značky, prepínač zobrazenia (návštevník, čakajúci účet, schválený kaderník), rýchla objednávka, tabuľka odtieňov farieb a akciové balíky s výberom farieb a darčekmi. Súčasťou je aj audit pôvodného webu. Svetlý teplý dizajn so zlatým akcentom.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -29,7 +30,7 @@ button{font-family:inherit}
 .top .wrap{display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between}
 header.s{background:var(--card);border-bottom:1px solid var(--line);position:relative;z-index:50}
 header.s .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-top:14px;padding-bottom:14px}
-.logo{font:600 21px/1.1 Fraunces,serif;display:flex;align-items:center;gap:9px}.logo .hico{flex:none}.top{position:relative;z-index:60}.top .wrap{flex-wrap:nowrap;align-items:center;gap:6px 20px}.top .wrap>span:first-child{flex:1 1 auto;min-width:0}.top #acct .btn,.top #acct summary{height:34px;min-height:0;padding:0 12px;font-size:13px;white-space:nowrap}.top #acct summary,.top #acct summary *{color:var(--ink)}.top #acct .btn{background:var(--gold);color:#fff;border-color:var(--gold)}.top .topr{margin-left:auto}header.s .wrap{align-items:center}#cartb{margin-left:auto}.bhs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}.bhc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:linear-gradient(160deg,#fffdf8,#f3ece0);border:1px solid #d9cfbd;border-radius:10px;padding:14px 12px}.bhc.hot{border-color:var(--gold);box-shadow:0 0 0 2px rgba(138,100,48,.15)}.bhc strong{font:600 18px Fraunces,serif}.qrow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0 22px}
+.logo{font:600 21px/1.1 Fraunces,serif;display:flex;align-items:center;gap:9px}.logo .hico{flex:none}.top{position:relative;z-index:60}.top .wrap{flex-wrap:nowrap;align-items:center;gap:6px 20px}.top .wrap>span:first-child{flex:1 1 auto;min-width:0}.top #acct .btn,.top #acct summary{height:34px;min-height:0;padding:0 12px;font-size:13px;white-space:nowrap}.top #acct summary,.top #acct summary *{color:var(--ink)}.top #acct .btn{background:var(--gold);color:#fff;border-color:var(--gold)}.top .topr{margin-left:auto}header.s .wrap{align-items:center}#cartb{margin-left:auto}.vt[hidden],.facets[hidden],#rescnt[hidden]{display:none}.bhs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}.bhc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:linear-gradient(160deg,#fffdf8,#f3ece0);border:1px solid #d9cfbd;border-radius:10px;padding:14px 12px}.bhc.hot{border-color:var(--gold);box-shadow:0 0 0 2px rgba(138,100,48,.15)}.bhc strong{font:600 18px Fraunces,serif}.qrow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0 22px}
 .search{flex:1 1 240px;display:flex;position:relative}
 .search input{flex:1;min-width:0;height:52px;border:1px solid #cfc5b6;border-right:0;border-radius:4px 0 0 4px;padding:0 16px;font:inherit;font-size:16px;background:#fff}
 .search .btn{height:52px;border-radius:0 4px 4px 0}
@@ -334,7 +335,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <p class="pill" id="rescnt" style="margin:0 0 12px"></p><p class="pill" id="empty" hidden></p>
 <div class="grid" id="grid"></div><div class="rowsv" id="rowsv" hidden></div>
 <div class="tw" id="tw" hidden><table><thead><tr><th>Produkt</th><th>Značka</th><th>Cena</th><th>Množstvo</th></tr></thead><tbody id="tb"></tbody></table></div>
-<p class="note">Ukážkové produkty: názvy a ceny HC Laboratory sú z aktuálneho e-shopu. Ostatné ceny sú v ukážke zástupné [CENA].</p>
+
 </div></div></section></div>
 </section>
 
@@ -741,6 +742,7 @@ function go(p){
   if(CATKEY&&p==='shop'){var mc=(CATKEY==='brands'&&S.brand!=='Všetky'&&$('menu').querySelector('[data-brand="'+S.brand+'"]'))||$('menu').querySelector('[data-cat="'+CATKEY+'"]');if(mc)mc.setAttribute('aria-current','true')}
   if(p==='cart')cartUI();if(p==='prod')drawProd();if(p==='promo')drawPromo();if(p==='colors')drawColors();
   window.scrollTo(0,0);
+  syncUrl();
 }
 Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.onclick=function(){if(b.getAttribute('data-brand'))openCat('brands',b.getAttribute('data-brand'));else if(b.getAttribute('data-cat'))openCat(b.getAttribute('data-cat'));else go(b.getAttribute('data-go'))}});
 $('tr-home').onclick=function(){go('shop')};$('logo').onclick=function(){go('shop')};$('logo').onkeydown=function(e){if(e.key==='Enter')go('shop')};
@@ -884,6 +886,7 @@ function facets(){
   fgroup('fuc','fug',uc.map(function(u){return[u,u]}),FU,'u',function(x,v){return ucelOf(x).indexOf(v)>-1});
   var act=(S.brand!=='Všetky'?1:0)+FB.length+FO.length+FU.length+FM.length+(S.cat!=='Všetky'?1:0);
   $('fbg').hidden=S.brand!=='Všetky'&&FB.length===0;
+  document.querySelector('.facets').hidden=(S.brand==='Tutto Farby'&&FB.length===0)||(!P.some(function(x){return fpass(x)&&canSeeProd(x)})&&!S.q&&FB.length+FO.length+FU.length+FM.length===0&&S.cat==='Všetky');
   function bd(g,n){var b=$(g).querySelector('.fgb b');b.textContent=n;b.classList.toggle('on',n>0)}
   bd('fcg',S.cat!=='Všetky'?1:0);bd('fbg',FB.length+(S.brand!=='Všetky'?1:0));bd('fmg',FM.length);bd('fog',FO.length);bd('fug',FU.length);
   $('fclr').hidden=!act}
@@ -960,9 +963,9 @@ function redrawProducts(){
     bhh+='<div class="bhc"><span class="eyebrow">Hromadný výber</span><strong>Farby v prehľadnej tabuľke</strong><button type="button" class="btn s" id="bhgo">Vybrať odtiene</button></div></div>';
     bh.innerHTML=bhh;$('bhgo').onclick=function(){go('colors')};
     Array.prototype.forEach.call(bh.querySelectorAll('[data-bhp]'),function(b){b.onclick=function(){setPromo(PROMOS.filter(function(x){return x.id===b.getAttribute('data-bhp')})[0]);BS.open=true;go('promo');setTimeout(function(){var q=$('builder');if(q)q.scrollIntoView()},0)}})}
-  var l=plist();$('rescnt').textContent='Zobrazujem '+l.length+' '+(l.length===1?'produkt':l.length>=2&&l.length<=4?'produkty':'produktov');var hidden=P.filter(function(x){return !canSeeProd(x)}).length;
-  var em=$('empty');em.hidden=l.length>0;
-  if(!l.length)em.textContent=S.q?'Nič sa nenašlo. Skúste iný výraz alebo značku.':(S.brand!=='Všetky'&&RULES[S.brand].vis==='opravnene'&&S.level<2?'Sortiment značky '+S.brand+' je viditeľný len pre oprávnené účty.':'V ukážke nie sú pre túto značku vložené produkty. V reálnom e-shope sa tu zobrazí celý sortiment.');
+  var l=plist();$('rescnt').textContent='';$('rescnt').hidden=true;var hidden=P.filter(function(x){return !canSeeProd(x)}).length;
+  var em=$('empty');em.hidden=l.length>0;var vtb=document.querySelector('#prod .vt');if(vtb)vtb.hidden=!l.length&&!S.q;
+  if(!l.length)em.textContent=S.q?'Nič sa nenašlo. Skúste iný výraz alebo značku.':(S.brand!=='Všetky'&&RULES[S.brand].vis==='opravnene'&&S.level<2?'Sortiment značky '+S.brand+' je viditeľný len pre oprávnené účty.':'Sortiment tejto značky pripravujeme.');
   $('prod').classList.toggle('qmode',S.view==='table');$('grid').hidden=S.view!=='cards';$('tw').hidden=S.view!=='table'||!l.length;$('rowsv').hidden=S.view!=='rows'&&S.view!=='group';
   [['vc','cards'],['vr','rows'],['vq','table']].forEach(function(v){$(v[0]).setAttribute('aria-pressed',S.view===v[1])});
   var g=$('grid'),tb=$('tb');g.innerHTML='';tb.innerHTML='';
@@ -1005,6 +1008,7 @@ function redrawProducts(){
     hit.appendChild(box);$('shadego').onclick=function(){go('colors')};
   }
   if(CUR==='prod')drawProd();
+  if(typeof syncUrl==='function')syncUrl();
 }
 $('vr').onclick=function(){S.view='rows';redrawProducts()};$('vc').onclick=function(){S.view='cards';redrawProducts()};$('vq').onclick=function(){S.view='table';redrawProducts()};
 /* hlasové hľadanie */
@@ -1497,6 +1501,71 @@ function regsUI(){
 /* ---------- INIT ---------- */
 function renderAll(){acctUI();bannerUI();homeUI();chips();redrawProducts();adminUI();cartUI();if(CUR==='promo')drawPromo();if(CUR==='colors')drawColors()}
 renderAll();go('shop');
+
+/* ---------- ADRESY (URL) ---------- */
+/* Čisté adresy: /tutto-farby, /farby-a-oxidanty/oxidanty, /produkt/nazov-p12, /akcie ...
+   Na ostrom webe ich obsluhuje server (presmerovanie na index), na GitHub Pages 404.html,
+   v ukážke mimo webu sa použije #/adresa. */
+var RT={mode:'hash',base:'/',busy:false};
+(function(){var h=location.hostname;
+  if(/^https?:$/.test(location.protocol)){
+    if(/github\.io$/.test(h)){RT.mode='path';RT.base='/'+(location.pathname.split('/')[1]||'')+'/'}
+    else if(/kadernickyvelkoobchod\.sk$/.test(h)){RT.mode='path';RT.base='/'}}
+})();
+function slug(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+var SEC={colors:'tabulka-odtienov',promo:'akcie',train:'skolenia',cart:'kosik',admin:'administracia',audit:'audit-a-plan'};
+function pathFromState(){
+  if(CUR==='prod'){var x=P.filter(function(y){return y.id===S.pid})[0];return x?'/produkt/'+slug(x.n)+'-'+x.id:'/'}
+  if(SEC[CUR])return '/'+SEC[CUR];
+  if(CATKEY&&CATKEY!=='brands'){return '/'+slug(TOPC[CATKEY].name)+(S.cat!=='Všetky'?'/'+slug(S.cat):'')}
+  if(S.brand!=='Všetky')return '/'+slug(S.brand)+(S.cat!=='Všetky'?'/'+slug(S.cat):'');
+  if(CATKEY==='brands')return '/znacky';
+  return '/';
+}
+function readPath(){
+  if(RT.mode==='path'){var q=new URLSearchParams(location.search).get('p');if(q)return q;var r=location.pathname.slice(RT.base.length);return '/'+r.replace(/\/+$/,'').replace(/^index\.html$/,'')}
+  var h=location.hash.replace(/^#/,'');return h||'/'}
+function titleFor(path){
+  var t='Kadernícky veľkoobchod';
+  if(path==='/')return t+' – profesionálna kozmetika pre salóny';
+  var parts=[];
+  if(CUR==='prod'){var x=P.filter(function(y){return y.id===S.pid})[0];if(x)parts=[x.n,x.b]}
+  else if(SEC[CUR]){parts=[{colors:'Tabuľka odtieňov',promo:'Akcie',train:'Školenia',cart:'Košík',admin:'Administrácia',audit:'Audit a plán'}[CUR]]}
+  else if(CATKEY&&CATKEY!=='brands'){parts=[S.cat!=='Všetky'?S.cat:null,TOPC[CATKEY].name]}
+  else if(S.brand!=='Všetky'){parts=[S.cat!=='Všetky'?S.cat:null,S.brand]}
+  else parts=['Značky'];
+  return parts.filter(Boolean).join(' – ')+' | '+t}
+function syncUrl(){
+  if(!RT||RT.busy)return;
+  var path=pathFromState();document.title=titleFor(path);
+  var lc=document.querySelector('link[rel=canonical]');if(lc&&RT.mode==='path')lc.href=location.origin+RT.base+path.slice(1);
+  if(path===readPath()||(path==='/'&&!readPath()))return;
+  var url=RT.mode==='path'?RT.base+path.slice(1):location.pathname+location.search+'#'+path;
+  try{history.pushState({p:path},'',url)}catch(e){}
+}
+function applyPath(path){
+  RT.busy=true;
+  try{
+    var seg=String(path||'/').split('?')[0].split('/').filter(Boolean);
+    S.brand='Všetky';S.cat='Všetky';FB=[];FO=[];FU=[];FM=[];S.q='';if($('q'))$('q').value='';
+    var s0=seg[0]||'',done=false,k;
+    if(!s0){go('shop');chips();redrawProducts();done=true}
+    if(!done){for(k in SEC){if(SEC[k]===s0){go(k);done=true;break}}}
+    if(!done&&s0==='produkt'){var tail=seg[1]||'';var x=P.filter(function(y){return tail.slice(-(y.id.length+1))==='-'+y.id})[0];if(x){S.pid=x.id;go('prod');done=true}}
+    if(!done){for(k in TOPC){if(slug(TOPC[k].name)===s0){
+      var sub=null;if(seg[1]&&TOPC[k].cats)TOPC[k].cats.forEach(function(c){if(slug(c)===seg[1])sub=c});
+      openCat(k,sub||undefined);done=true;break}}}
+    if(!done){B.forEach(function(b){if(slug(b)===s0){
+      openCat('brands',b);
+      if(seg[1]){P.forEach(function(y){if(y.b===b&&slug(y.c)===seg[1])S.cat=y.c});if(S.cat!=='Všetky'){chips();redrawProducts()}}
+      done=true}})}
+    if(!done&&s0==='znacky'){openCat('brands');done=true}
+    if(!done){go('shop');chips();redrawProducts()}
+  }finally{RT.busy=false}
+  document.title=titleFor(pathFromState());
+}
+window.addEventListener('popstate',function(){applyPath(readPath())});
+(function(){var p0=readPath();if(p0&&p0!=='/'){applyPath(p0);try{history.replaceState({p:p0},'',RT.mode==='path'?RT.base+p0.slice(1):location.pathname+location.search+'#'+p0)}catch(e){}}})();
 </script>
 </body>
 </html>

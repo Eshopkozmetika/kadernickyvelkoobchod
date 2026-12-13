@@ -62,3 +62,21 @@ Zdroj: obrazovky Sklad → produkt (príklad Maria Nila Pure Volume šampón 350
 
 ## Pravidlá zobrazenia cien a objednávania
 Pravidlo (viditeľnosť produktu, ceny, objednávanie) sa nastavuje pre **značku** a voliteľne prepíše pre **kategóriu v rámci značky** (napr. ceny oxidantov len pre schválených). Ak kategória nemá vlastné pravidlo, platí pravidlo značky. V ostrej verzii ich drží administrácia Lovare alebo administrácia veľkoobchodu a **server ich vynucuje** (demo ich skrýva len v prehliadači).
+
+## Adresy (URL) a indexácia
+
+Každá stránka má vlastnú čistú adresu. Medzery v názvoch sa menia na pomlčky, diakritika sa odstráni. Pomlčky odporúča Google. Ak chcete podčiarkovníky alebo spojené slová (napr. `/tuttofarby`), zmení sa jediná funkcia `slug()`.
+
+| Stránka | Adresa |
+|---|---|
+| Domov | `/` |
+| Značka | `/tutto-farby`, `/nevitaly`, `/puring`, `/fanola`, `/oro-therapy` |
+| Značka a typ produktu | `/hc-laboratory/samopny` |
+| Kategória | `/farby-a-oxidanty`, `/starostlivost`, `/styling`, `/pomocky-a-elektro`, `/znacky` |
+| Podkategória | `/farby-a-oxidanty/oxidanty`, `/starostlivost/sampony` |
+| Produkt | `/produkt/oxidant-6-new-tuttocolors-1-l-p12` |
+| Sekcie | `/akcie`, `/skolenia`, `/tabulka-odtienov`, `/kosik` |
+
+Ukážka vie adresu aj načítať (priamy odkaz, tlačidlo Späť v prehliadači) a pri každej zmene nastaví názov stránky (`<title>`) a kanonickú adresu (`rel=canonical`).
+
+Na ostrom webe musí server každú takúto adresu vrátiť ako plnú stránku (HTML vygenerované na serveri alebo vopred), nie len prázdnu aplikáciu. Inak ju vyhľadávače neindexujú. Odporúčame tiež `sitemap.xml` a presmerovanie 301 zo starých adries OpenCartu. Na GitHub Pages (ukážka) sa adresy riešia súborom `docs/404.html`, mimo webu cez `#/adresa`.
