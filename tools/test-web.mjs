@@ -11,7 +11,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'CHYBA') + ' ' 
 await p.goto(url);
 const txt = s => p.locator(s).innerText();
 const level = n => p.click(`#viewseg [data-l="${n}"]`);
-const go = k => p.click(`#menu [data-go="${k}"]`);
+const go = k => k === 'shop' ? p.click('#logo') : p.click(`#menu [data-go="${k}"]`);
 
 // 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
 ok(await p.locator('#grid .card').count() === 20, 'návštevník vidí 20 produktov');
