@@ -289,6 +289,11 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 </div></header>
 
 <nav class="m" aria-label="Hlavné menu"><div class="wrap" id="menu">
+<button type="button" data-brand="Nevitaly">Nevitaly</button>
+<button type="button" data-brand="Tutto Farby">Tutto</button>
+<button type="button" data-brand="Puring">Puring</button>
+<button type="button" data-brand="Fanola">Fanola</button>
+<button type="button" data-brand="Oro Therapy">Oro</button>
 <button type="button" data-cat="colors">Farby a oxidanty</button>
 <button type="button" data-cat="care">Starostlivosť</button>
 <button type="button" data-cat="style">Styling</button>
@@ -737,11 +742,11 @@ function go(p){
   var _k=CATGO;  ['shop','colors','promo','admin','audit','cart','prod','train'].forEach(function(k){$('s-'+k).className=k===p?'on':''});
   Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.removeAttribute('aria-current')});
   var m=$('menu').querySelector('[data-go="'+p+'"]');if(m&&p!=='shop')m.setAttribute('aria-current','true');
-  if(CATKEY&&p==='shop'){var mc=$('menu').querySelector('[data-cat="'+CATKEY+'"]');if(mc)mc.setAttribute('aria-current','true')}
+  if(CATKEY&&p==='shop'){var mc=(CATKEY==='brands'&&S.brand!=='Všetky'&&$('menu').querySelector('[data-brand="'+S.brand+'"]'))||$('menu').querySelector('[data-cat="'+CATKEY+'"]');if(mc)mc.setAttribute('aria-current','true')}
   if(p==='cart')cartUI();if(p==='prod')drawProd();if(p==='promo')drawPromo();if(p==='colors')drawColors();
   window.scrollTo(0,0);
 }
-Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.onclick=function(){if(b.getAttribute('data-cat'))openCat(b.getAttribute('data-cat'));else go(b.getAttribute('data-go'))}});
+Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.onclick=function(){if(b.getAttribute('data-brand'))openCat('brands',b.getAttribute('data-brand'));else if(b.getAttribute('data-cat'))openCat(b.getAttribute('data-cat'));else go(b.getAttribute('data-go'))}});
 $('tr-home').onclick=function(){go('shop')};$('logo').onclick=function(){go('shop')};$('logo').onkeydown=function(e){if(e.key==='Enter')go('shop')};
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.qobtn'))qoGo()});function qoGo(){go('shop');S.view='table';redrawProducts();setTimeout(function(){$('prod').scrollIntoView()},0)}
 
