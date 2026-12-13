@@ -11,7 +11,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'CHYBA') + ' ' 
 await p.goto(url);
 const txt = s => p.locator(s).innerText();
 const level = n => p.click(`#viewseg [data-l="${n}"]`);
-const go = k => k === 'shop' ? p.click('#logo') : p.click(`#menu [data-go="${k}"]`);
+const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.click('#vc'); } else await p.click(`#menu [data-go="${k}"]`); };
 
 // 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
 ok(await p.locator('#grid .card').count() === 20, 'návštevník vidí 20 produktov');
@@ -256,12 +256,10 @@ ok(/Košík a objednávka/.test(await txt('#s-cart')) && /1 ks|\(1 ks\)/.test(aw
 ok(await p.evaluate(() => cartTotals().n === 1), 'rýchly nákup: v košíku je 1 kus');
 // 20) filtre vľavo
 await p.goto(url); await level(2);
-ok(await p.locator('.facets').isVisible() && await p.locator('#grid .card, #rowsv .prow').count() === 20 && await p.locator('#rescnt').isHidden(), 'filtre sú v lište nad produktmi, bez textu o počte produktov');
+ok(await p.locator('.facets').isVisible() && await p.locator('#rowsv .prow').count() === 20 && (await p.locator('.fgb:visible').allTextContents()).map(t => t.replace(/\d+$/, '').trim()).join('|') === 'Značka|Typ produktu|Účel' && await p.locator('#rescnt').isHidden(), 'filtre sú v lište nad produktmi, bez textu o počte produktov');
 ok(await p.locator('.fpan:visible').count() === 0, 'filtre sú predvolene zatvorené');
-await p.click('#fbg .fgb'); await p.click('#fbrands .fo:has-text("Tutto Farby")'); await p.click('#fbrands .fo:has-text("HC Laboratory")');
+await p.click('#vc'); await p.click('#fbg .fgb'); await p.click('#fbrands .fo:has-text("Tutto Farby")'); await p.click('#fbrands .fo:has-text("HC Laboratory")');
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.b === 'Tutto Farby' || x.b === 'HC Laboratory').length), 'viac značiek naraz (Tutto + HC)');
-await p.click('#fog .fgb'); await p.click('#fox .fo:has-text("6 %")');
-ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.c === 'Oxidanty' && /6\s*%/.test(x.n) && (x.b === 'Tutto Farby' || x.b === 'HC Laboratory')).length), 'filter oxidantu podľa %');
 await p.click('#fclr');
 ok(await p.locator('#grid .card').count() === 20, 'zrušenie filtrov vráti všetky produkty');
 // 21) pravidlo ceny podľa kategórie

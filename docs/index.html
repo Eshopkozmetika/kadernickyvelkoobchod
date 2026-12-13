@@ -59,7 +59,7 @@ nav.m button[aria-current=true]{border-bottom-color:var(--gold);font-weight:600}
 section.b{padding:36px 0}
 .chips[hidden]{display:none}
 .shop2{display:block;margin-top:12px}
-.facets{position:relative;margin:0 0 14px}.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fg{border:0;padding:0;margin:0}.fgb{height:42px;padding:0 14px;border:1px solid #cfc5b6;border-radius:21px;background:#fff;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:6px}.fgb::after{content:'▾';font-size:11px;color:var(--mut)}.fgb[aria-expanded=true]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(138,100,48,.18)}.fgb[aria-expanded=true]::after{content:'▴'}.fgb b{font-weight:700;background:var(--ink);color:#fff;border-radius:10px;min-width:20px;height:20px;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 6px}.fgb b.on{display:inline-flex}.fpan{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:35;background:var(--card);border:1px solid #cfc5b6;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:12px;display:flex;flex-wrap:wrap;gap:8px;max-height:60vh;overflow:auto}.fpan[hidden]{display:none}#prod.qmode #fmg,#prod.qmode #fog{display:none}.vl{font-size:13px;color:var(--mut);margin-right:2px}.addrow{display:inline-flex;align-items:center;gap:8px}.qback{display:none;border:0;background:none;font:500 14px Inter,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;padding:6px 0;margin:0 0 8px}#prod.qmode .qback{display:inline-block}#prod .vt{gap:6px;margin:0 0 10px}#prod .vt .chip{height:34px;padding:0 14px;font-size:13px}.fgb{height:36px;padding:0 12px;font-size:13px}.fbar{gap:6px}#prod h2#prodh{font-size:26px!important;margin:0 0 10px}
+#fmg,#fog{display:none!important}.facets{position:relative;margin:0 0 14px}.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fg{border:0;padding:0;margin:0}.fgb{height:42px;padding:0 14px;border:1px solid #cfc5b6;border-radius:21px;background:#fff;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:6px}.fgb::after{content:'▾';font-size:11px;color:var(--mut)}.fgb[aria-expanded=true]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(138,100,48,.18)}.fgb[aria-expanded=true]::after{content:'▴'}.fgb b{font-weight:700;background:var(--ink);color:#fff;border-radius:10px;min-width:20px;height:20px;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 6px}.fgb b.on{display:inline-flex}.fpan{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:35;background:var(--card);border:1px solid #cfc5b6;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:12px;display:flex;flex-wrap:wrap;gap:8px;max-height:60vh;overflow:auto}.fpan[hidden]{display:none}#prod.qmode #fmg,#prod.qmode #fog{display:none}.vl{font-size:13px;color:var(--mut);margin-right:2px}.addrow{display:inline-flex;align-items:center;gap:8px}.qback{display:none;border:0;background:none;font:500 14px Inter,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;padding:6px 0;margin:0 0 8px}#prod.qmode .qback{display:inline-block}#prod .vt{gap:6px;margin:0 0 10px}#prod .vt .chip{height:34px;padding:0 14px;font-size:13px}.fgb{height:36px;padding:0 12px;font-size:13px}.fbar{gap:6px}#prod h2#prodh{font-size:26px!important;margin:0 0 10px}
 @media(min-width:641px){.fg{position:relative}.fpan{right:auto;left:0;width:320px}}#fclr{margin-left:4px;font:500 14px Inter,sans-serif;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:8px}.fo{width:auto;min-height:36px;padding:0 12px;border:1px solid #cfc5b6;border-radius:18px;background:#fff;font:14px Inter,sans-serif;gap:6px;cursor:pointer;display:inline-flex;align-items:center}.fo:disabled{opacity:.45;cursor:not-allowed}.fo i{display:none}.fo em{margin-left:2px;font-size:12px;font-style:normal;color:var(--mut)}.fo[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.fo[aria-pressed=true] em{color:#ddd}
 .facets summary{font:600 17px Inter,sans-serif;padding:14px 0;cursor:pointer;list-style:none}
 .facets summary::-webkit-details-marker{display:none}
@@ -75,6 +75,11 @@ section.b{padding:36px 0}
 .fo[aria-pressed=true]{font-weight:600}.fo em{margin-left:auto;font-style:normal;color:var(--mut);font-size:13px}
 .fo[disabled]{opacity:.4;cursor:default}
 .bth{font-size:26px;margin-bottom:12px}
+.dlv .dm{display:none}
+@media(max-width:640px){
+.dlv .dl{display:none}.dlv .dm{display:inline}.dlv{white-space:nowrap}
+.prow .row,.card .row{display:grid!important;grid-template-columns:auto 1fr;gap:8px 12px!important;align-items:center}.prow .row>.dlv,.card .row>.dlv{grid-column:2;grid-row:1;text-align:right;margin:0}.prow .row>strong:first-child,.card .row>strong:first-child{grid-column:1;grid-row:1}.prow .row>.qty,.prow .row>.stp,.card .row>.qty,.card .row>.stp{grid-column:1;grid-row:2}.prow .row>.btn,.card .row>.btn{grid-column:2;grid-row:2;min-width:0;width:100%}
+}
 @media(max-width:640px){
 .bth{font-size:clamp(15px,4.6vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
 .prow .row{flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px 12px!important}.prow .row>strong:first-child{text-align:left!important}
@@ -321,11 +326,11 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <h2 style="font-size:32px" id="prodh">Nakupovať podľa značky</h2>
 <div id="subtiles" class="subtiles" hidden></div>
 <div class="shop2"><aside class="facets" aria-label="Filtre produktov"><div class="fbar" id="fbar">
-<div class="fg" id="fcg"><button type="button" class="fgb" aria-expanded="false">Typ produktu<b></b></button><div class="fpan" id="cats" role="group" aria-label="Zameranie" hidden></div></div>
 <div class="fg" id="fbg"><button type="button" class="fgb" aria-expanded="false">Značka<b></b></button><div class="fpan" id="fbrands" role="group" aria-label="Značka" hidden></div></div>
-<div class="fg" id="fmg"><button type="button" class="fgb" aria-expanded="false">Môj nákup<b></b></button><div class="fpan" id="fmine" role="group" aria-label="Môj nákup" hidden></div></div>
-<div class="fg" id="fog"><button type="button" class="fgb" aria-expanded="false">Oxidant<b></b></button><div class="fpan" id="fox" role="group" aria-label="Oxidant" hidden></div></div>
+<div class="fg" id="fcg"><button type="button" class="fgb" aria-expanded="false">Typ produktu<b></b></button><div class="fpan" id="cats" role="group" aria-label="Zameranie" hidden></div></div>
 <div class="fg" id="fug"><button type="button" class="fgb" aria-expanded="false">Účel<b></b></button><div class="fpan" id="fuc" role="group" aria-label="Účel starostlivosti" hidden></div></div>
+<div class="fg" hidden id="fmg"><button type="button" class="fgb" aria-expanded="false">Môj nákup<b></b></button><div class="fpan" id="fmine" role="group" aria-label="Môj nákup" hidden></div></div>
+<div class="fg" hidden id="fog"><button type="button" class="fgb" aria-expanded="false">Oxidant<b></b></button><div class="fpan" id="fox" role="group" aria-label="Oxidant" hidden></div></div>
 <button type="button" class="lnkb" id="fclr" hidden>Zrušiť filtre</button>
 </div></aside><div class="shopmain">
 <div class="chips" id="chips" role="group" aria-label="Značky" hidden></div>
@@ -477,7 +482,7 @@ var VIS={verejne:'Verejne',opravnene:'Iba oprávneným účtom'};
 var PRC={verejne:'Verejne',prihlasenie:'Po prihlásení',schvalenie:'Po schválení kaderníka'};
 var ORD={verejne:'Verejne',schvalenie:'Iba schváleným profesionálom'};
 var LST=['Veľkoobchod','Maloobchod']; /* typ zákazníka = cenník: veľkoobchodná alebo maloobchodná cena */
-var S={level:0,brand:'Všetky',cat:'Všetky',q:'',view:'cards',cart:{},showCart:false,first:false,bonus:null};
+var S={level:0,brand:'Všetky',cat:'Všetky',q:'',view:'rows',cart:{},showCart:false,first:false,bonus:null};
 /* Marketingové pravidlá: v ostrej verzii ich drží administrácia Lovare. */
 var MKT={
   welcome:{min:50,comboMin:100,opts:[{id:'ship',name:'Doprava zdarma',kod:'DOPRAVA'},{id:'test',name:'Testovacie produkty pre váš salón',kod:'[kód]'},{id:'tool',name:'Kadernícka pomôcka z aktuálnej ponuky',kod:'[kód]'}]},
@@ -917,7 +922,7 @@ function stepperEl(id,name,unit,detail,sm){
 }
 var SKH=['1.1','6.1','1.5','8.5','5.7','29.8','1.9','15.9','1.11','17.11','24.12','25.12','26.12'];
 function dlvDate(from){var d=new Date(from||Date.now()),n=0;while(n<2){d.setDate(d.getDate()+1);var w=d.getDay();if(w!==0&&w!==6&&SKH.indexOf(d.getDate()+'.'+(d.getMonth()+1))<0)n++}return d.getDate()+'. '+(d.getMonth()+1)+'.'}
-function dlvEl(){var e=document.createElement('span');e.className='dlv';e.innerHTML='Produkt Vám dodáme<br><strong>do '+dlvDate()+'</strong>';return e}
+function dlvEl(){var e=document.createElement('span');e.className='dlv';e.innerHTML='<span class="dl">Produkt Vám dodáme<br></span><span class="dm">Dodáme </span><strong>do '+dlvDate()+'</strong>';return e}
 function accessCell(x,td,card){
   /* returns price html and appends action to container */
   var seep=canSeePrice(x.b,x.c),ord=canOrder(x.b,x.c);
