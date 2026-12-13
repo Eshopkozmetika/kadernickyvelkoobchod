@@ -57,11 +57,11 @@ nav.m button[aria-current=true]{border-bottom-color:var(--gold);font-weight:600}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;padding-top:24px;padding-bottom:24px}
 section.b{padding:36px 0}
 .chips[hidden]{display:none}
-.shop2{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start;margin-top:12px}
-.facets{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid #e2d9ca;border-radius:6px;padding:4px 16px 16px}
+.shop2{display:block;margin-top:12px}
+.facets{position:relative;margin:0 0 14px}.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fg{border:0;padding:0;margin:0}.fgb{height:42px;padding:0 14px;border:1px solid #cfc5b6;border-radius:21px;background:#fff;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:6px}.fgb::after{content:'▾';font-size:11px;color:var(--mut)}.fgb[aria-expanded=true]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(138,100,48,.18)}.fgb[aria-expanded=true]::after{content:'▴'}.fgb b{font-weight:700;background:var(--ink);color:#fff;border-radius:10px;min-width:20px;height:20px;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 6px}.fgb b.on{display:inline-flex}.fpan{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:35;background:var(--card);border:1px solid #cfc5b6;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:12px;display:flex;flex-wrap:wrap;gap:8px;max-height:60vh;overflow:auto}.fpan[hidden]{display:none}@media(min-width:641px){.fg{position:relative}.fpan{right:auto;left:0;width:320px}}#fclr{margin-left:4px;font:500 14px Inter,sans-serif;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:8px}.fo{width:auto;min-height:36px;padding:0 12px;border:1px solid #cfc5b6;border-radius:18px;background:#fff;font:14px Inter,sans-serif;gap:6px;cursor:pointer;display:inline-flex;align-items:center}.fo:disabled{opacity:.45;cursor:not-allowed}.fo i{display:none}.fo em{margin-left:2px;font-size:12px;font-style:normal;color:var(--mut)}.fo[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.fo[aria-pressed=true] em{color:#ddd}
 .facets summary{font:600 17px Inter,sans-serif;padding:14px 0;cursor:pointer;list-style:none}
 .facets summary::-webkit-details-marker{display:none}
-.fg{border-top:1px solid #e8dfd0;padding:12px 0}.fg h3{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+
 .acm{position:relative}.acm summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid #cfc5b6;border-radius:4px;background:#fff;min-height:44px}
 .acm summary::-webkit-details-marker{display:none}.acm summary span{font-size:14px;line-height:1.3}
 .acmm{position:absolute;right:0;top:calc(100% + 4px);min-width:180px;background:#fff;border:1px solid #cfc5b6;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:30;display:flex;flex-direction:column}
@@ -72,7 +72,6 @@ section.b{padding:36px 0}
 .fo[aria-pressed=true] i::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .fo[aria-pressed=true]{font-weight:600}.fo em{margin-left:auto;font-style:normal;color:var(--mut);font-size:13px}
 .fo[disabled]{opacity:.4;cursor:default}
-#fdone{display:none}
 @media(max-width:640px){
 .qrow{justify-content:center;text-align:center}.qrow .pill{display:none}.qrow .btn{width:100%;max-width:340px}
 #s-cart .box{padding:12px}#s-cart .ckh{font-size:18px;margin:0 0 8px}#s-cart .ck{gap:10px}#s-cart .ckf{grid-template-columns:1fr;gap:8px}#s-cart .ckf label{font-size:12px}
@@ -93,17 +92,7 @@ header.s .wrap{gap:10px 8px;padding-top:10px;padding-bottom:10px}
 #cartb{order:2;height:36px;padding:0 7px;font-size:11.5px;white-space:nowrap}#cartb #cn,#cartb #ct{margin:0 2px!important}header.s .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.logo{min-width:0}.logo span{overflow:hidden;text-overflow:ellipsis}.search{grid-column:1/-1}#cartb{margin-left:0}.cks{display:none}.top #acct .btn,.top #acct summary{height:30px;padding:0 10px;font-size:12px}.acm summary>span{font-size:0}.acm summary>span::before{content:'Môj účet';font-size:12px;font-weight:600}.acm summary i{font-size:12px}.acm summary .ok,.acm summary .pill,.acm summary br{display:none}.seg button{white-space:nowrap;padding:0 7px;font-size:11.5px}header.s .wrap>*{min-width:0}
 nav.m .wrap,#menu{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;-webkit-overflow-scrolling:touch}
 }
-@media(max-width:900px){.shop2{grid-template-columns:1fr;gap:12px}
-.facets{position:static;max-height:none;padding:0 12px}.facets summary{padding:12px 0;font-size:16px}
-.facets summary::after{content:'▾';float:right}.facets details[open] summary::after{content:'▴'}
-#facets{max-height:62vh;overflow:auto;padding-bottom:8px}
-.fg{padding:8px 0}.fg h3{margin:0 0 6px;font-size:11px}
-.fg>div{display:flex;flex-wrap:wrap;gap:6px}
-.fo{width:auto;min-height:36px;padding:0 12px;border:1px solid #cfc5b6;border-radius:18px;background:#fff;font-size:14px;gap:6px}
-.fo i{display:none}.fo em{margin-left:2px;font-size:12px}
-.fo[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.fo[aria-pressed=true] em{color:#ddd}
-#fclr{width:auto!important}
-#fdone{display:block;position:sticky;bottom:0;width:100%;margin-top:8px}}
+
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .chip{height:44px;padding:0 16px;border:1px solid #cfc5b6;background:var(--card);border-radius:22px;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -324,14 +313,14 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <nav id="crumb" class="crumb" aria-label="Drobienková navigácia" hidden></nav>
 <h2 style="font-size:32px" id="prodh">Nakupovať podľa značky</h2>
 <div id="subtiles" class="subtiles" hidden></div>
-<div class="shop2"><aside class="facets" aria-label="Filtre produktov"><details id="fdet" open><summary>Filtre <span id="fcnt"></span></summary><div id="facets">
-<div class="fg"><h3>Zameranie</h3><div id="cats" role="group" aria-label="Zameranie"></div></div>
-<div class="fg"><h3>Značka</h3><div id="fbrands" role="group" aria-label="Značka"></div></div>
-<div class="fg" id="fmg"><h3>Môj nákup</h3><div id="fmine" role="group" aria-label="Môj nákup"></div></div>
-<div class="fg" id="fog"><h3>Oxidant</h3><div id="fox" role="group" aria-label="Oxidant"></div></div>
-<div class="fg" id="fug"><h3>Účel starostlivosti</h3><div id="fuc" role="group" aria-label="Účel"></div></div>
-<button type="button" class="btn o s" id="fclr" style="width:100%">Zrušiť všetky filtre</button><button type="button" class="btn s" id="fdone">Zobraziť produkty</button>
-</div></details></aside><div class="shopmain">
+<div class="shop2"><aside class="facets" aria-label="Filtre produktov"><div class="fbar" id="fbar">
+<div class="fg" id="fcg"><button type="button" class="fgb" aria-expanded="false">Zameranie<b></b></button><div class="fpan" id="cats" role="group" aria-label="Zameranie" hidden></div></div>
+<div class="fg" id="fbg"><button type="button" class="fgb" aria-expanded="false">Značka<b></b></button><div class="fpan" id="fbrands" role="group" aria-label="Značka" hidden></div></div>
+<div class="fg" id="fmg"><button type="button" class="fgb" aria-expanded="false">Môj nákup<b></b></button><div class="fpan" id="fmine" role="group" aria-label="Môj nákup" hidden></div></div>
+<div class="fg" id="fog"><button type="button" class="fgb" aria-expanded="false">Oxidant<b></b></button><div class="fpan" id="fox" role="group" aria-label="Oxidant" hidden></div></div>
+<div class="fg" id="fug"><button type="button" class="fgb" aria-expanded="false">Účel<b></b></button><div class="fpan" id="fuc" role="group" aria-label="Účel starostlivosti" hidden></div></div>
+<button type="button" class="lnkb" id="fclr" hidden>Zrušiť filtre</button>
+</div></aside><div class="shopmain">
 <div class="chips" id="chips" role="group" aria-label="Značky" hidden></div>
 <div id="brandhint"></div>
 <div class="vt" role="group" aria-label="Zobrazenie produktov"><button class="chip" id="vc" type="button" aria-pressed="true">Karty</button><button class="chip" id="vr" type="button" aria-pressed="false">Riadky</button><button class="chip" id="vg" type="button" aria-pressed="false">Riadky podľa kategórií</button><button class="chip" id="vq" type="button" aria-pressed="false">Rýchla objednávka (zoznam)</button></div>
@@ -888,10 +877,14 @@ function facets(){
   var uc=[];P.forEach(function(x){ucelOf(x).forEach(function(u){if(uc.indexOf(u)<0)uc.push(u)})});
   fgroup('fuc','fug',uc.map(function(u){return[u,u]}),FU,'u',function(x,v){return ucelOf(x).indexOf(v)>-1});
   var act=(S.brand!=='Všetky'?1:0)+FB.length+FO.length+FU.length+FM.length+(S.cat!=='Všetky'?1:0);
-  $('fdone').textContent='Zobraziť produkty ('+P.filter(function(x){return fpass(x)}).length+')';$('fcnt').textContent=act?'('+act+' aktívne)':'';$('fclr').hidden=!act}
-$('fdone').onclick=function(){$('fdet').open=false;$('prod').scrollIntoView()};
+  function bd(g,n){var b=$(g).querySelector('.fgb b');b.textContent=n;b.classList.toggle('on',n>0)}
+  bd('fcg',S.cat!=='Všetky'?1:0);bd('fbg',FB.length+(S.brand!=='Všetky'?1:0));bd('fmg',FM.length);bd('fog',FO.length);bd('fug',FU.length);
+  $('fclr').hidden=!act}
 $('fclr').onclick=function(){S.brand='Všetky';S.cat='Všetky';FB=[];FO=[];FU=[];FM=[];chips();redrawProducts()};
-if(window.matchMedia&&matchMedia('(max-width:900px)').matches)$('fdet').open=false;
+function fclose(except){Array.prototype.forEach.call($('fbar').querySelectorAll('.fg'),function(g){if(g===except)return;var b=g.querySelector('.fgb'),p=g.querySelector('.fpan');p.hidden=true;b.setAttribute('aria-expanded','false')})}
+Array.prototype.forEach.call($('fbar').querySelectorAll('.fg'),function(g){var b=g.querySelector('.fgb'),p=g.querySelector('.fpan');b.onclick=function(e){e.stopPropagation();var open=p.hidden;fclose(g);p.hidden=!open;b.setAttribute('aria-expanded',String(open))}});
+document.addEventListener('click',function(e){if(e.target.isConnected&&(!e.target.closest||!e.target.closest('.facets')))fclose(null)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fclose(null)});
 function cats(){
   var base=P.filter(function(x){return fpass(x,'c')});
   var names=[];base.forEach(function(x){if(names.indexOf(x.c)<0)names.push(x.c)});

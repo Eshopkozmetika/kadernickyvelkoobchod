@@ -105,7 +105,7 @@ ok(/Účet neexistuje/.test(await txt('#dlg')), 'prihlásenie bez registrácie u
 
 // 9) filter podľa zamerania (podľa vzoru hairclinic.sk)
 await p.reload();
-await p.click('#cats button:has-text("Šampóny")');
+await p.click('#fcg .fgb'); await p.click('#cats button:has-text("Šampóny")');
 ok(await p.locator('#grid .card').count() === 1, 'filter Zameranie: Šampóny ukáže 1 produkt');
 await p.click('#cats button:has-text("Všetky")');
 ok(await p.locator('#grid .card').count() === 20, 'Všetky zameranie vráti 20 produktov');
@@ -256,10 +256,11 @@ ok(/Košík a objednávka/.test(await txt('#s-cart')) && /1 ks|\(1 ks\)/.test(aw
 ok(await p.evaluate(() => cartTotals().n === 1), 'rýchly nákup: v košíku je 1 kus');
 // 20) filtre vľavo
 await p.reload(); await level(2);
-ok(await p.locator('.facets').isVisible() && /Zobrazujem 20 produktov/.test(await txt('#rescnt')), 'filtre sú vľavo a ukazujú počet produktov');
-await p.click('#fbrands .fo:has-text("Tutto Farby")'); await p.click('#fbrands .fo:has-text("HC Laboratory")');
+ok(await p.locator('.facets').isVisible() && /Zobrazujem 20 produktov/.test(await txt('#rescnt')), 'filtre sú v lište nad produktmi a ukazujú počet produktov');
+ok(await p.locator('.fpan:visible').count() === 0, 'filtre sú predvolene zatvorené');
+await p.click('#fbg .fgb'); await p.click('#fbrands .fo:has-text("Tutto Farby")'); await p.click('#fbrands .fo:has-text("HC Laboratory")');
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.b === 'Tutto Farby' || x.b === 'HC Laboratory').length), 'viac značiek naraz (Tutto + HC)');
-await p.click('#fox .fo:has-text("6 %")');
+await p.click('#fog .fgb'); await p.click('#fox .fo:has-text("6 %")');
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.c === 'Oxidanty' && /6\s*%/.test(x.n) && (x.b === 'Tutto Farby' || x.b === 'HC Laboratory')).length), 'filter oxidantu podľa %');
 await p.click('#fclr');
 ok(await p.locator('#grid .card').count() === 20, 'zrušenie filtrov vráti všetky produkty');
