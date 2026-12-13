@@ -178,8 +178,8 @@ tr.gift td{background:#eef5ee}
 .grid[hidden],.rowsv[hidden]{display:none}
 .crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:4px}
 .crumb .lnkb{border:0;background:none;padding:6px 2px;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:36px}
-.crumb[hidden],.subtiles[hidden]{display:none}
-.subtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin:14px 0 22px}
+.crumb,.crumb[hidden],.subtiles[hidden]{display:none!important}.backrow{margin:0 0 8px}.backrow .lnkb{border:0;background:none;padding:6px 0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:36px}
+.subtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 14px}.subtiles .stile .im,.subtiles .stile .n{display:none}.stile{padding:12px 14px;min-height:0;text-align:center;align-items:center}.stile strong{font-size:15px}#s-shop.catmode #prod{padding-top:12px}#s-shop.catmode .shop2{margin-top:0}
 .stile{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;border:1px solid #e2d9ca;border-radius:6px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink)}
 .stile:hover:not(.static){border-color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .stile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -432,7 +432,6 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <aside class="cksum box" id="cksum"></aside></div>
 </div></section>
 <section id="s-train"><div class="wrap"><section class="b">
-<nav class="crumb" aria-label="Drobienková navigácia"><button type="button" class="lnkb" id="tr-home">Domov</button><span>›</span><span aria-current="page">Školenia</span></nav>
 <h1 style="font-size:38px;margin:6px 0 10px">Školenia a semináre</h1>
 <p style="max-width:720px;color:var(--mut)">Školenia od značiek a z veľkoobchodu pre salóny. Termíny, miesta a ceny sa budú zobrazovať podľa údajov z Lovare, prihlásenie bude priamo na webe.</p>
 <div class="subtiles" style="margin-top:18px"><div class="stile static"><div class="im"><span class="ph" style="aspect-ratio:auto;padding:8px">Fotka školenia</span></div><strong>Najbližšie termíny</strong><span class="pill">[termíny školení]</span></div><div class="stile static"><div class="im"><span class="ph" style="aspect-ratio:auto;padding:8px">Fotka školenia</span></div><strong>Školenia značiek</strong><span class="pill">[zoznam značiek]</span></div></div>
@@ -454,7 +453,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function toast(t){var e=$('toast');e.textContent=t;e.className='toast on';clearTimeout(toast.h);toast.h=setTimeout(function(){e.className='toast'},2600)}
 
 /* ---------- DATA ---------- */
-var B=['Revox Plex','Tutto Farby','HC Laboratory','Nevitaly','Puring','Fanola','Oro Therapy','Maria Nila','Joico','Olaplex'];
+var B=['Nevitaly','Tutto Farby','Puring','Fanola','Oro Therapy','HC Laboratory','Revox Plex','Maria Nila','Joico','Olaplex'];
 var P=[
 {id:'p1',im:'feed/ArganSampWeb-300x300-product_list.jpg',c:'Šampóny',b:'HC Laboratory',n:'Arganový šampón hydratačný 250 ml',p:12},
 {id:'p2',im:'feed/InstantWeb-300x300-product_list.jpg',c:'Masky a kúry',b:'HC Laboratory',n:'Instant arganová keratínová maska 200 ml',p:16},
@@ -735,6 +734,7 @@ function drawCathead(){
   $('cr0').onclick=function(){go('shop')};if($('cr1'))$('cr1').onclick=function(){openCat(CATKEY)};
   $('prodh').textContent=cur||t.name;
   var items=CATKEY==='brands'?B.map(function(b){return{k:b,n:b,list:P.filter(function(x){return x.b===b&&canSeeProd(x)})}}):t.cats.map(function(c){return{k:c,n:c,list:P.filter(function(x){return x.c===c&&canSeeProd(x)})}});
+  if(CATKEY==='brands'&&cur){st.hidden=true;st.innerHTML='';return}
   st.hidden=false;st.innerHTML='';
   items.forEach(function(it){if(!it.list.length)return;
     var b=document.createElement('button');b.type='button';b.className='stile';b.setAttribute('aria-pressed',cur===it.k);
@@ -755,7 +755,7 @@ function go(p){
   syncUrl();
 }
 Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.onclick=function(){if(b.getAttribute('data-brand'))openCat('brands',b.getAttribute('data-brand'));else if(b.getAttribute('data-cat'))openCat(b.getAttribute('data-cat'));else go(b.getAttribute('data-go'))}});
-$('tr-home').onclick=function(){go('shop')};$('logo').onclick=function(){go('shop')};$('logo').onkeydown=function(e){if(e.key==='Enter')go('shop')};
+$('logo').onclick=function(){go('shop')};$('logo').onkeydown=function(e){if(e.key==='Enter')go('shop')};
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.qobtn'))qoGo()});function qoGo(){go('shop');S.view='table';redrawProducts();setTimeout(function(){$('prod').scrollIntoView()},0)}
 
 /* ---------- VIEW AS ---------- */
@@ -1223,10 +1223,10 @@ function sendFriendDlg(x){
 function openProd(id){S.pid=id;go('prod')}
 function drawProd(){
   var v=$('prodv'),x=P.filter(function(y){return y.id===S.pid})[0];
-  if(!x||!canSeeProd(x)){v.innerHTML='<div class="crumb"><button type="button" id="pb0">← Späť do obchodu</button></div><p>Tento produkt nie je dostupný.</p>';$('pb0').onclick=function(){go('shop')};return}
+  if(!x||!canSeeProd(x)){v.innerHTML='<div class="backrow"><button type="button" id="pb0" class="lnkb">← Späť do obchodu</button></div><p>Tento produkt nie je dostupný.</p>';$('pb0').onclick=function(){go('shop')};return}
   var pp=per100(x),seep=canSeePrice(x.b,x.c);
   var rel=P.filter(function(y){return y.id!==x.id&&y.b===x.b&&canSeeProd(y)}).slice(0,4);
-  var h='<div class="crumb"><button type="button" id="pb0">Obchod</button> › <button type="button" id="pb1">'+esc(x.b)+'</button> › <button type="button" id="pb2">'+esc(x.c)+'</button> › <span>'+esc(x.n)+'</span></div>';
+  var h='<div class="backrow"><button type="button" id="pb1" class="lnkb">← Späť na '+esc(x.b)+'</button></div>';
   h+='<div class="pd"><div class="big">'+imgTag(x.im,x.n)+'</div><div style="display:flex;flex-direction:column;gap:14px"><span class="eyebrow">'+esc(x.b)+' · '+esc(x.c)+'</span><h1 style="margin:0;font-size:32px;line-height:1.2">'+esc(x.n)+'</h1><p class="pill" style="margin:0">Kód výrobku: <strong>'+esc(codeOf(x))+'</strong>'+(pp?' · Objem: '+pp.vol:'')+'</p>';
   if(seep&&x.p!==null){h+='<div><div style="font-size:30px;font-weight:700">'+fmt(x.p)+' € <span class="pill" style="font-weight:400">s DPH</span></div><div class="pill">'+fmt(x.p/1.23)+' € bez DPH'+(pp?' · '+pp.txt+' s DPH':'')+'</div></div>'}
   h+='<div id="pbuy" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"></div>';
@@ -1245,9 +1245,7 @@ function drawProd(){
   $('pquick').onclick=function(){if(!canOrder(x.b,x.c)||x.p===null||!canSeePrice(x.b,x.c)){toast(S.level===0?'Rýchly nákup je dostupný po prihlásení schváleného salónu.':'Rýchly nákup je dostupný po schválení účtu.');return}if(!qtyOf(x.id))setLine(x.id,x.n,x.p,1,x.b);go('cart')};
   $('psend').onclick=function(){sendFriendDlg(x)};
   if(seep&&x.p!==null){var st0=$('pbuy').querySelector('strong');if(st0)st0.remove()}
-  $('pb0').onclick=function(){S.brand='Všetky';S.cat='Všetky';go('shop');chips();redrawProducts()};
   $('pb1').onclick=function(){S.brand=x.b;S.cat='Všetky';go('shop');chips();redrawProducts();homeUI();$('prod').scrollIntoView()};
-  $('pb2').onclick=function(){S.brand=x.b;S.cat=x.c;go('shop');chips();redrawProducts();homeUI();$('prod').scrollIntoView()};
   if(rel.length){var g=$('prel');rel.forEach(function(y){var d=document.createElement('div');d.className='up';var q=per100(y);d.innerHTML='<div class="im lnk">'+imgTag(y.im,y.n)+'</div><strong class="lnk">'+esc(y.n)+'</strong><span class="pill">Kód: '+esc(codeOf(y))+'</span>'+(canSeePrice(y.b,y.c)&&y.p!==null?'<span><strong>'+fmt(y.p)+' €</strong>'+(q?' <span class="pill">'+q.txt+'</span>':'')+'</span>':'');Array.prototype.forEach.call(d.querySelectorAll('.lnk'),function(e){e.onclick=function(){openProd(y.id)}});g.appendChild(d)})}
 }
 function splitShades(m,n){var b={},e={},left=n;Object.keys(m).forEach(function(c){var q=m[c],t=Math.min(q,left);if(t>0){b[c]=t;left-=t}if(q-t>0)e[c]=q-t});return{bundle:b,extra:e}}
