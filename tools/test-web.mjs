@@ -275,8 +275,7 @@ ok(await p.locator('#rowsv .prow').count() === 20 && await p.locator('#grid').is
 await p.locator('#rowsv .prow', { hasText: 'Arganový olej' }).getByRole('button', { name: /Viac/ }).click();
 await p.locator('#rowsv .prow', { hasText: 'Arganový olej' }).getByText('Do košíka').click();
 ok(/2 ks/.test(await txt('#dn')), 'v riadku sa dá zvoliť množstvo a pridať do košíka');
-await p.click('#vg');
-ok(await p.locator('#rowsv .gh').count() >= 5, 'riadky podľa kategórií majú nadpisy kategórií');
+ok(await p.locator('#vg').count() === 0 && /Zobraziť ako/.test(await txt('.vt')), 'prepínač zobrazenia: Zobraziť ako Riadky, Karty, Zoznam');
 await p.locator('#rowsv .prow', { hasText: 'Thermo Protect' }).locator('h3').click();
 ok(/Thermo Protect/.test(await txt('#prodv h1')), 'kliknutie na riadok otvorí detail');
 // 23) dátum dodania +2 pracovné dni
