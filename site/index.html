@@ -675,7 +675,7 @@ function cartUI(){
   $('dbonus').textContent=bs?(bs.ok?(S.bonus?'· uvítací bonus vybraný':'· vyberte uvítací bonus'):'· do uvítacieho bonusu chýba '+fmt(bs.missing)+' €'):'';
   var h='';ks.forEach(function(k){var l=S.cart[k],bun=l.meta&&l.meta.kind==='bundle';
     h+='<div class="cln"><div class="thumb">'+(bun?imgTag(IM_PROMO,'Akcia'):imgTag((prod(k)||{}).im,l.name))+'</div><div><strong>'+esc(l.name)+'</strong>'+(l.detail?'<span class="pill">'+esc(l.detail)+'</span>':'')+(!bun&&l.unit?'<span class="pill">'+fmt(l.unit)+' € / ks s DPH · kód [kód z Lovare]</span>':'')+'</div><div class="qc" data-q="'+esc(k)+'">'+(bun?'1 balík':'')+'</div><div style="white-space:nowrap"><strong>'+fmt(l.qty*(l.unit||0))+' €</strong></div><button type="button" class="btn o s" data-rm="'+esc(k)+'" style="height:32px;padding:0 10px">Odobrať</button></div>'});
-  $('cartp').innerHTML=h+(bs?bonusPanel(bs):'')+tierPanel()+orderPreview();
+  $('cartp').innerHTML=h+(bs?bonusPanel(bs):'')+tierPanel()+'<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">'+orderPreview()+'</div>';
   if(!tierState().open)S.tgift=null;
   Array.prototype.forEach.call($('cartp').querySelectorAll('input[name=tg]'),function(r){r.onchange=function(){S.tgift=r.value;cartUI()}});
   Array.prototype.forEach.call($('cartp').querySelectorAll('[data-q]'),function(d){var k=d.getAttribute('data-q'),l=S.cart[k];if(!(l.meta&&l.meta.kind==='bundle'))d.appendChild(stepperEl(k,l.name,l.unit,l.detail,true))});
