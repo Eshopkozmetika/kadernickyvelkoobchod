@@ -38,8 +38,8 @@ header.s .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padd
 .search input{border-right:0}
 .scanv{width:100%;max-height:50vh;background:#000;border-radius:6px}
 nav.m{background:var(--card);border-bottom:1px solid var(--line)}
-nav.m .wrap{display:flex;flex-wrap:wrap;gap:0 24px}
-nav.m button{height:48px;padding:0;border:0;background:none;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);border-bottom:3px solid transparent}
+nav.m{position:sticky;top:0;z-index:40}nav.m .wrap{display:flex;flex-wrap:nowrap;gap:0 22px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.m .wrap::-webkit-scrollbar{display:none}nav.m button{flex:0 0 auto}
+nav.m button{height:46px;padding:0;border:0;background:none;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);border-bottom:3px solid transparent}
 nav.m button[aria-current=true]{border-bottom-color:var(--gold);font-weight:600}
 .pages>section{display:none}.pages>section.on{display:block}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
@@ -122,7 +122,7 @@ th{font-size:12px;letter-spacing:.06em;color:#6b5a40;text-transform:uppercase}
 .sc-empty{height:52px}
 .bonus{margin-top:12px;padding:12px;border:1px solid var(--gold);border-radius:6px;background:#fbf6ec;font-size:14px}
 .bonus.ok{border-color:var(--ok);background:#eef5ee}
-.hhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:28px 0 8px}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0 6px}.hhead h1{white-space:nowrap;font-size:clamp(20px,5.2vw,30px)!important;margin:0!important}.hhead .btn.big{height:46px;padding:0 16px;font-size:14px}.hhead .btn.big small{display:none}
 .hs{font-size:24px;margin:28px 0 12px}
 .btn.big{height:auto;padding:12px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
 .btn.big small{font-size:12px;font-weight:500;opacity:.8}
@@ -773,7 +773,7 @@ function homeUI(){
   var A=$('homeA'),V=$('homeV');
   if(S.level===2){
     V.innerHTML='';
-    var h='<div class="hhead"><div><span class="eyebrow">Doplniť zásoby</span><h1 style="font-size:34px;margin:8px 0 0">Vitajte späť, Salón U Ivany</h1></div><button class="btn big" id="repeat" type="button">↻ Zopakovať poslednú objednávku<small>'+LAST.length+' položky · ukážková objednávka</small></button></div><div id="repeatres"></div>';
+    var h='<div class="hhead"><div><h1>Vitajte späť, Salón U Ivany</h1></div><button class="btn big" id="repeat" type="button">↻ Zopakovať poslednú objednávku<small>'+LAST.length+' položky · ukážková objednávka</small></button></div><div id="repeatres"></div>';
     h+='<h2 class="hs">Akcie pre vás</h2><div class="pcards">';
     PROMOS.filter(function(p){return p.on}).forEach(function(p,i){h+='<div class="pcard'+(i===0?' hot':'')+'"><div class="pi">'+imgTag(IM_PROMO,'Tutto Color akcia')+'</div><div class="pb"><span class="eyebrow">Akcia Tutto Color</span><h3 style="font-size:20px">'+esc(p.name.replace(/^Akcia: /,''))+'</h3><p>'+esc(promoDesc(p))+'</p><button class="btn g" type="button" data-hp="'+p.id+'"'+(i===0?' id="hpromo"':'')+'>Zostaviť balík</button></div></div>'});
     h+='<div class="pcard"><div class="pi">'+imgTag(IM_FRUITY,'Tutto Color FRUITY')+'</div><div class="pb"><span class="eyebrow">Rýchla objednávka</span><h3 style="font-size:20px">Tabuľka odtieňov Tutto</h3><p>Všetkých 106 odtieňov na jednej obrazovke. Klikajte na odtiene alebo zadajte kódy.</p><button class="btn" type="button" id="hcol">Otvoriť tabuľku odtieňov</button></div></div></div>';
