@@ -1084,7 +1084,7 @@ function shadeModule(root,opt){
   selTitle.style.cssText='font-size:20px;margin:20px 0 4px';sel.className='sel';
   var pasteBox=document.createElement('div');
   pasteBox.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0"><div style="flex:1 1 280px"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Rýchle zadanie kódov</label><input type="text" placeholder="napr. 6-2 x3, 7.6, 5/4 x2, 6-0 F x2 (FRUITY)" style="width:100%"></div><button class="btn s" type="button">Pridať</button></div><p class="pill" style="margin:0 0 8px" aria-live="polite"></p>';
-  if(!ro&&opt.paste!==false)root.appendChild(pasteBox);
+  
   if(!ro)root.appendChild(lineBar);
   if(!ro)root.appendChild(b1);
   root.appendChild(gridWrap);
