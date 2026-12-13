@@ -88,7 +88,7 @@ section.b{padding:36px 0}
 #upsell .pill{display:none}#s-cart .ups{grid-template-columns:1fr;gap:6px}#s-cart .up{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px}#s-cart .up .im,.up>.pill{display:none}#s-cart .up>strong{font-size:13px;line-height:1.3}#s-cart .up .btn{font-size:0;height:34px;padding:0 10px}#s-cart .up .btn::after{content:'+ Pridať';font-size:13px}
 #s-cart .ckf input,#s-cart .ckf textarea{height:40px;padding:0 10px;border:1px solid #cfc5b6;border-radius:4px;font:inherit;background:#fff}#s-cart .ckf textarea{height:64px;padding:8px 10px}.cksum .pill{font-size:12px}
 #s-cart .cln{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'n x' 'q p';gap:8px 10px}#s-cart .cln .thumb{display:none}.cln>div:nth-child(2){grid-area:n;font-size:14px;line-height:1.3}#s-cart .cln>.qc{grid-area:q}#s-cart .cln>div:nth-child(4){grid-area:p;text-align:right}#s-cart .cln>button{grid-area:x;height:30px!important;padding:0 8px!important;font-size:12px}.cln .pill .kod,.cln .pill{font-size:11.5px}
-.shint{font-size:13px;padding:8px 10px}.shint .pc{display:none}.cg{min-width:500px;gap:4px}.sc{height:44px;font:600 11px Inter,sans-serif}.ch{font-size:10px}#s-colors>.wrap>div:first-child p{display:none}#s-colors .sumbar{position:sticky;bottom:0;z-index:30;box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:8px 12px;font-size:13px}#s-colors .sumbar .pill{display:none}
+.shint{font-size:13px;padding:8px 10px}.shint .pc{display:none}.cg{min-width:500px;gap:4px}.sc{height:44px;font:600 11px Inter,sans-serif}.ch{font-size:10px}#s-colors>.wrap>div:first-child p{display:none}#s-colors .sumbar{position:sticky;bottom:0;z-index:30;box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:8px 12px;font-size:13px}#s-colors .sumbar .pill{display:none}#s-colors .sumbar .pr{display:none}#s-colors #colorfree>.sumbar:first-child{display:none}#s-colors .sumbar{background:#fff}
 .pcards .pcard .pi{display:none}.pcards{gap:12px}.pcard .pb{padding:14px;gap:6px}.pcard .pb h3{font-size:18px!important}.pcard .pb p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.4}
 .top{padding:6px 0;font-size:11px}.top .wrap{gap:6px 8px}.top .topr,.top .topx{display:none}
 .demo{padding:6px 0}.demo .demohint{display:none}.demo strong{font-size:12px}.seg button{height:32px;padding:0 9px;font-size:12px}
@@ -343,7 +343,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <section id="s-colors"><div class="wrap" style="padding-bottom:40px">
 <div style="padding:32px 0 8px"><span class="eyebrow">Rýchla objednávka farieb</span><h1 style="font-size:34px;margin:8px 0">Tabuľka odtieňov</h1>
 <p style="margin:0;color:var(--mut);max-width:760px">Všetkých 106 odtieňov Tutto Color na jednej obrazovke, klasické aj FRUITY. Riadky sú výškové úrovne, stĺpce tóny. Farby v tabuľke sú orientačné. Ďalšie značky (Nevitaly, Fanola, Oro Therapy) doplníme z katalógu.</p></div>
-<div style="margin:16px 0"><label for="cb" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Značka</label><select id="cb"><option>Tutto Farby</option></select></div>
+<select id="cb" hidden aria-hidden="true" tabindex="-1"><option>Tutto Farby</option></select>
 <div id="colorgate"></div>
 <div id="colorfree"></div>
 </div></section>
@@ -409,7 +409,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <section id="s-cart"><div class="wrap" style="padding-bottom:48px">
 <h1 style="margin:24px 0 4px">Košík a objednávka</h1><p class="pill" style="margin:0 0 16px">Ukážka – nič sa naozaj neodošle. Ceny dopravy a poplatkov doplní administrácia.</p>
 <div id="cartempty" hidden><p>Košík je prázdny.</p><button class="btn" type="button" id="cartback">Pokračovať v nákupe</button></div>
-<div id="cartwrap" class="ck"><div class="ckmain">
+<div id="cartwrap" class="xk"><div class="ckmain">
 <div class="box"><h2 class="ckh">1. Váš košík</h2><div class="cartp" id="cartp" style="max-height:none;padding:0"></div><button class="btn o s" type="button" id="cartback2" style="margin-top:12px">← Pokračovať v nákupe</button></div>
 <div class="box" id="upsell" hidden><h2 class="ckh">Odporúčame k vašej objednávke</h2><p class="pill" id="upwhy" style="margin:0 0 12px"></p><div class="ups" id="upgrid"></div></div>
 <div class="box"><h2 class="ckh">2. Doručenie</h2><div class="opts" id="dlv"></div><div id="dlvx"></div></div>
@@ -885,7 +885,7 @@ function facets(){
   var uc=[];P.forEach(function(x){ucelOf(x).forEach(function(u){if(uc.indexOf(u)<0)uc.push(u)})});
   fgroup('fuc','fug',uc.map(function(u){return[u,u]}),FU,'u',function(x,v){return ucelOf(x).indexOf(v)>-1});
   var act=(S.brand!=='Všetky'?1:0)+FB.length+FO.length+FU.length+FM.length+(S.cat!=='Všetky'?1:0);
-  $('fbg').hidden=S.brand!=='Všetky'&&FB.length===0;
+  $('fbg').hidden=CATKEY==='brands'||(S.brand!=='Všetky'&&FB.length===0);
   document.querySelector('.facets').hidden=(S.brand==='Tutto Farby'&&FB.length===0)||(!P.some(function(x){return fpass(x)&&canSeeProd(x)})&&!S.q&&FB.length+FO.length+FU.length+FM.length===0&&S.cat==='Všetky');
   function bd(g,n){var b=$(g).querySelector('.fgb b');b.textContent=n;b.classList.toggle('on',n>0)}
   bd('fcg',S.cat!=='Všetky'?1:0);bd('fbg',FB.length+(S.brand!=='Všetky'?1:0));bd('fmg',FM.length);bd('fog',FO.length);bd('fug',FU.length);
@@ -1181,16 +1181,19 @@ function drawColors(){
     var vo=document.createElement('div');gate.appendChild(vo);shadeModule(vo,{map:{},cap:null,readonly:true});return;
   }
   gate.innerHTML='';
-  free.innerHTML='<div class="sumbar"><div aria-live="polite"><strong id="cs0">0</strong> odtieňov, <strong id="ck0">0</strong> ks · ceny s DPH: TuttoColors '+fmt(LINE_PRICE.C)+' €, FRUITY '+fmt(LINE_PRICE.F)+' € <span class="pill">(z pôvodného e-shopu)</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o s" id="cclr0" type="button">Vynulovať výber</button><button class="btn g" id="cadd0" type="button" disabled>Pridať do košíka</button></div></div><div id="fm"></div>';
-  function upd(){var n=Object.keys(freeShades).length,k=freeMod.total();$('cs0').textContent=n;$('ck0').textContent=k;$('cadd0').disabled=!n}
+  function sumHtml(id){return '<div class="sumbar"><div aria-live="polite"><strong class="xs">0</strong> odtieňov, <strong class="xk">0</strong> ks <span class="pr">· ceny s DPH: TuttoColors '+fmt(LINE_PRICE.C)+' €, FRUITY '+fmt(LINE_PRICE.F)+' €</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o s cclr" id="cclr'+id+'" type="button">Vynulovať výber</button><button class="btn g cadd" id="cadd'+id+'" type="button" disabled>Pridať do košíka</button></div></div>'}
+  free.innerHTML=sumHtml(0)+'<div id="fm"></div>'+sumHtml(1);
+  function upd(){var n=Object.keys(freeShades).length,k=freeMod.total();[].forEach.call(free.querySelectorAll('.xs'),function(e){e.textContent=n});[].forEach.call(free.querySelectorAll('.xk'),function(e){e.textContent=k});[].forEach.call(free.querySelectorAll('.cadd'),function(e){e.disabled=!n})}
   freeMod=shadeModule($('fm'),{map:freeShades,cap:null,paste:false,onChange:upd});upd();
-  $('cclr0').onclick=function(){Object.keys(freeShades).forEach(function(k){delete freeShades[k]});freeMod.redraw();upd()};
-  $('cadd0').onclick=function(){var k=0;Object.keys(freeShades).forEach(function(c){setLine('c-'+br+'-'+c,br+' – odtieň '+keyName(c),shadePrice(c),qtyOf('c-'+br+'-'+c)+freeShades[c],'Farba',{kind:'shade',key:c});k+=freeShades[c]});toast(k+' ks odtieňov pridaných do košíka.');Object.keys(freeShades).forEach(function(c){delete freeShades[c]});freeMod.redraw();upd();
+  function clr(){Object.keys(freeShades).forEach(function(k){delete freeShades[k]});freeMod.redraw();upd()}
+  [].forEach.call(free.querySelectorAll('.cclr'),function(b){b.onclick=clr});
+  function addAll(){var k=0;Object.keys(freeShades).forEach(function(c){setLine('c-'+br+'-'+c,br+' – odtieň '+keyName(c),shadePrice(c),qtyOf('c-'+br+'-'+c)+freeShades[c],'Farba',{kind:'shade',key:c});k+=freeShades[c]});toast(k+' ks odtieňov pridaných do košíka.');Object.keys(freeShades).forEach(function(c){delete freeShades[c]});freeMod.redraw();upd();
     var cb=$('cbanner');if(cb)cb.remove();cb=document.createElement('div');cb.id='cbanner';cb.className='cbanner';cb.setAttribute('role','status');
     cb.innerHTML='<strong>✓ '+k+' ks odtieňov je v košíku.</strong><button class="btn s" type="button" id="cb-more">Vybrať ďalšie odtiene</button><button class="btn o s" type="button" id="cb-shop">Pokračovať v nákupe produktov</button><button class="btn g s" type="button" id="cb-cart">Prejsť do košíka</button>';
     free.insertBefore(cb,free.firstChild);
     $('cb-more').onclick=function(){cb.remove();window.scrollTo({top:0})};$('cb-shop').onclick=function(){go('shop')};$('cb-cart').onclick=function(){$('cartb').click()};
-    cb.scrollIntoView({block:'nearest'});};
+    cb.scrollIntoView({block:'nearest'});}
+  [].forEach.call(free.querySelectorAll('.cadd'),function(b){b.onclick=addAll});
 }
 $('cb').onchange=drawColors;
 
