@@ -27,7 +27,7 @@ button{font-family:inherit}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .top{background:var(--ink);color:var(--bone);font-size:13px;padding:10px 0}
 .top .wrap{display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between}
-header.s{background:var(--card);border-bottom:1px solid var(--line)}
+header.s{background:var(--card);border-bottom:1px solid var(--line);position:relative;z-index:50}
 header.s .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-top:14px;padding-bottom:14px}
 .logo{font:600 21px/1.1 Fraunces,serif}
 .search{flex:1 1 240px;display:flex;position:relative}
@@ -243,7 +243,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 .p1{background:#f3d9c9;color:#6b2d0c}.p2{background:#f1e6c6;color:#5c4408}.p3{background:#dfe8d6;color:#2f4a1f}
 .f1 h3{font-size:17px;margin-bottom:4px}.f1 p{margin:0;font-size:15px;color:var(--mut)}
 .note{background:#e8dfd1;border-radius:6px;padding:14px 18px;font-size:14px;margin-top:16px}
-#ov{position:fixed;inset:0;background:rgba(28,26,31,.55);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+#ov{position:fixed;inset:0;background:rgba(28,26,31,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
 #ov[hidden]{display:none}
 .dlg{background:var(--card);border-radius:8px;max-width:560px;width:100%;padding:24px}
 .fld{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}

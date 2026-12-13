@@ -97,7 +97,7 @@ await go('admin');
 ok(/Salón Test/.test(await txt('#regs')), 'salón je v administrácii medzi registráciami');
 await p.locator('#regs tr', { hasText: 'Salón Test' }).getByText('Schváliť').click();
 await go('shop');
-ok(/doplniť zásoby/i.test(await txt('#homeA')), 'po schválení vidí zákazník pohľad schváleného kaderníka');
+ok(/vitajte späť/i.test(await txt('#homeA')), 'po schválení vidí zákazník pohľad schváleného kaderníka');
 // prihlásenie: bez registrácie chyba
 await p.reload(); await p.click('#alog');
 await p.fill('#l-e','x@y.sk'); await p.click('#lf button[type=submit]');
