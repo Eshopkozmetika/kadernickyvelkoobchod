@@ -74,6 +74,8 @@ section.b{padding:36px 0}
 .fo[disabled]{opacity:.4;cursor:default}
 #fdone{display:none}
 @media(max-width:640px){
+.cln{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:'t n x' 'q q p';gap:8px 10px}.cln .thumb{grid-area:t;width:44px;height:44px}.cln>div:nth-child(2){grid-area:n;font-size:14px;line-height:1.3}.cln>.qc{grid-area:q}.cln>div:nth-child(4){grid-area:p;text-align:right}.cln>button{grid-area:x;height:30px!important;padding:0 8px!important;font-size:12px}.cln .pill .kod,.cln .pill{font-size:11.5px}
+.shint{font-size:13px;padding:8px 10px}.shint .pc{display:none}.cg{min-width:500px;gap:4px}.sc{height:44px;font:600 11px Inter,sans-serif}.ch{font-size:10px}#s-colors>.wrap>div:first-child p{display:none}#s-colors .sumbar{position:sticky;bottom:0;z-index:30;box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:8px 12px;font-size:13px}#s-colors .sumbar .pill{display:none}
 .pcard .pi{display:none}.pcards{gap:12px}.pcard .pb{padding:14px;gap:6px}.pcard .pb h3{font-size:18px!important}.pcard .pb p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.4}
 .top{padding:6px 0;font-size:11px}.top .wrap{gap:6px 8px}.top .topr,.top .topx{display:none}
 .demo{padding:6px 0}.demo .demohint{display:none}.demo strong{font-size:12px}.seg button{height:32px;padding:0 9px;font-size:12px}
@@ -114,7 +116,7 @@ th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vert
 th{font-size:12px;letter-spacing:.06em;color:#6b5a40;text-transform:uppercase}
 .box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.cg{display:grid;gap:6px;min-width:560px}
+.cg{display:grid;gap:6px;min-width:560px}.shint{display:flex;flex-wrap:wrap;gap:6px 22px;background:#f4eee2;border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:14px}.shint b{font-weight:700}.sc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}.cbanner{background:#eaf3ea;border:1px solid #b9d4b9;border-radius:6px;padding:12px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 .ch{font-size:11px;font-weight:600;color:#4a4650;text-align:center;line-height:1.2;padding:2px;display:flex;align-items:flex-end;justify-content:center}
 .cl{font:600 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
 .sc{position:relative;height:52px;border:2px solid transparent;border-radius:6px;font:600 12px Inter,sans-serif;cursor:pointer;padding:0}
@@ -1033,14 +1035,15 @@ function keyName(k){return keyCode(k)+(keyLine(k)==='F'?' FRUITY':'')}
 function colorOf(k){var p=sp(keyCode(k)),t=p.t,z=/^0/.test(t)&&t.length>1,d=z?t.replace(/^0+/,'').charAt(0)||'0':t.charAt(0),h=TCOL[d]||TCOL['0'];var s=h[1]*(z?.6:1);return 'hsl('+h[0]+','+Math.round(s*100)+'%,'+lightOf(k)+'%)'}
 function lightOf(k){var b=baseLevel(sp(keyCode(k)).l);return Math.round(b>=11?92:12+b*7.6)}
 function txtOn(k){return lightOf(k)>52?'#1c1a1f':'#fff'}
+var LPT=0;
 function shadeModule(root,opt){
   /* opt: map (kľúč->ks), cap (null alebo číslo), onChange, readonly */
-  var mode=1,line='C';
+  var mode=1,line='C',mq=window.matchMedia('(max-width:640px)');
   root.innerHTML='';
   var top=document.createElement('div');root.appendChild(top);
   var ro=!!opt.readonly;
-  function bar(){var d=document.createElement('div');d.className='vt';d.setAttribute('role','group');d.setAttribute('aria-label','Režim kliknutia');
-    d.innerHTML='<button class="chip" type="button" data-m="1" aria-pressed="true">+ Pridávam: klik na odtieň = +1 ks</button><button class="chip" type="button" data-m="-1" aria-pressed="false">− Odoberám: klik na odtieň = −1 ks</button>';return d}
+  function bar(){var d=document.createElement('div');d.className='shint';
+    d.innerHTML='<div><b>+ Pridanie:</b> klik na odtieň = +1 ks</div><div><b>− Odobranie:</b> podržať prst na odtieni = −1 ks <span class="pc">(na počítači pravé tlačidlo myši)</span></div>';return d}
   var lineBar=document.createElement('div');lineBar.className='vt';lineBar.setAttribute('role','group');lineBar.setAttribute('aria-label','Linia farieb');
   lineBar.innerHTML='<button class="chip" type="button" data-line="C" aria-pressed="true">TuttoColors · '+fmt(LINE_PRICE.C)+' €</button><button class="chip" type="button" data-line="F" aria-pressed="false">FRUITY · '+fmt(LINE_PRICE.F)+' €</button><span class="pill">ceny s DPH</span>';
   var b1=bar(),gridWrap=document.createElement('div'),b2=bar(),selTitle=document.createElement('h3'),sel=document.createElement('div');
@@ -1049,11 +1052,11 @@ function shadeModule(root,opt){
   selTitle.style.cssText='font-size:20px;margin:20px 0 4px';sel.className='sel';
   var pasteBox=document.createElement('div');
   pasteBox.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0"><div style="flex:1 1 280px"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Rýchle zadanie kódov</label><input type="text" placeholder="napr. 6-2 x3, 7.6, 5/4 x2, 6-0 F x2 (FRUITY)" style="width:100%"></div><button class="btn s" type="button">Pridať</button></div><p class="pill" style="margin:0 0 8px" aria-live="polite"></p>';
-  if(!ro)root.appendChild(pasteBox);
+  if(!ro&&opt.paste!==false)root.appendChild(pasteBox);
   if(!ro)root.appendChild(lineBar);
   if(!ro)root.appendChild(b1);
   root.appendChild(gridWrap);
-  if(!ro){root.appendChild(b2);root.appendChild(selTitle);root.appendChild(sel)}
+  if(!ro){root.appendChild(selTitle);root.appendChild(sel)}
   if(ro){var lg=document.createElement('p');lg.className='pill';lg.textContent='Zobrazené sú odtiene klasickej linie TuttoColors. Farby sú orientačné, podľa vzorkovníka.';root.insertBefore(lg,gridWrap)}
   function total(){var k=0;Object.keys(opt.map).forEach(function(c){k+=opt.map[c]});return k}
   function change(c,d){
@@ -1069,11 +1072,11 @@ function shadeModule(root,opt){
   }
   function draw(){
     var LV=LEVELS.filter(function(l){return TONES.some(function(t){return TSET[line][l+'-'+t]})}),TN2=TONES.filter(function(t){return LEVELS.some(function(l){return TSET[line][l+'-'+t]})});
-    g.style.gridTemplateColumns='44px repeat('+TN2.length+',minmax(0,1fr))';g.innerHTML='';g.appendChild(document.createElement('div'));
+    var mob=mq.matches;g.style.gridTemplateColumns=(mob?'':'44px ')+'repeat('+TN2.length+',minmax(0,1fr))';g.innerHTML='';if(!mob)g.appendChild(document.createElement('div'));
     TN2.forEach(function(t){var h=document.createElement('div');h.className='ch';h.textContent='.'+t;g.appendChild(h)});
     var full=opt.cap!=null&&total()>=opt.cap;
     LV.forEach(function(l){
-      var r=document.createElement('div');r.className='cl';r.textContent=l;g.appendChild(r);
+      if(!mob){var r=document.createElement('div');r.className='cl';r.textContent=l;g.appendChild(r)}
       TN2.forEach(function(t){
         var c=l+'-'+t;
         if(!TSET[line][c]){var e=document.createElement('div');e.className='sc-empty';g.appendChild(e);return}
@@ -1084,8 +1087,13 @@ function shadeModule(root,opt){
           b.setAttribute('aria-label','Odtieň '+keyName(k)+', vybrané '+q+' ks');
           if(q){b.setAttribute('data-q',q);var d=document.createElement('span');d.className='bd';d.textContent=q;b.appendChild(d)}
           if(full&&mode>0&&!q)b.disabled=true;
-          b.onclick=function(){change(k,mode)};
-          b.oncontextmenu=function(e){e.preventDefault();change(k,-1)};
+          var tm=null,sx=0,sy=0;
+          function lpClear(){if(tm){clearTimeout(tm);tm=null}}
+          b.onpointerdown=function(e){if(e.pointerType==='mouse')return;sx=e.clientX;sy=e.clientY;lpClear();tm=setTimeout(function(){tm=null;LPT=Date.now();if(navigator.vibrate)try{navigator.vibrate(20)}catch(x){}change(k,-1)},480)};
+          b.onpointermove=function(e){if(tm&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8))lpClear()};
+          b.onpointerup=b.onpointercancel=b.onpointerleave=lpClear;
+          b.onclick=function(){if(Date.now()-LPT<700)return;change(k,1)};
+          b.oncontextmenu=function(e){e.preventDefault();if(Date.now()-LPT<700)return;change(k,-1)};
         }
         g.appendChild(b);
       });
@@ -1107,7 +1115,7 @@ function shadeModule(root,opt){
     if(!keys.length)sel.innerHTML='<span class="pill">Zatiaľ nič nie je vybrané.</span>';
     selTitle.textContent='Vybrané odtiene: '+keys.length+' druhov, '+total()+' ks'+(opt.cap!=null?' z '+opt.cap:'');
   }
-  [b1,b2].forEach(function(bb){Array.prototype.forEach.call(bb.querySelectorAll('button'),function(bt){bt.onclick=function(){mode=+bt.getAttribute('data-m');[b1,b2].forEach(function(x){Array.prototype.forEach.call(x.querySelectorAll('button'),function(y){y.setAttribute('aria-pressed',+y.getAttribute('data-m')===mode)})});draw()}})});
+  
   Array.prototype.forEach.call(lineBar.querySelectorAll('[data-line]'),function(bt){bt.onclick=function(){line=bt.getAttribute('data-line');Array.prototype.forEach.call(lineBar.querySelectorAll('[data-line]'),function(y){y.setAttribute('aria-pressed',y===bt)});draw()}});
   var inp=pasteBox.querySelector('input'),pb=pasteBox.querySelector('button'),pm=pasteBox.querySelector('p.pill');
   function paste(){
@@ -1126,6 +1134,7 @@ function shadeModule(root,opt){
     if(ok)inp.value='';draw();opt.onChange&&opt.onChange();
   }
   pb.onclick=paste;inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();paste()}};
+  if(mq.addEventListener)mq.addEventListener('change',function(){if(root.isConnected)draw()});
   draw();
   return{redraw:draw,total:total};
 }
@@ -1142,9 +1151,14 @@ function drawColors(){
   gate.innerHTML='';
   free.innerHTML='<div class="sumbar"><div aria-live="polite"><strong id="cs0">0</strong> odtieňov, <strong id="ck0">0</strong> ks · ceny s DPH: TuttoColors '+fmt(LINE_PRICE.C)+' €, FRUITY '+fmt(LINE_PRICE.F)+' € <span class="pill">(z pôvodného e-shopu)</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o s" id="cclr0" type="button">Vynulovať výber</button><button class="btn g" id="cadd0" type="button" disabled>Pridať do košíka</button></div></div><div id="fm"></div>';
   function upd(){var n=Object.keys(freeShades).length,k=freeMod.total();$('cs0').textContent=n;$('ck0').textContent=k;$('cadd0').disabled=!n}
-  freeMod=shadeModule($('fm'),{map:freeShades,cap:null,onChange:upd});upd();
+  freeMod=shadeModule($('fm'),{map:freeShades,cap:null,paste:false,onChange:upd});upd();
   $('cclr0').onclick=function(){Object.keys(freeShades).forEach(function(k){delete freeShades[k]});freeMod.redraw();upd()};
-  $('cadd0').onclick=function(){var k=0;Object.keys(freeShades).forEach(function(c){setLine('c-'+br+'-'+c,br+' – odtieň '+keyName(c),shadePrice(c),qtyOf('c-'+br+'-'+c)+freeShades[c],'Farba',{kind:'shade',key:c});k+=freeShades[c]});toast(k+' ks odtieňov pridaných do košíka.');Object.keys(freeShades).forEach(function(c){delete freeShades[c]});freeMod.redraw();upd()};
+  $('cadd0').onclick=function(){var k=0;Object.keys(freeShades).forEach(function(c){setLine('c-'+br+'-'+c,br+' – odtieň '+keyName(c),shadePrice(c),qtyOf('c-'+br+'-'+c)+freeShades[c],'Farba',{kind:'shade',key:c});k+=freeShades[c]});toast(k+' ks odtieňov pridaných do košíka.');Object.keys(freeShades).forEach(function(c){delete freeShades[c]});freeMod.redraw();upd();
+    var cb=$('cbanner');if(cb)cb.remove();cb=document.createElement('div');cb.id='cbanner';cb.className='cbanner';cb.setAttribute('role','status');
+    cb.innerHTML='<strong>✓ '+k+' ks odtieňov je v košíku.</strong><button class="btn s" type="button" id="cb-more">Vybrať ďalšie odtiene</button><button class="btn o s" type="button" id="cb-shop">Pokračovať v nákupe produktov</button><button class="btn g s" type="button" id="cb-cart">Prejsť do košíka</button>';
+    free.insertBefore(cb,free.firstChild);
+    $('cb-more').onclick=function(){cb.remove();window.scrollTo({top:0})};$('cb-shop').onclick=function(){go('shop')};$('cb-cart').onclick=function(){$('cartb').click()};
+    cb.scrollIntoView({block:'nearest'});};
 }
 $('cb').onchange=drawColors;
 
