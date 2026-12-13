@@ -227,7 +227,7 @@ ok(await p.evaluate(() => { const z = orderLines().filter(x => x.typ === 'zľava
 // 17) karta produktu a detail
 await p.goto(url); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")'); await p.click('#vc');
 const c0 = p.locator('#grid .card', { hasText: 'Arganový olej' });
-ok(/Kód: HC7001/.test(await c0.innerText()) && /Produkt Vám dodáme\s+do \d+\. \d+\./.test(await c0.innerText()) && !/100 ml\s*$/m.test(await c0.locator('.row').innerText()), 'karta ukazuje kód výrobku a dátum dodania (bez ceny za 100 ml)');
+ok(/Kód: HC7001/.test(await c0.innerText()) && /Dodáme\s+do \d+\. \d+\./.test(await c0.innerText()) && !/100 ml\s*$/m.test(await c0.locator('.row').innerText()), 'karta ukazuje kód výrobku a dátum dodania (bez ceny za 100 ml)');
 await c0.locator('h3').click();
 ok(/Arganový olej hydratačný 100 ml/.test(await txt('#prodv h1')) && /HC7001/.test(await txt('#prodv')) && /26,00 €/.test(await txt('#prodv')) && /bez DPH/.test(await txt('#prodv')), 'detail produktu: názov, kód, cena s DPH a bez DPH');
 await p.locator('#pbuy').getByText('Do košíka').click();
