@@ -292,6 +292,23 @@ ok(await p.locator('#qmic').isVisible() && await p.locator('#qscan').isVisible()
 await p.click('#qscan');
 await p.fill('#scanin', 'HC7001'); await p.click('#scanf button[type=submit]');
 ok(await p.locator('#grid .card').count() === 1 && /Arganový olej/.test(await txt('#grid')), 'kód zadaný v skeneri nájde produkt podľa kódu');
+// 26) funkčné menu a kategórie
+await p.reload(); await level(2);
+await p.click('#menu [data-cat="colors"]');
+ok(/Farby a oxidanty/.test(await txt('#prodh')) && await p.locator('#subtiles .stile').count() >= 3, 'menu Farby a oxidanty: stránka kategórie s dlaždicami podkategórií');
+ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => ['Oxidanty','Zosvetľovače','Korektory'].includes(x.c)).length), 'kategória ukáže len svoje produkty');
+await p.click('#subtiles .stile:has-text("Oxidanty")');
+ok(/Oxidanty/.test(await txt('#crumb')) && await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.c === 'Oxidanty').length), 'podkategória a drobienková navigácia');
+await p.click('#cr1');
+ok(await p.locator('#grid .card').count() > 6, 'drobienka vráti na kategóriu');
+await p.click('#menu [data-cat="care"]');
+ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => ['Šampóny','Masky a kúry','Oleje a séra'].includes(x.c)).length), 'menu Starostlivosť');
+await p.click('#menu [data-cat="tools"]'); ok(await p.locator('#grid .card').count() === 5, 'menu Pomôcky a elektro');
+await p.click('#menu [data-cat="brands"]');
+await p.click('#subtiles .stile:has-text("Tutto Farby")');
+ok(await p.locator('#grid .card').count() === 14, 'menu Značky: výber značky');
+await p.click('#menu [data-go="train"]'); ok(/Školenia a semináre/.test(await txt('#s-train')), 'menu Školenia otvorí stránku');
+await p.click('#tr-home'); ok(await p.locator('#crumb').isHidden() && await p.locator('#homeA').isVisible(), 'Domov vráti úvodnú stránku');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
