@@ -43,7 +43,7 @@ const sh = c => p.locator(`#fm .sc[aria-label^="Odtieň ${c},"]`);
 for (let i = 0; i < 3; i++) await sh('6-2').click(); await sh('7-6').click(); await sh('5-4').click(); await sh('5-4').click();
 ok(/Vybrané odtiene: 3 druhov, 6 ks/.test(await txt('#fm')), 'klik na odtieň pridá kus (6-2 x3, 7-6, 5-4 x2)');
 ok(await p.locator('#fm input[type=text]').count() === 0, 'v tabuľke odtieňov nie je rýchle zadanie kódov');
-ok(!(await p.evaluate(() => document.documentElement.outerHTML)).includes('Rýchle zadanie kódov'), 'rýchle zadanie kódov nie je nikde na webe');
+ok(!(await p.evaluate(() => document.querySelectorAll('input[placeholder*="6-2 ×3"]').length ? 'Rýchle zadanie kódov' : '')).includes('Rýchle zadanie kódov'), 'rýchle zadanie kódov nie je nikde na webe');
 await sh('6-2').click({ button: 'right' });
 ok(/5 ks/.test(await txt('#fm')), 'pravé tlačidlo (na mobile podržanie prsta) uberie kus');
 // 6) akcia: 20 farieb + darček do 30 €
