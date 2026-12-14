@@ -178,7 +178,7 @@ tr.gift td{background:#eef5ee}
 .grid[hidden],.rowsv[hidden]{display:none}
 .crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:4px}
 .crumb .lnkb{border:0;background:none;padding:6px 2px;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:36px}
-.crumb,.crumb[hidden],.subtiles[hidden]{display:none!important}.backrow{margin:0 0 8px}.backrow .lnkb{border:0;background:none;padding:6px 0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:36px}
+.crumb,.crumb[hidden],.subtiles[hidden]{display:none!important}.dlg .lnkb{border:0;background:none;padding:6px 0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:36px}.backrow{margin:0 0 8px}.backrow .lnkb{border:0;background:none;padding:6px 0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:36px}
 .subtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 14px}.subtiles .stile .im,.subtiles .stile .n{display:none}.stile{padding:12px 14px;min-height:0;text-align:center;align-items:center}.stile strong{font-size:15px}#s-shop.catmode #prod{padding-top:12px}#s-shop.catmode .shop2{margin-top:0}
 .stile{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;border:1px solid #e2d9ca;border-radius:6px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink)}
 .stile:hover:not(.static){border-color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.08)}
@@ -1476,12 +1476,35 @@ function openReg(){
   };
 }
 function openLogin(){
-  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Prihlásenie</h2><p class="pill" style="margin:0 0 16px">Ukážka: heslo sa neoveruje. Prihlásiť sa dá len salón, ktorý ste zaregistrovali.</p><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div></form><div class="box" style="margin-top:18px;padding:14px 16px;background:var(--bg2,#f1eadd);border-radius:6px"><strong>Ešte nemáte účet?</strong><p style="margin:4px 0 10px;font-size:14px;color:var(--mut)">Najprv sa zaregistrujte. Registrácia je bezplatná a predchádza overeniu: salón ručne overíme a až potom sa sprístupnia profesionálne ceny a objednávanie.</p><button class="btn o s" type="button" id="lreg">Zaregistrovať salón</button></div>';
-  openDlg(h);$('lx').onclick=closeDlg;$('lreg').onclick=function(){closeDlg();openReg()};
+  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Prihlásenie</h2><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div></form><p style="margin:14px 0 0;font-size:14px"><button type="button" class="lnkb" id="lforg">Zabudli ste heslo?</button><br><button type="button" class="lnkb" id="lfirst">Prvé prihlásenie na novom webe</button></p><div class="box" style="margin-top:18px;padding:14px 16px;background:var(--bg2,#f1eadd);border-radius:6px"><strong>Ešte nemáte účet?</strong><p style="margin:4px 0 10px;font-size:14px;color:var(--mut)">Najprv sa zaregistrujte. Registrácia je bezplatná a predchádza overeniu: salón ručne overíme a až potom sa sprístupnia profesionálne ceny a objednávanie.</p><button class="btn o s" type="button" id="lreg">Zaregistrovať salón</button></div>';
+  openDlg(h);$('lx').onclick=closeDlg;$('lreg').onclick=function(){closeDlg();openReg()};$('lforg').onclick=function(){openPwReset(false)};$('lfirst').onclick=function(){openPwReset(true)};
   $('lf').onsubmit=function(e){
     e.preventDefault();
     if(REG.status==='none'){$('l-err').textContent='Účet neexistuje. Najprv zaregistrujte salón.';return}
     closeDlg();setLevel(REG.status==='approved'?2:1);toast(REG.status==='approved'?'Prihlásený schválený kaderník.':'Prihlásený. Účet čaká na overenie.');
+  };
+}
+function openPwReset(first,email){
+  var t=first?'Prvé prihlásenie na novom webe':'Obnova hesla';
+  var tx=first?'Ak ste už nakupovali na starom e-shope, zadajte e-mail, ktorý ste používali. Pošleme vám odkaz na nastavenie nového hesla. Staré heslo sa na nový web neprenáša.':'Zadajte e-mail, s ktorým sa prihlasujete. Pošleme vám odkaz na nastavenie nového hesla.';
+  openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">'+t+'</h2><p style="margin:0 0 16px;color:var(--mut)">'+tx+'</p><form id="rpf" novalidate><div class="fld"><label for="pw-e">E-mail</label><input id="pw-e" type="email" autocomplete="email" value="'+esc(email||'')+'"><span class="err" id="pw-err"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Poslať odkaz</button><button class="btn o" type="button" id="pw-back">Späť na prihlásenie</button></div></form>');
+  $('pw-back').onclick=openLogin;
+  $('rpf').onsubmit=function(e){
+    e.preventDefault();var v=$('pw-e').value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(v)){$('pw-e').className='bad';$('pw-err').textContent=v?'Zadajte platný e-mail.':'Vyplňte e-mail.';return}
+    openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Skontrolujte e-mail</h2><p style="margin:0 0 12px">Ak je adresa <strong>'+esc(v)+'</strong> u nás evidovaná, poslali sme na ňu odkaz na nastavenie hesla. Odkaz platí 60 minút a dá sa použiť raz.</p><p style="margin:0 0 16px;color:var(--mut);font-size:14px">Správa nemusí prísť hneď. Pozrite aj priečinok so spamom.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="pw-open">Otvoriť odkaz z e-mailu (ukážka)</button><button class="btn o" type="button" id="pw-close">Zavrieť</button></div>');
+    $('pw-close').onclick=closeDlg;$('pw-open').onclick=function(){openPwSet(v)};
+  };
+}
+function openPwSet(email){
+  openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Nastavte nové heslo</h2><p style="margin:0 0 16px;color:var(--mut)">Účet: '+esc(email)+'</p><form id="npf" novalidate><div class="fld"><label for="np1">Nové heslo</label><input id="np1" type="password" autocomplete="new-password"><span class="err" id="np1-err"></span></div><div class="fld"><label for="np2">Zopakujte heslo</label><input id="np2" type="password" autocomplete="new-password"><span class="err" id="np2-err"></span></div><label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:14px"><input type="checkbox" id="np-show" style="width:18px;height:18px"> Zobraziť heslo</label><p style="margin:0 0 14px;font-size:13px;color:var(--mut)">Minimálne 8 znakov.</p><button class="btn" type="submit">Uložiť heslo a prihlásiť sa</button></form>');
+  $('np-show').onchange=function(){$('np1').type=$('np2').type=this.checked?'text':'password'};
+  $('npf').onsubmit=function(e){
+    e.preventDefault();var a=$('np1').value,b=$('np2').value,ok=true;
+    $('np1-err').textContent=a.length<8?'Heslo musí mať aspoň 8 znakov.':'';if(a.length<8)ok=false;
+    $('np2-err').textContent=(ok&&a!==b)?'Heslá sa nezhodujú.':'';if(ok&&a!==b)ok=false;
+    if(!ok)return;
+    closeDlg();setLevel(2);toast('Heslo bolo nastavené. Ste prihlásený.');
   };
 }
 function regsUI(){

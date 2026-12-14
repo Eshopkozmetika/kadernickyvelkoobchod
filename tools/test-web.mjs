@@ -102,6 +102,20 @@ ok(/vitajte späť/i.test(await txt('#homeA')), 'po schválení vidí zákazník
 await p.goto(url); await p.click('#alog');
 await p.fill('#l-e','x@y.sk'); await p.click('#lf button[type=submit]');
 ok(/Účet neexistuje/.test(await txt('#dlg')), 'prihlásenie bez registrácie ukáže chybu');
+// obnova hesla a prvé prihlásenie zákazníka zo starého webu
+await p.click('#lfirst'); ok(/Prvé prihlásenie na novom webe/.test(await txt('#dlg')), 'prvé prihlásenie ukáže formulár');
+await p.fill('#pw-e', 'zle'); await p.click('#rpf button[type=submit]'); ok(/platný e-mail/.test(await txt('#dlg')), 'obnova hesla odmietne neplatný e-mail');
+await p.fill('#pw-e', 'salon@stary-zakaznik.sk'); await p.click('#rpf button[type=submit]');
+ok(/Skontrolujte e-mail/.test(await txt('#dlg')) && /salon@stary-zakaznik\.sk/.test(await txt('#dlg')) && /60 minút/.test(await txt('#dlg')), 'po odoslaní je potvrdenie s platnosťou odkazu');
+await p.click('#pw-open'); await p.fill('#np1', 'krátke'); await p.fill('#np2', 'krátke'); await p.click('#npf button[type=submit]');
+ok(/aspoň 8 znakov/.test(await txt('#dlg')), 'krátke heslo je odmietnuté');
+await p.fill('#np1', 'dlhedlhe1'); await p.fill('#np2', 'inedlhe22'); await p.click('#npf button[type=submit]');
+ok(/nezhodujú/.test(await txt('#dlg')), 'rozdielne heslá sú odmietnuté');
+await p.fill('#np2', 'dlhedlhe1'); await p.click('#npf button[type=submit]');
+ok(await p.locator('#dlg').isHidden() || !(await p.locator('#ov').isVisible()), 'po nastavení hesla sa okno zatvorí');
+ok(await p.locator('#acct').isVisible() && !(await p.locator('#alog').count()), 'po nastavení hesla je zákazník prihlásený');
+await p.goto(url); await p.click('#alog'); await p.click('#lforg'); ok(/Obnova hesla/.test(await txt('#dlg')), 'zabudnuté heslo ukáže obnovu hesla');
+await p.goto(url);
 
 // 9) filter podľa zamerania (podľa vzoru hairclinic.sk)
 await p.goto(url);
