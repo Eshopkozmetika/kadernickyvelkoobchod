@@ -325,6 +325,8 @@ ok(await p.locator('#rescnt').isHidden() && await p.locator('.facets').isHidden(
 await p.goto(url + '#/akcie');
 ok(await p.locator('#s-promo.on').count() === 1, 'adresa /akcie otvorí sekciu akcií');
 ok(errs.length === 0, 'bez chýb v konzole' + (errs.length ? ': ' + errs.join(' | ') : ''));
+for (const lv of [0, 2]) { await p.click(`#viewseg [data-l="${lv}"]`); for (const h of ['', '#/tutto-farby', '#/nevitaly', '#/farby-a-oxidanty', '#/akcie', '#/tabulka-odtienov', '#/skolenia', '#/produkt/arganovy-olej-hydratacny-100-ml-p1', '#/produkt/oxidant-6-new-tuttocolors-1-l-p12']) { await p.goto(url + h); await p.click(`#viewseg [data-l="${lv}"]`); ok(!/\[[A-Za-zÁ-ž][^\]\n]{1,40}\]/.test(await p.locator('body').innerText()), `bez zástupných textov v zátvorkách (úroveň ${lv}, ${h || 'úvod'})`); } }
+await p.goto(url);
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 console.log('Všetky testy prešli.');

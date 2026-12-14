@@ -210,7 +210,7 @@ tr.gift td{background:#eef5ee}
 .pd .big{aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mut);overflow:hidden}
 .crumb{font-size:13px;color:var(--mut);margin:20px 0 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .crumb button{background:none;border:0;padding:0;font:inherit;color:var(--gold);cursor:pointer;text-decoration:underline}
-.ptab{width:100%;border-collapse:collapse;font-size:14px}.ptab td{padding:8px 0;border-bottom:1px solid var(--line)}.ptab td:first-child{color:var(--mut);width:42%}
+.pill:empty{display:none}@media(max-width:640px){.pd .big{aspect-ratio:16/10}}.ptab{table-layout:fixed;width:100%;min-width:0;border-collapse:collapse;font-size:14px}.ptab td{padding:8px 0;border-bottom:1px solid var(--line)}.ptab td:first-child{color:var(--mut);width:42%}
 .lnk{cursor:pointer}.lnk:hover{text-decoration:underline}
 .ck{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
 .ckmain{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -434,7 +434,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <section id="s-train"><div class="wrap"><section class="b">
 <h1 style="font-size:38px;margin:6px 0 10px">Školenia a semináre</h1>
 <p style="max-width:720px;color:var(--mut)">Školenia od značiek a z veľkoobchodu pre salóny. Termíny, miesta a ceny sa budú zobrazovať podľa údajov z Lovare, prihlásenie bude priamo na webe.</p>
-<div class="subtiles" style="margin-top:18px"><div class="stile static"><div class="im"><span class="ph" style="aspect-ratio:auto;padding:8px">Fotka školenia</span></div><strong>Najbližšie termíny</strong><span class="pill">[termíny školení]</span></div><div class="stile static"><div class="im"><span class="ph" style="aspect-ratio:auto;padding:8px">Fotka školenia</span></div><strong>Školenia značiek</strong><span class="pill">[zoznam značiek]</span></div></div>
+<div class="subtiles" style="margin-top:18px"><div class="stile static"><div class="im"><span class="ph" style="aspect-ratio:auto;padding:8px">Fotka školenia</span></div><strong>Najbližšie termíny</strong><span class="pill">Termíny pripravujeme</span></div><div class="stile static"><div class="im"><span class="ph" style="aspect-ratio:auto;padding:8px">Fotka školenia</span></div><strong>Školenia značiek</strong><span class="pill">Zoznam pripravujeme</span></div></div>
 <p class="note">Ukážka: obsah školení nie je zadaný, doplní sa od majiteľa.</p>
 </section></div></section>
 <section id="s-audit"><div class="wrap aud" style="padding-bottom:48px" id="auditbox"></div></section>
@@ -511,7 +511,9 @@ var G=[{id:'g1',im:'feed/tuttooxid-500x500-product_list.jpg',b:'Tutto Farby',n:'
 var PX={p4:{code:'HC7001',desc:'Arganový hydratačný olej pre vlasy a pleť od HC Laboratory.'},p5:{code:'HC33035',desc:'Ochrana pred teplom a lesk.'},t1:{code:'1027789'},t11:{code:'MXPPC00114',desc:'Odstraňovač škvŕn po farbení, krémový. Na navlhčený bavlnený tampón naneste trochu krému a jemne pretrite škvrnu na pokožke, potom pokožku opláchnite.'}}; /* kódy a popisy zo starého e-shopu, ostatné sa doplnia z Lovare */
 function volOf(x){var m=x.n.replace(',','.').match(/(\d+(?:\.\d+)?)\s*(ml|l|g|kg)\b/i);if(!m)return null;var v=parseFloat(m[1]),u=m[2].toLowerCase();if(u==='l')return{v:v*1000,u:'ml'};if(u==='kg')return{v:v*1000,u:'g'};return{v:v,u:u}}
 function per100(x){var v=volOf(x);if(!v||x.p==null)return null;return{txt:fmt(x.p/v.v*100)+' € / 100 '+v.u,vol:fmt(v.v).replace(',00','')+' '+v.u}}
-function codeOf(x){return (PX[x.id]||{}).code||'[kód z Lovare]'}
+function codeOf(x){return (PX[x.id]||{}).code||''}
+function nb(t){return esc(t).replace(/(\d) (ml|l|g|kg)(?![A-Za-zÁ-ž])/g,'$1&nbsp;$2')}
+function codeLbl(x){var c=codeOf(x);return c?'Kód: '+esc(c):''}
 function prod(id){return P.concat(G).filter(function(x){return x.id===id})[0]}
 
 /* ---------- ACCESS ---------- */
@@ -580,7 +582,7 @@ function orderPreview(){
   var L=orderLines();if(!L.length)return '';
   var gifts=L.filter(function(x){return x.typ!=='platená'}).length,tot=0;
   var h='<details id="opv" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Čo sa odošle do skladu a účtovníctva ('+L.length+' riadkov, z toho '+gifts+' darčekov a bonusov)</summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>Typ</th><th>Kód</th><th>Produkt</th><th>ks</th><th>Cena MJ</th><th>Zľava</th><th>Spolu</th><th>Akcia</th></tr></thead><tbody>';
-  L.forEach(function(x){tot+=x.spolu;h+='<tr class="'+(x.typ!=='platená'?'gift':'')+'"><td>'+x.typ+'</td><td>'+esc(x.kod)+'</td><td>'+esc(x.nazov)+'</td><td>'+x.qty+'</td><td>'+(x.list==null?'[cena]':fmt(x.list)+' €')+'</td><td>'+(x.zlava?fmt(x.zlava)+' %':'–')+'</td><td>'+fmt(x.spolu)+' €</td><td>'+esc(x.akcia||'–')+'</td></tr>'});
+  L.forEach(function(x){tot+=x.spolu;h+='<tr class="'+(x.typ!=='platená'?'gift':'')+'"><td>'+x.typ+'</td><td>'+esc(x.kod)+'</td><td>'+esc(x.nazov)+'</td><td>'+x.qty+'</td><td>'+(x.list==null?'—':fmt(x.list)+' €')+'</td><td>'+(x.zlava?fmt(x.zlava)+' %':'–')+'</td><td>'+fmt(x.spolu)+' €</td><td>'+esc(x.akcia||'–')+'</td></tr>'});
   h+='</tbody><tfoot><tr><td colspan="6"><strong>Spolu</strong></td><td colspan="2"><strong>'+fmt(tot)+' €</strong></td></tr></tfoot></table></div><p class="pill" style="margin:8px 0 0">Darčeky a bonusy idú ako samostatné riadky za 0,00 € (zľava 100 %), aby sklad odpísal kusy a účtovníctvo sedelo. Podmienky akcie pri odoslaní znova overí server podľa pravidla v administrácii.</p></details>';
   return h;
 }
@@ -612,8 +614,8 @@ function tierPanel(){
   GT.opts.forEach(function(id){var x=prod(id);if(!x)return;h+='<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="tg" value="'+id+'"'+(S.tgift===id?' checked':'')+' style="width:18px;height:18px"> '+esc(x.n)+' <span class="pill">(hodnota '+fmt(x.p)+' €)</span></label>'});
   return h+'</div>'+(S.tgift?'':'<p class="bad" style="margin:8px 0 0;font-size:13px">Vyberte jeden darček alebo pokračujte bez neho.</p>')+'</div>';
 }
-var DLV={kurier:{n:'Kuriér na adresu salónu',d:'Doručenie na adresu, zvyčajne do 1–2 pracovných dní.',c:'[cena dopravy]'},packeta:{n:'Výdajné miesto (Packeta)',d:'Vyzdvihnutie na výdajnom mieste alebo v boxe podľa vášho výberu.',c:'[cena dopravy]'},osobne:{n:'Osobný odber na predajni',d:'Pripravíme na odber v sklade Veľkoobchod alebo v predajni Hair Clinic. Pošleme vám e-mail, keď bude hotovo.',c:'0,00 €'}};
-var PAY={faktura:{n:'Faktúra so splatnosťou',d:'Pre schválené salóny. Splatnosť a limit nastavuje administrácia.',f:'[splatnosť]',need2:true},prevod:{n:'Bankový prevod vopred',d:'Pošleme platobné údaje, tovar vydáme po úhrade.',f:'0,00 €'},karta:{n:'Platba kartou online',d:'Bezpečná platba kartou cez platobnú bránu.',f:'0,00 €'},dobierka:{n:'Dobierka',d:'Platba kuriérovi pri prevzatí.',f:'[poplatok]',no:'osobne'},pri_odbere:{n:'Platba pri osobnom odbere',d:'Hotovosť alebo karta na predajni.',f:'0,00 €',only:'osobne'}};
+var DLV={kurier:{n:'Kuriér na adresu salónu',d:'Doručenie na adresu, zvyčajne do 1–2 pracovných dní.',c:'cena sa upresní'},packeta:{n:'Výdajné miesto (Packeta)',d:'Vyzdvihnutie na výdajnom mieste alebo v boxe podľa vášho výberu.',c:'cena sa upresní'},osobne:{n:'Osobný odber na predajni',d:'Pripravíme na odber v sklade Veľkoobchod alebo v predajni Hair Clinic. Pošleme vám e-mail, keď bude hotovo.',c:'0,00 €'}};
+var PAY={faktura:{n:'Faktúra so splatnosťou',d:'Pre schválené salóny. Splatnosť a limit nastavuje administrácia.',f:'splatnosť sa upresní',need2:true},prevod:{n:'Bankový prevod vopred',d:'Pošleme platobné údaje, tovar vydáme po úhrade.',f:'0,00 €'},karta:{n:'Platba kartou online',d:'Bezpečná platba kartou cez platobnú bránu.',f:'0,00 €'},dobierka:{n:'Dobierka',d:'Platba kuriérovi pri prevzatí.',f:'poplatok sa upresní',no:'osobne'},pri_odbere:{n:'Platba pri osobnom odbere',d:'Hotovosť alebo karta na predajni.',f:'0,00 €',only:'osobne'}};
 S.dlv='kurier';S.pay='prevod';S.pick='';S.shop='Sklad Veľkoobchod';
 function payAllowed(k){var o=PAY[k];if(o.only&&o.only!==S.dlv)return false;if(o.no&&o.no===S.dlv)return false;if(o.need2&&S.level<2)return false;return true}
 function upsellItems(){
@@ -663,7 +665,7 @@ function ckUI(){
   if(bs&&!bs.ok)nh+='<div>Nakúpte ešte za <strong>'+fmt(bs.missing)+' €</strong> a získate uvítací bonus.</div>';
   if(S.level===2){var ts=tierState();if(!ts.open)nh+='<div>Pridajte tovar za <strong>'+fmt(ts.missing)+' €</strong> a vyberiete si darček k objednávke.</div>'}
   if(FREESHIP!=null){var fm=Math.max(0,FREESHIP-c.t);nh+=fm>0?'<div>Pridajte ešte tovar za <strong>'+fmt(fm)+' €</strong> a doprava je zadarmo.<div class="prog"><i style="width:'+Math.min(100,Math.round(c.t/FREESHIP*100))+'%"></i></div><span class="pill" style="color:#6b5a40">Doprava zdarma od '+fmt(FREESHIP)+' €</span></div>':'<div><strong>Doprava je zadarmo.</strong></div>'}
-  else nh+='<div><span class="pill" style="color:#6b5a40">Doprava zdarma od [hranica] €</span></div>';
+  
   h+='<div class="nudge">'+nh+'</div>';
   h+='<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13px"><input type="checkbox" id="o-ok" style="width:20px;height:20px;margin-top:2px"'+(S.ok?' checked':'')+'><span>Súhlasím s obchodnými podmienkami a reklamačným poriadkom a beriem na vedomie spracúvanie osobných údajov <span class="pill">(pracovné znenie)</span></span></label>';
   h+='<button class="btn g" type="button" id="osend" style="width:100%">Objednať s povinnosťou platby (ukážka)</button><div id="oerr" style="margin-top:8px;color:#f3b3b3"></div><div id="odone" hidden style="margin-top:12px;font-weight:600;color:#cfe8c8"></div>';
@@ -931,7 +933,7 @@ function dlvEl(){var e=document.createElement('span');e.className='dlv';e.innerH
 function accessCell(x,td,card){
   /* returns price html and appends action to container */
   var seep=canSeePrice(x.b,x.c),ord=canOrder(x.b,x.c);
-  var price=x.p===null?'[CENA]':fmt(x.p)+' €';
+  var price=x.p===null?'':fmt(x.p)+' €';
   if(!seep){
     var s=document.createElement('span');s.className='pill';s.textContent=lockMsg(x.b,x.c);
     td.appendChild(s);
@@ -982,17 +984,17 @@ function redrawProducts(){
   l.forEach(function(x){
     var d=document.createElement('article');d.className='card';
     var pp=per100(x);
-    d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><p class="brand"><span>Kód: '+esc(codeOf(x))+'</span><span>'+esc(x.b)+'</span></p><h3>'+esc(x.n)+'</h3>';
+    d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><p class="brand"><span>'+(codeOf(x)?codeLbl(x):esc(x.c))+'</span><span>'+esc(x.b)+'</span></p><h3>'+nb(x.n)+'</h3>';
     d.className='card lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
     d.onclick=function(e){if(e.target.closest('button,input,a'))return;openProd(x.id)};
     d.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();openProd(x.id)}};
     var r=document.createElement('div');r.className='row';accessCell(x,r,true);
     d.appendChild(r);g.appendChild(d);
-    var tr=document.createElement('tr');tr.innerHTML='<td><span class="lnk" data-open="'+x.id+'"><strong>'+esc(x.n)+'</strong></span><br><span class="pill">Kód: '+esc(codeOf(x))+'</span></td><td>'+esc(x.b)+'</td><td></td><td></td>';tr.querySelector('[data-open]').onclick=function(){openProd(x.id)};
+    var tr=document.createElement('tr');tr.innerHTML='<td><span class="lnk" data-open="'+x.id+'"><strong>'+esc(x.n)+'</strong></span><br><span class="pill">'+(codeLbl(x)||esc(x.c))+'</span></td><td>'+esc(x.b)+'</td><td></td><td></td>';tr.querySelector('[data-open]').onclick=function(){openProd(x.id)};
     var priceTd=tr.children[2],actTd=tr.children[3];
     var seep=canSeePrice(x.b,x.c);
     if(!seep){priceTd.innerHTML='<span class="pill">'+esc(lockMsg(x.b,x.c))+'</span>';if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať salón';b.onclick=function(){openReg()};actTd.appendChild(b)}}
-    else{priceTd.innerHTML='<strong>'+(x.p===null?'[CENA]':fmt(x.p)+' €')+'</strong>';
+    else{priceTd.innerHTML=x.p===null?'':'<strong>'+fmt(x.p)+' €</strong>';
       if(!canOrder(x.b,x.c))actTd.innerHTML='<span class="pill">Objednávanie po schválení</span>';
       else if(x.p!==null)actTd.appendChild(qtyOf(x.id)?stepperEl(x.id,x.n,x.p,x.b):addBox(x))}
     tb.appendChild(tr);
@@ -1004,7 +1006,7 @@ function redrawProducts(){
       if(S.view==='group'&&x.c!==lastC){lastC=x.c;var h=document.createElement('h3');h.className='gh';h.textContent=x.c+' ('+l.filter(function(y){return y.c===x.c}).length+')';rv.appendChild(h)}
       var d=document.createElement('article');d.className='prow lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
       var pp=per100(x);
-      d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><div class="pt"><h3>'+esc(x.n)+'</h3><p class="brand" style="display:block"><span>Kód: '+esc(codeOf(x))+'</span> · <span>'+esc(x.b)+(S.view==='rows'?' · '+esc(x.c):'')+'</span></p>'+'</div>';
+      d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><div class="pt"><h3>'+nb(x.n)+'</h3><p class="brand" style="display:block">'+(codeOf(x)?'<span>'+codeLbl(x)+'</span> · ':'')+'<span>'+esc(x.b)+(S.view==='rows'?' · '+esc(x.c):'')+'</span></p>'+'</div>';
       d.onclick=function(e){if(e.target.closest('button,input,a'))return;openProd(x.id)};
       d.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();openProd(x.id)}};
       var r=document.createElement('div');r.className='row';accessCell(x,r,true);d.appendChild(r);rv.appendChild(d)});
@@ -1227,14 +1229,14 @@ function drawProd(){
   var pp=per100(x),seep=canSeePrice(x.b,x.c);
   var rel=P.filter(function(y){return y.id!==x.id&&y.b===x.b&&canSeeProd(y)}).slice(0,4);
   var h='<div class="backrow"><button type="button" id="pb1" class="lnkb">← Späť na '+esc(x.b)+'</button></div>';
-  h+='<div class="pd"><div class="big">'+imgTag(x.im,x.n)+'</div><div style="display:flex;flex-direction:column;gap:14px"><span class="eyebrow">'+esc(x.b)+' · '+esc(x.c)+'</span><h1 style="margin:0;font-size:32px;line-height:1.2">'+esc(x.n)+'</h1><p class="pill" style="margin:0">Kód výrobku: <strong>'+esc(codeOf(x))+'</strong>'+(pp?' · Objem: '+pp.vol:'')+'</p>';
+  h+='<div class="pd"><div class="big">'+imgTag(x.im,x.n)+'</div><div style="display:flex;flex-direction:column;gap:14px"><span class="eyebrow">'+esc(x.b)+' · '+esc(x.c)+'</span><h1 style="margin:0;font-size:32px;line-height:1.2">'+esc(x.n)+'</h1><p class="pill" style="margin:0">'+[(codeOf(x)?'Kód výrobku: <strong>'+esc(codeOf(x))+'</strong>':''),(pp?'Objem: '+pp.vol:'')].filter(Boolean).join(' · ')+'</p>';
   if(seep&&x.p!==null){h+='<div><div style="font-size:30px;font-weight:700">'+fmt(x.p)+' € <span class="pill" style="font-weight:400">s DPH</span></div><div class="pill">'+fmt(x.p/1.23)+' € bez DPH'+(pp?' · '+pp.txt+' s DPH':'')+'</div></div>'}
   h+='<div id="pbuy" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"></div>';
   var isFav=!!(LISTS[FAVL]||[]).filter(function(i){return i.k===x.id}).length;
   h+='<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn o" id="pfav" aria-pressed="'+isFav+'">'+(isFav?'♥ V obľúbených':'♡ Do obľúbených')+'</button><button type="button" class="btn o" id="pquick">Rýchly nákup</button><button type="button" class="btn o" id="psend">Poslať známemu</button></div>';
-  h+='<p class="pill" style="margin:0">Dostupnosť: [zásoba zo skladu Veľkoobchod z Lovare]</p></div></div>';
-  h+='<h2 style="font-size:24px;margin:32px 0 8px">Popis</h2><p style="max-width:760px;margin:0">'+esc((PX[x.id]||{}).desc||'[popis produktu z Lovare]')+'</p>';
-  h+='<h2 style="font-size:24px;margin:28px 0 8px">Parametre</h2><table class="ptab" style="max-width:760px"><tbody><tr><td>Značka</td><td>'+esc(x.b)+'</td></tr><tr><td>Kategória</td><td>'+esc(x.c)+'</td></tr><tr><td>Kód výrobku</td><td>'+esc(codeOf(x))+'</td></tr><tr><td>Čiarový kód (EAN)</td><td>[z Lovare]</td></tr>'+(pp?'<tr><td>Objem / hmotnosť</td><td>'+pp.vol+'</td></tr>':'')+(pp&&seep?'<tr><td>Cena za 100 '+volOf(x).u+'</td><td>'+pp.txt.split(' / ')[0]+' s DPH</td></tr>':'')+'<tr><td>Sadzba DPH</td><td>23 %</td></tr></tbody></table>';
+  h+='</div></div>';
+  if((PX[x.id]||{}).desc)h+='<h2 style="font-size:24px;margin:32px 0 8px">Popis</h2><p style="max-width:760px;margin:0">'+esc(PX[x.id].desc)+'</p>';
+  h+='<h2 style="font-size:24px;margin:28px 0 8px">Parametre</h2><table class="ptab" style="max-width:760px"><tbody><tr><td>Značka</td><td>'+esc(x.b)+'</td></tr><tr><td>Kategória</td><td>'+esc(x.c)+'</td></tr>'+(codeOf(x)?'<tr><td>Kód výrobku</td><td>'+esc(codeOf(x))+'</td></tr>':'')+(pp?'<tr><td>Objem / hmotnosť</td><td>'+pp.vol+'</td></tr>':'')+(pp&&seep?'<tr><td>Cena za 100 '+volOf(x).u+'</td><td>'+pp.txt.split(' / ')[0]+' s DPH</td></tr>':'')+'<tr><td>Sadzba DPH</td><td>23 %</td></tr></tbody></table>';
   if(rel.length){h+='<h2 style="font-size:24px;margin:32px 0 12px">Ďalšie produkty značky '+esc(x.b)+'</h2><div class="ups" id="prel"></div>'}
   v.innerHTML=h;
   accessCell(x,$('pbuy'),true);
@@ -1246,7 +1248,7 @@ function drawProd(){
   $('psend').onclick=function(){sendFriendDlg(x)};
   if(seep&&x.p!==null){var st0=$('pbuy').querySelector('strong');if(st0)st0.remove()}
   $('pb1').onclick=function(){S.brand=x.b;S.cat='Všetky';go('shop');chips();redrawProducts();homeUI();$('prod').scrollIntoView()};
-  if(rel.length){var g=$('prel');rel.forEach(function(y){var d=document.createElement('div');d.className='up';var q=per100(y);d.innerHTML='<div class="im lnk">'+imgTag(y.im,y.n)+'</div><strong class="lnk">'+esc(y.n)+'</strong><span class="pill">Kód: '+esc(codeOf(y))+'</span>'+(canSeePrice(y.b,y.c)&&y.p!==null?'<span><strong>'+fmt(y.p)+' €</strong>'+(q?' <span class="pill">'+q.txt+'</span>':'')+'</span>':'');Array.prototype.forEach.call(d.querySelectorAll('.lnk'),function(e){e.onclick=function(){openProd(y.id)}});g.appendChild(d)})}
+  if(rel.length){var g=$('prel');rel.forEach(function(y){var d=document.createElement('div');d.className='up';var q=per100(y);d.innerHTML='<div class="im lnk">'+imgTag(y.im,y.n)+'</div><strong class="lnk">'+esc(y.n)+'</strong><span class="pill">'+(codeLbl(y)||esc(y.c))+'</span>'+(canSeePrice(y.b,y.c)&&y.p!==null?'<span><strong>'+fmt(y.p)+' €</strong>'+(q?' <span class="pill">'+q.txt+'</span>':'')+'</span>':'');Array.prototype.forEach.call(d.querySelectorAll('.lnk'),function(e){e.onclick=function(){openProd(y.id)}});g.appendChild(d)})}
 }
 function splitShades(m,n){var b={},e={},left=n;Object.keys(m).forEach(function(c){var q=m[c],t=Math.min(q,left);if(t>0){b[c]=t;left-=t}if(q-t>0)e[c]=q-t});return{bundle:b,extra:e}}
 function drawPromo(){
