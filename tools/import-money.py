@@ -156,6 +156,9 @@ KNOWN_IM = {
     'tuttocolor.jpg': 'feed/tuttocolor-500x500-product_list.jpg',
     'tuttoliquedremover.jpg': 'feed/tuttoliquedremover-500x500-product_list.jpg',
 }
+_mapa = os.path.join(ROOT, 'data', 'fotky-mapa.json')
+if os.path.exists(_mapa):  # vlastné spracované fotky (tools/spracuj-fotky.py) majú prednosť
+    KNOWN_IM.update(json.load(open(_mapa, encoding='utf-8')))
 # Odtiene Tutto rieši samostatná tabuľka odtieňov v dieme, v zozname produktov by sa zdvojili.
 HIDE_IN_LIST = lambda i: i['b'] == 'Tutto Farby' and i['sh']
 
