@@ -215,6 +215,7 @@ await p.fill('#o-cp', 'neexistuje'); await p.click('#cpgo');
 ok(/nenašiel/.test(await txt('#cpmsg')), 'neplatný kupón dá chybu');
 await p.evaluate(() => { REFS[0].st = 'Odmena pripísaná'; cartUI(); });
 ok(await p.locator('#cksum [data-w]').count() === 1, 'odmena za odporúčanie sa objaví ako kupón v pokladni');
+ok(/nad 79 €/.test(await txt('.top')), 'horná lišta ukazuje hranicu 79 €');
 ok(await p.evaluate(() => shipCost(60, null) === 4.99 && shipCost(78.99, null) === 4.99 && shipCost(79, null) === 0), 'doprava: do 79 € stojí 4,99 €, od 79 € je zadarmo');
 ok(/Spolu s dopravou/.test(await txt('#cksum')) && /Doprava: [^\n]*\s*zadarmo/.test(await txt('#cksum')), 'pokladňa ukáže dopravu a celkovú sumu s dopravou');
 await p.evaluate(() => { SHIPFEE = 6.5; FREESHIP = 200; ckUI(); });

@@ -286,7 +286,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <span class="demohint" style="color:var(--mut)">Vďaka tomuto prepínaču v administrácii hneď skontrolujete, čo kto uvidí.</span>
 </div></div>
 
-<div class="top"><div class="wrap"><span>Dobierka bez poplatku pri odbere nad 70 €<span class="topx"> · Faktúra nad 100 € po odsúhlasení</span></span><span class="topr">Jégeho 10, Bratislava · Po–Pi 10:00–16:00 · 0917 963 024</span><div id="acct" style="font-weight:600;display:flex;gap:8px;align-items:center"></div></div></div>
+<div class="top"><div class="wrap"><span>Dobierka bez poplatku pri odbere nad <span class="fsv">79</span> €<span class="topx"> · Faktúra nad 100 € po odsúhlasení</span></span><span class="topr">Jégeho 10, Bratislava · Po–Pi 10:00–16:00 · 0917 963 024</span><div id="acct" style="font-weight:600;display:flex;gap:8px;align-items:center"></div></div></div>
 
 <header class="s"><div class="wrap">
 <div class="logo" id="logo" role="link" tabindex="0" aria-label="Domov" style="cursor:pointer"><svg class="hico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Kadernícky<br class="lb"> veľkoobchod</span></div>
@@ -322,7 +322,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 </div>
 <div class="bar"><div class="wrap three">
 <div><h3 style="font-size:18px">Ceny pre kaderníkov</h3><p style="margin:4px 0 0;font-size:14px;color:var(--mut)">Podľa pravidiel jednotlivých značiek.</p></div>
-<div><h3 style="font-size:18px">Dobierka bez poplatku</h3><p style="margin:4px 0 0;font-size:14px;color:var(--mut)">Pri odbere nad 70 €.</p></div>
+<div><h3 style="font-size:18px">Dobierka bez poplatku</h3><p style="margin:4px 0 0;font-size:14px;color:var(--mut)">Pri odbere nad <span class="fsv">79</span> €.</p></div>
 <div><h3 style="font-size:18px">Platba faktúrou</h3><p style="margin:4px 0 0;font-size:14px;color:var(--mut)">Od objednávky nad 100 € po odsúhlasení.</p></div>
 </div></div>
 <div class="wrap"><section class="b" id="prod">
@@ -590,6 +590,7 @@ var GT={from:100,opts:['t13','t14','t11'],name:'Darček k objednávke'}; /* hran
 var COUPONS=[{code:'UKAZKA10',type:'pct',val:10,min:100,combo:false,on:true},{code:'DOPRAVA0',type:'ship',val:0,min:0,combo:true,on:true}]; /* kupóny a hodnoty sú ukážka */
 S.coupon=null;S.tgift=null;S.ok=false;S.used={};S.cpbad='';var FREESHIP=79,SHIPFEE=4.99; /* doprava zdarma od 79 €, inak 4,99 €; hodnoty upravuje administrácia */
 function shipCost(goods,cc){if(S.dlv==='osobne'||(cc&&cc.ship))return 0;if(FREESHIP!=null&&goods>=FREESHIP)return 0;return SHIPFEE||0}
+function syncFree(){[].forEach.call(document.querySelectorAll('.fsv'),function(e){e.textContent=FREESHIP==null?'—':fmt(FREESHIP).replace(/,00$/,'')})}
 function shipTxt(v){return v>0?fmt(v)+' €':'zadarmo'}
 function walletItems(){
   var out=[];refRows().forEach(function(r,i){if(r.st==='Odmena pripísaná'){var t=MKT.ref.type,code='ODP-'+(i+1);if(S.used[code])return;
@@ -1415,7 +1416,7 @@ function tgDraw(){
     tb.appendChild(tr)});
 }
 $('gt-from').onchange=function(){GT.from=Math.max(0,parseFloat(this.value)||0);cartUI()};
-$('fs-from').onchange=function(){FREESHIP=this.value===''?null:Math.max(0,parseFloat(this.value)||0);cartUI()};
+$('fs-from').onchange=function(){FREESHIP=this.value===''?null:Math.max(0,parseFloat(this.value)||0);syncFree();cartUI()};
 $('fs-fee').onchange=function(){SHIPFEE=Math.max(0,parseFloat(this.value)||0);cartUI()};
 $('cp-add').onclick=function(){COUPONS.push({code:'NOVY'+(COUPONS.length+1),type:'pct',val:5,min:0,combo:false,on:false});tgDraw()};
 tgDraw();
