@@ -1598,15 +1598,17 @@ function sp(c){var i=c.indexOf('-');return{l:c.slice(0,i),t:c.slice(i+1)}}
 function baseLevel(l){var n=parseInt(l,10);return n>11?n%10:n}
 var LEVELS=(function(){var u={};TUTTO.C.concat(TUTTO.F).forEach(function(c){u[sp(c).l]=1});return Object.keys(u).sort(function(a,b){var d=baseLevel(b)-baseLevel(a);return d||(parseInt(b,10)-parseInt(a,10))})})();
 var TONES=(function(){var u={};TUTTO.C.concat(TUTTO.F).forEach(function(c){u[sp(c).t]=1});return Object.keys(u).sort(function(a,b){return (parseInt(a,10)-parseInt(b,10))||(a.length-b.length)})})();
+/* Približné farby odtieňov (priemer z pramienka vo vzorkovníku Tutto/FRUITY; tools/odtiene.py). */
+var SWC={"1-0":"#3d3b3c","1-10":"#3f3b3d","11-0":"#dcd1ba","11-1":"#b0a091","11-3":"#cab188","11-32":"#9e846b","3-0":"#413c3d","3-2":"#3b3336","33-0":"#5f575a","4-0":"#4d4446","4-23":"#3e3536","4-4":"#40100a","4-5":"#392f31","4-6":"#382526","4-66":"#732e44","44-0":"#3a3537","5-003":"#5a4e4d","5-2":"#3c3037","5-23":"#462b30","5-4":"#4a3332","5-46":"#6e2725","5-5":"#382c2e","5-6":"#3e2628","5-66":"#822d41","6-003":"#5e4c49","6-2":"#3e2e36","6-23":"#52403f","6-3":"#332c2c","6-34":"#55403c","6-4":"#543534","6-5":"#413032","6-6":"#573335","7-23":"#705450","7-6":"#6a3138","7-66":"#9c3037","8-003":"#694f43","9-003":"#80604e","1-0|F":"#4a494d","10-0|F":"#b9a786","10-003|F":"#d7b695","10-3|F":"#f7deac","10-32|F":"#dbcac8","10-7|F":"#f1e3c4","11-1|F":"#d6cac7","11-3|F":"#ebdec9","3-0|F":"#352f31","3-2|F":"#412947","33-0|F":"#161314","4-0|F":"#4d4544","4-2|F":"#4b3052","4-4|F":"#40100a","4-5|F":"#442b3d","4-6|F":"#71262a","4-66|F":"#732e44","4-7|F":"#32252b","44-0|F":"#413c3e","5-0|F":"#574a48","5-2|F":"#593b61","5-3|F":"#5c4742","5-4|F":"#4a140d","5-43|F":"#5a2e29","5-66|F":"#822d41","5-7|F":"#412f32","55-0|F":"#464040","6-0|F":"#5d4c47","6-01|F":"#484646","6-2|F":"#6a4a73","6-23|F":"#563b3f","6-3|F":"#513e36","6-32|F":"#807070","6-4|F":"#611e10","6-43|F":"#72392c","6-44|F":"#a82e1a","6-46|F":"#863229","6-5|F":"#71495e","6-66|F":"#9f3647","6-7|F":"#5e4b4d","66-0|F":"#50423f","7-0|F":"#7b6553","7-003|F":"#654638","7-01|F":"#605a59","7-23|F":"#644547","7-3|F":"#6a4839","7-32|F":"#83706d","7-34|F":"#774f3d","7-4|F":"#9b5035","7-43|F":"#8b4a35","7-44|F":"#b63623","7-6|F":"#ab3d34","7-7|F":"#7d6664","77-0|F":"#55443c","8-0|F":"#967c61","8-01|F":"#69605a","8-3|F":"#8f6042","8-32|F":"#b39a94","8-34|F":"#8e5c44","8-4|F":"#c06647","8-43|F":"#a95e45","8-44|F":"#d25528","8-7|F":"#7f645e","88-0|F":"#665447","9-0|F":"#907c64","9-01|F":"#7d746b","9-3|F":"#eed1a5","9-32|F":"#cab8b7","9-7|F":"#9b7d6f"};
 var TCOL={'0':[40,.25],'1':[210,.18],'2':[150,.2],'3':[42,.6],'4':[22,.65],'5':[8,.5],'6':[355,.6],'7':[28,.4]};
 function keyOf(c,line){return line==='F'?c+'|F':c}
 function keyCode(k){return k.replace('|F','')}
 function keyLine(k){return k.indexOf('|F')>0?'F':'C'}
 function shadePrice(k){return LINE_PRICE[keyLine(k)]}
 function keyName(k){return keyCode(k)+(keyLine(k)==='F'?' FRUITY':'')}
-function colorOf(k){var p=sp(keyCode(k)),t=p.t,z=/^0/.test(t)&&t.length>1,d=z?t.replace(/^0+/,'').charAt(0)||'0':t.charAt(0),h=TCOL[d]||TCOL['0'];var s=h[1]*(z?.6:1);return 'hsl('+h[0]+','+Math.round(s*100)+'%,'+lightOf(k)+'%)'}
+function colorOf(k){if(SWC[k])return SWC[k];var p=sp(keyCode(k)),t=p.t,z=/^0/.test(t)&&t.length>1,d=z?t.replace(/^0+/,'').charAt(0)||'0':t.charAt(0),h=TCOL[d]||TCOL['0'];var s=h[1]*(z?.6:1);return 'hsl('+h[0]+','+Math.round(s*100)+'%,'+lightOf(k)+'%)'}
 function lightOf(k){var b=baseLevel(sp(keyCode(k)).l);return Math.round(b>=11?92:12+b*7.6)}
-function txtOn(k){return lightOf(k)>52?'#1c1a1f':'#fff'}
+function txtOn(k){var h=SWC[k];if(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return (0.299*r+0.587*g+0.114*b)>140?'#1c1a1f':'#fff'}return lightOf(k)>52?'#1c1a1f':'#fff'}
 var LPT=0;
 function shadeModule(root,opt){
   /* opt: map (kľúč->ks), cap (null alebo číslo), onChange, readonly */
@@ -1675,7 +1677,7 @@ function shadeModule(root,opt){
     sel.innerHTML='';
     keys.forEach(function(c){
       var it=document.createElement('div');it.className='si';
-      var sw=document.createElement('i');sw.style.background=colorOf(c);
+      var sw=document.createElement(keyLine(c)==='F'?'img':'i');if(keyLine(c)==='F'){sw.src='img/fruity-'+keyCode(c)+'.webp';sw.alt='';sw.loading='lazy';sw.style.cssText='width:30px;height:46px;object-fit:contain;border-radius:3px;background:#fff'}else sw.style.background=colorOf(c);
       var nm=document.createElement('strong');nm.style.fontSize='14px';nm.textContent=keyName(c);
       var w=document.createElement('span');w.className='qty sm';
       var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+keyName(c));
