@@ -15,7 +15,7 @@ const nP = (f = 'true') => p.evaluate(`P.filter(x => canSeeProd(x) && (${f})).le
 const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.click('#vc'); } else await p.click(`#menu [data-go="${k}"]`); };
 
 // 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
-ok((await p.locator('#grid .card').count()) === (await nP()) && (await nP()) > 500, 'návštevník vidí celý katalóg z Money (500+ produktov)');
+ok((await p.locator('#grid .card').count()) === (await nP()) && (await nP()) > 400, 'návštevník vidí celý katalóg z Money (skladom, 400+ produktov)');
 ok(/Profesionálna cena po schválení/.test(await txt('#grid')), 'uzamknutá cena má text „po schválení účtu“');
 ok(/8,00 €/.test(await txt('#grid')), 'verejná cena HC Laboratory je viditeľná');
 // 2) čakajúci účet

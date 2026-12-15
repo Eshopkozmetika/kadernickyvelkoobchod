@@ -238,6 +238,8 @@ def main():
             if vo <= 0:
                 skipped['Nulová alebo záporná cena (akcia, balík, leták, vzorka)'].append(name)
                 continue
+            if prices.get('ZAKLAD', 0) > 0:
+                vo = prices['ZAKLAD']  # základná = veľkoobchodná cena (s DPH)
             b = brand_of(z, name)
             if not b:
                 skipped['Neznáma značka'].append(name)
