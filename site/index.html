@@ -404,7 +404,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <h2 style="font-size:26px;margin:32px 0 12px">Darčeky od sumy, doprava zdarma a kupóny</h2>
 <div class="box" style="max-width:900px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
 <div><label for="gt-from" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Výber darčeka od sumy (€, ukážka)</label><input class="n" id="gt-from" type="number" min="0" step="10" value="100" style="width:100%"></div>
-<div><label for="fs-from" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Doprava zdarma od (€, prázdne = nenastavené)</label><input class="n" id="fs-from" type="number" min="0" step="10" style="width:100%"></div>
+<div><label for="fs-from" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Doprava zdarma od (€, prázdne = nenastavené)</label><input class="n" id="fs-from" type="number" min="0" step="1" style="width:100%"></div><div><label for="fs-fee" style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Cena dopravy pod touto hranicou (€ s DPH)</label><input class="n" id="fs-fee" type="number" min="0" step="0.01" style="width:100%"></div>
 </div><div style="margin-top:12px"><strong style="font-size:13px">Darčeky na výber (produkty zo skladu)</strong><div id="gt-opts" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px"></div></div>
 <h3 style="font-size:18px;margin:20px 0 8px">Kupóny</h3><div class="tw"><table><thead><tr><th>Kód</th><th>Typ</th><th>Hodnota</th><th>Od objednávky (€)</th><th>S akciou</th><th>Aktívny</th><th></th></tr></thead><tbody id="cptb"></tbody></table></div>
 <button class="btn o s" type="button" id="cp-add" style="margin-top:8px">Pridať kupón</button>
@@ -588,7 +588,9 @@ function orderPreview(){
 }
 var GT={from:100,opts:['t13','t14','t11'],name:'Darček k objednávke'}; /* hranica 100 € je ukážka, nastavuje admin */
 var COUPONS=[{code:'UKAZKA10',type:'pct',val:10,min:100,combo:false,on:true},{code:'DOPRAVA0',type:'ship',val:0,min:0,combo:true,on:true}]; /* kupóny a hodnoty sú ukážka */
-S.coupon=null;S.tgift=null;S.ok=false;S.used={};S.cpbad='';var FREESHIP=null; /* hranica dopravy zdarma nastavuje admin, zatiaľ [hranica] */
+S.coupon=null;S.tgift=null;S.ok=false;S.used={};S.cpbad='';var FREESHIP=79,SHIPFEE=4.99; /* doprava zdarma od 79 €, inak 4,99 €; hodnoty upravuje administrácia */
+function shipCost(goods,cc){if(S.dlv==='osobne'||(cc&&cc.ship))return 0;if(FREESHIP!=null&&goods>=FREESHIP)return 0;return SHIPFEE||0}
+function shipTxt(v){return v>0?fmt(v)+' €':'zadarmo'}
 function walletItems(){
   var out=[];refRows().forEach(function(r,i){if(r.st==='Odmena pripísaná'){var t=MKT.ref.type,code='ODP-'+(i+1);if(S.used[code])return;
     if(t==='Kredit na ďalší nákup')out.push({code:code,ref:true,type:'amt',val:MKT.ref.amount===''?null:MKT.ref.amount,min:MKT.ref.useMin||0,combo:true,on:true,label:'Odmena za odporúčanie: kredit '+(MKT.ref.amount===''?'[suma]':fmt(MKT.ref.amount)+' €')+(MKT.ref.useMin?' (pri nákupe od '+fmt(MKT.ref.useMin)+' €)':'')});
@@ -628,6 +630,7 @@ function upsellItems(){
   return{items:l,why:hasShade?'K farbám sa hodia oxidanty, korektory a pomôcky, ktoré kaderníci dokupujú najčastejšie.':'Produkty z rovnakej značky ako máte v košíku.'};
 }
 function ckUI(){
+  var c0=cartTotals(),cc0=couponCalc(),sc0=shipCost(Math.max(0,c0.t-cc0.disc),cc0);DLV.kurier.c=DLV.packeta.c=shipTxt(sc0);
   /* doručenie */
   var dh='';Object.keys(DLV).forEach(function(k){var o=DLV[k];dh+='<label class="opt'+(S.dlv===k?' on':'')+'"><input type="radio" name="dlv" value="'+k+'"'+(S.dlv===k?' checked':'')+'><span><strong>'+o.n+'</strong><br><span class="pill">'+o.d+'</span></span><span class="pr">'+o.c+'</span></label>'});
   $('dlv').innerHTML=dh;
@@ -646,8 +649,8 @@ function ckUI(){
   if($('o-shop'))$('o-shop').onchange=function(){S.shop=this.value};
   /* súhrn */
   var c=cartTotals(),bs=bonusState(),cc=couponCalc();
-  var ship=cc.ship||(S.dlv==='osobne')?'zadarmo':DLV[S.dlv].c;
   var total=Math.max(0,c.t-cc.disc);
+  var shipv=shipCost(total,cc),ship=shipTxt(shipv);
   var h='<h2 class="ckh">Dokončenie objednávky</h2><div class="sr"><span>Tovar ('+c.n+' ks) s DPH</span><strong>'+fmt(c.t)+' €</strong></div><div class="sr"><span class="pill">Tovar bez DPH</span><span class="pill">'+fmt(c.t/1.23)+' €</span></div>';
   h+='<div class="cpbox"><strong style="font-size:13px;letter-spacing:.08em">ZĽAVOVÝ KUPÓN ALEBO ODMENA</strong><div style="display:flex;gap:8px;margin-top:8px"><input id="o-cp" placeholder="Kód kupónu" value="'+esc(S.coupon?S.coupon.code:'')+'"><button class="btn g s" type="button" id="cpgo">Uplatniť</button></div>';
   h+='<div id="cpmsg" style="margin-top:6px;font-size:13px;color:'+(S.coupon&&!cc.ok?'#f3b3b3':'#cfe8c8')+'">'+esc(S.coupon?cc.msg:S.cpbad||'')+'</div>';
@@ -659,7 +662,7 @@ function ckUI(){
   if(cc.ok&&cc.disc>0)h+='<div class="sr"><span>'+esc(cc.msg)+'</span><strong>−'+fmt(cc.disc)+' €</strong></div>';
   if(S.bonus)h+='<div class="sr"><span>Uvítací bonus</span><strong>vybraný</strong></div>';
   if(S.tgift&&tierState().open)h+='<div class="sr"><span>Darček k objednávke</span><strong>vybraný</strong></div>';
-  h+='<div class="sr t"><span>Spolu za tovar</span><span>'+fmt(total)+' €</span></div><p class="pill" style="margin:6px 0 10px">Doprava a poplatok za platbu sa pripočítajú podľa nastavení v administrácii. Expedícia: objednávky odosielame [termín expedície].</p>';
+  h+='<div class="sr"><span>Tovar po zľave</span><span>'+fmt(total)+' €</span></div><div class="sr t"><span>Spolu s dopravou</span><span>'+fmt(total+shipv)+' €</span></div>';
   /* nudges */
   var nh='';
   if(bs&&!bs.ok)nh+='<div>Nakúpte ešte za <strong>'+fmt(bs.missing)+' €</strong> a získate uvítací bonus.</div>';
@@ -1401,7 +1404,7 @@ $('ap-dup').onclick=function(){var p=JSON.parse(JSON.stringify(APSEL));p.id=APSE
 $('ap-del').onclick=function(){if(PROMOS.length<2)return;PROMOS.splice(PROMOS.indexOf(APSEL),1);APSEL=PROMOS[0];if(PROMO===undefined||PROMOS.indexOf(PROMO)<0)setPromo(PROMOS[0]);BS.open=false;apChanged()};
 apDraw();
 function tgDraw(){
-  $('gt-from').value=GT.from;$('fs-from').value=FREESHIP==null?'':FREESHIP;
+  $('gt-from').value=GT.from;$('fs-from').value=FREESHIP==null?'':FREESHIP;$('fs-fee').value=SHIPFEE;
   $('gt-opts').innerHTML=P.filter(function(x){return x.p!==null}).map(function(x){return '<label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" data-gt="'+x.id+'"'+(GT.opts.indexOf(x.id)>=0?' checked':'')+'> '+esc(x.n)+' <span class="pill">'+fmt(x.p)+' €</span></label>'}).join('');
   Array.prototype.forEach.call($('gt-opts').querySelectorAll('[data-gt]'),function(c){c.onchange=function(){var id=c.getAttribute('data-gt');GT.opts=GT.opts.filter(function(x){return x!==id});if(c.checked)GT.opts.push(id);S.tgift=null;cartUI()}});
   var tb=$('cptb');tb.innerHTML='';
@@ -1413,6 +1416,7 @@ function tgDraw(){
 }
 $('gt-from').onchange=function(){GT.from=Math.max(0,parseFloat(this.value)||0);cartUI()};
 $('fs-from').onchange=function(){FREESHIP=this.value===''?null:Math.max(0,parseFloat(this.value)||0);cartUI()};
+$('fs-fee').onchange=function(){SHIPFEE=Math.max(0,parseFloat(this.value)||0);cartUI()};
 $('cp-add').onclick=function(){COUPONS.push({code:'NOVY'+(COUPONS.length+1),type:'pct',val:5,min:0,combo:false,on:false});tgDraw()};
 tgDraw();
 
