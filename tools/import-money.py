@@ -157,6 +157,8 @@ KNOWN_IM = {
     'tuttocolor.jpg': 'feed/tuttocolor-500x500-product_list.jpg',
     'tuttoliquedremover.jpg': 'feed/tuttoliquedremover-500x500-product_list.jpg',
 }
+_nev = os.path.join(ROOT, 'data', 'fotky-nevitaly.json')
+NEV_IM = json.load(open(_nev, encoding='utf-8')) if os.path.exists(_nev) else {}
 _mapa = os.path.join(ROOT, 'data', 'fotky-mapa.json')
 if os.path.exists(_mapa):  # vlastné spracované fotky (tools/spracuj-fotky.py) majú prednosť
     KNOWN_IM.update(json.load(open(_mapa, encoding='utf-8')))
@@ -187,6 +189,7 @@ def embed(items):
         if _m and i['c'] == 'Farby':  # fotka krabičky s kruhom odtieňa podľa vzorkovníka
             _kk = _m.group(1).replace('.', '-')
             im = (ODT.get(i['b'] + '|F|' + _kk) if 'FLORESSENCE' in i['n'].upper() else None) or ODT.get(i['b'] + '|' + _kk) or im
+        im = NEV_IM.get(i['id']) or im  # nové fotografie Nevitaly (data/fotky-nevitaly.json)
         if im:
             r['im'] = im
         P.append(r)
