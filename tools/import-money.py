@@ -184,7 +184,8 @@ def embed(items):
         im = KNOWN_IM.get(i['if'])
         _m = re.match(r'(\d{1,2}[-.]\d{1,3})\s', i['n'])
         if _m and i['c'] == 'Farby':  # fotka krabičky s kruhom odtieňa podľa vzorkovníka
-            im = ODT.get(i['b'] + '|' + _m.group(1).replace('.', '-')) or im
+            _kk = _m.group(1).replace('.', '-')
+            im = (ODT.get(i['b'] + '|F|' + _kk) if 'FLORESSENCE' in i['n'].upper() else None) or ODT.get(i['b'] + '|' + _kk) or im
         if im:
             r['im'] = im
         P.append(r)
