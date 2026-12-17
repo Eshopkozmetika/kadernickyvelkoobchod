@@ -258,6 +258,9 @@ def main():
             t = type_of(name)
             if t in COLOR_TYPES and b in COLOR_BRANDS:
                 b = COLOR_BRANDS[b]
+            # Starostlivosť Puring je v Money pod Tutto – na webe patrí k značke Puring (Tutto Farby ostávajú farby, korektory, oxidanty, zosvetľovače, pomôcky)
+            if b == 'Tutto Farby' and t not in ('Farby', 'Korektory', 'Oxidanty', 'Zosvetľovače', 'Pomôcky'):
+                b = 'Puring'
             code = g('KmKarta/UzivCode')
             items.append({
                 'id': 'k' + (code or re.sub(r'\W', '', guid)[:8]).lower(),

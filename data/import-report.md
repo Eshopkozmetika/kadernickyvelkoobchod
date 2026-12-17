@@ -6,8 +6,8 @@ E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, d
 
 - Nevitaly: 115
 - Nevitaly Farby: 219
-- Tutto Farby: 177
-- Puring: 56
+- Tutto Farby: 140
+- Puring: 93
 - Fanola: 145
 - Fanola Farby: 156
 - Oro Therapy: 89
@@ -31,25 +31,18 @@ E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, d
 - Nevitaly Farby › Oxidanty: 9
 - Nevitaly Farby › Zosvetľovače: 3
 - Tutto Farby › Farby: 112
-- Tutto Farby › Farebné masky: 2
-- Tutto Farby › Kondicionéry: 5
 - Tutto Farby › Korektory: 5
-- Tutto Farby › Masky a kúry: 7
-- Tutto Farby › Oleje a séra: 3
-- Tutto Farby › Ostatná starostlivosť: 6
 - Tutto Farby › Oxidanty: 9
 - Tutto Farby › Pomôcky: 10
-- Tutto Farby › Styling: 5
 - Tutto Farby › Zosvetľovače: 4
-- Tutto Farby › Šampóny: 9
-- Puring › Farebné masky: 7
-- Puring › Kondicionéry: 6
-- Puring › Masky a kúry: 10
-- Puring › Oleje a séra: 3
-- Puring › Ostatná starostlivosť: 2
-- Puring › Styling: 12
+- Puring › Farebné masky: 9
+- Puring › Kondicionéry: 11
+- Puring › Masky a kúry: 17
+- Puring › Oleje a séra: 6
+- Puring › Ostatná starostlivosť: 8
+- Puring › Styling: 17
 - Puring › Tepelná ochrana: 1
-- Puring › Šampóny: 15
+- Puring › Šampóny: 24
 - Fanola › Farebné masky: 18
 - Fanola › Kondicionéry: 14
 - Fanola › Masky a kúry: 14
