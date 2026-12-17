@@ -279,7 +279,7 @@ ok(await p.evaluate(() => cartTotals().n === 1), 'rýchly nákup: v košíku je 
 // 20) filtre vľavo
 await p.goto(url); await level(2);
 ok(await p.locator('.facets').isVisible() && await p.locator('#rowsv .prow').count() === await p.evaluate(() => P.length) && (await p.locator('.fgb:visible').allTextContents()).map(t => t.replace(/\d+$/, '').trim()).join('|') === 'Značka|Typ produktu|Účel' && await p.locator('#rescnt').isHidden(), 'filtre sú v lište nad produktmi, bez textu o počte produktov');
-ok(await p.locator('#lq').isVisible(), 'medzi filtrami a zobrazením je riadok na hľadanie v zozname'); await p.fill('#lq', 'argan'); ok(await p.locator('#rowsv .prow').count() > 0 && await p.locator('#rowsv .prow').count() < 20 && await p.inputValue('#q') === 'argan', 'hľadanie v zozname filtruje produkty'); await p.fill('#lq', '');
+ok(await p.locator('#lq').isVisible(), 'medzi filtrami a zobrazením je riadok na hľadanie v zozname'); await p.fill('#lq', 'argan'); ok(await p.locator('#rowsv .prow').count() > 0 && await p.locator('#rowsv .prow').count() < 80 && await p.inputValue('#q') === 'argan', 'hľadanie v zozname filtruje produkty'); await p.fill('#lq', '');
 ok(await p.locator('.fpan:visible').count() === 0, 'filtre sú predvolene zatvorené');
 await p.click('#vc'); await p.click('#fbg .fgb'); await p.click('#fbrands .fo:has-text("Tutto Farby")'); await p.click('#fbrands .fo:has-text("HC Laboratory")');
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.b === 'Tutto Farby' || x.b === 'HC Laboratory').length), 'viac značiek naraz (Tutto + HC)');

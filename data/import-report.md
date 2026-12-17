@@ -1,39 +1,47 @@
 # Import z Money – správa
 
-E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, do katalógu sa dostalo **591** produktov.
+E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, do katalógu sa dostalo **1088** produktov.
 
 ## Podľa značiek
 
-- Nevitaly: 41
-- Nevitaly Farby: 115
-- Tutto Farby: 74
+- Nevitaly: 115
+- Nevitaly Farby: 219
+- Tutto Farby: 177
 - Puring: 56
-- Fanola: 57
-- Fanola Farby: 138
-- Oro Therapy: 80
-- HC Laboratory: 12
-- Joico: 7
-- Olaplex: 11
+- Fanola: 145
+- Fanola Farby: 156
+- Oro Therapy: 89
+- HC Laboratory: 20
+- Revox Plex: 12
+- Joico: 56
+- Olaplex: 43
 
 ## Podľa značky a typu
 
-- Nevitaly › Farebné masky: 8
-- Nevitaly › Kondicionéry: 2
-- Nevitaly › Masky a kúry: 4
-- Nevitaly › Oleje a séra: 2
-- Nevitaly › Ostatná starostlivosť: 6
-- Nevitaly › Pomôcky: 9
-- Nevitaly › Styling: 7
-- Nevitaly › Šampóny: 3
-- Nevitaly Farby › Farby: 98
-- Nevitaly Farby › Korektory: 9
-- Nevitaly Farby › Oxidanty: 6
-- Nevitaly Farby › Zosvetľovače: 2
-- Tutto Farby › Farby: 53
-- Tutto Farby › Korektory: 4
-- Tutto Farby › Oxidanty: 4
+- Nevitaly › Farebné masky: 10
+- Nevitaly › Kondicionéry: 9
+- Nevitaly › Masky a kúry: 15
+- Nevitaly › Oleje a séra: 6
+- Nevitaly › Ostatná starostlivosť: 29
+- Nevitaly › Pomôcky: 11
+- Nevitaly › Styling: 16
+- Nevitaly › Šampóny: 19
+- Nevitaly Farby › Farby: 193
+- Nevitaly Farby › Korektory: 14
+- Nevitaly Farby › Oxidanty: 9
+- Nevitaly Farby › Zosvetľovače: 3
+- Tutto Farby › Farby: 112
+- Tutto Farby › Farebné masky: 2
+- Tutto Farby › Kondicionéry: 5
+- Tutto Farby › Korektory: 5
+- Tutto Farby › Masky a kúry: 7
+- Tutto Farby › Oleje a séra: 3
+- Tutto Farby › Ostatná starostlivosť: 6
+- Tutto Farby › Oxidanty: 9
 - Tutto Farby › Pomôcky: 10
-- Tutto Farby › Zosvetľovače: 3
+- Tutto Farby › Styling: 5
+- Tutto Farby › Zosvetľovače: 4
+- Tutto Farby › Šampóny: 9
 - Puring › Farebné masky: 7
 - Puring › Kondicionéry: 6
 - Puring › Masky a kúry: 10
@@ -42,53 +50,65 @@ E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, d
 - Puring › Styling: 12
 - Puring › Tepelná ochrana: 1
 - Puring › Šampóny: 15
-- Fanola › Farebné masky: 17
-- Fanola › Kondicionéry: 7
-- Fanola › Masky a kúry: 4
-- Fanola › Oleje a séra: 1
-- Fanola › Ostatná starostlivosť: 1
-- Fanola › Pomôcky: 19
-- Fanola › Styling: 1
-- Fanola › Tepelná ochrana: 1
-- Fanola › Šampóny: 6
-- Fanola Farby › Farby: 109
+- Fanola › Farebné masky: 18
+- Fanola › Kondicionéry: 14
+- Fanola › Masky a kúry: 14
+- Fanola › Oleje a séra: 7
+- Fanola › Ostatná starostlivosť: 20
+- Fanola › Pomôcky: 24
+- Fanola › Styling: 14
+- Fanola › Tepelná ochrana: 3
+- Fanola › Šampóny: 31
+- Fanola Farby › Farby: 116
 - Fanola Farby › Korektory: 7
-- Fanola Farby › Oxidanty: 11
-- Fanola Farby › Tonery: 5
-- Fanola Farby › Zosvetľovače: 6
-- Oro Therapy › Farby: 64
+- Fanola Farby › Oxidanty: 12
+- Fanola Farby › Tonery: 12
+- Fanola Farby › Zosvetľovače: 9
+- Oro Therapy › Farby: 66
 - Oro Therapy › Kondicionéry: 1
 - Oro Therapy › Korektory: 4
 - Oro Therapy › Masky a kúry: 2
-- Oro Therapy › Oleje a séra: 1
-- Oro Therapy › Ostatná starostlivosť: 1
+- Oro Therapy › Oleje a séra: 3
+- Oro Therapy › Ostatná starostlivosť: 3
 - Oro Therapy › Oxidanty: 4
 - Oro Therapy › Pomôcky: 2
 - Oro Therapy › Zosvetľovače: 1
-- HC Laboratory › Kondicionéry: 1
-- HC Laboratory › Masky a kúry: 6
+- Oro Therapy › Šampóny: 3
+- HC Laboratory › Farebné masky: 1
+- HC Laboratory › Kondicionéry: 2
+- HC Laboratory › Masky a kúry: 7
+- HC Laboratory › Oleje a séra: 2
 - HC Laboratory › Tepelná ochrana: 1
-- HC Laboratory › Šampóny: 4
-- Joico › Kondicionéry: 2
-- Joico › Masky a kúry: 3
-- Joico › Šampóny: 2
-- Olaplex › Kondicionéry: 1
-- Olaplex › Masky a kúry: 1
-- Olaplex › Oleje a séra: 2
-- Olaplex › Ostatná starostlivosť: 3
-- Olaplex › Šampóny: 4
+- HC Laboratory › Šampóny: 7
+- Revox Plex › Masky a kúry: 1
+- Revox Plex › Ostatná starostlivosť: 7
+- Revox Plex › Šampóny: 4
+- Joico › Kondicionéry: 12
+- Joico › Masky a kúry: 7
+- Joico › Oleje a séra: 1
+- Joico › Ostatná starostlivosť: 8
+- Joico › Styling: 9
+- Joico › Tepelná ochrana: 1
+- Joico › Šampóny: 18
+- Olaplex › Kondicionéry: 7
+- Olaplex › Masky a kúry: 6
+- Olaplex › Oleje a séra: 4
+- Olaplex › Ostatná starostlivosť: 13
+- Olaplex › Styling: 2
+- Olaplex › Šampóny: 11
 
 ## Vynechané
 
-- Nie je v e-shope Kadernickyvelkoobchod: 508 (nepatria do tohto webu)
-- Nepublikované v Money: 4
-  - Hc Lab šampón PURECLEAN 250 ml
-  - 6-36 NIU_TECH Color crema
-  - 8-11 NIU_TECH Color crema
-  - Botugen Botolife maska 300ml Fanola
-- Nulová alebo záporná cena (akcia, balík, leták, vzorka): 2
+- Nulová alebo záporná cena (akcia, balík, leták, vzorka): 9
   - Hc Lab VZORKA arganový OLEJ hydratačný
   - Hc Lab VZORKA arganový ŠAMPÓN hydratačný
+  - Nevita NIU_TECH ŠTART balík (6ks )
+  - Nevita NIU_TECH ŠTART balík ( 20ks )
+  - Nevita FLORESSENCE ŠTART balík (6ks)
+  - Nevita FLORESSENCE ŠTART balík (15ks)
+  - Olaplex Leták SK 2022
+  - Olaplex ČB Leták SK 2022
+  - Puring EVERYDAY šampón 10 l
 - Akcia v Money (rieši sa balíkmi a akciami na webe): 14
   - AKCIA HC Lab 250,- EUR ZĽAVA vo výške 50,- EUR
   - AKCIA HC Lab 140,- EUR prod zadarmo 30€
@@ -104,26 +124,34 @@ E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, d
   - Akcia Zosvetlovač BLUE TuttoColor + Oxidant
   - Akcia Tutto 15ks farieb + 3ks
   - Akcia Tutto 25ks farieb + 5ks
-- Duplicita (rovnaké GUID v ďalšom súbore): 12
+- Duplicita (rovnaké GUID v ďalšom súbore): 20
   - Puring Style Gothic pena Strong 250ml
   - Puring Style Secret Drops - rozstrapkané končeky
   - Puring Style Neoclassic pena SOFT 250ml
   - Puring Style Fashion GEL 250 ml
   - Style Shine&Shine Spray lesk PURING 115 ml
+  - Puring Style Soft&Puffy objem od korienkov 150ml
   - Puring Style Pixel gum 100 ml
   - Puring Style Dandy gum Strong 100 ml
   - Puring Style Fashion GEL 500 ml
+  - Puring Strong HOLD MOUSSE 250ml
+  - Puring My Sublime oil 250ml
   - Puring Style Pop Art GEL 250ml
+  - PURING 09 BLONDERESOLVE SILVER MOUSSE 250 ML
+  - Puring Style Neoclassic MOUSSE 250ml
+  - Style LIBERTY Crystal serum PURING 100 ml
+  - Puring My Salon Soft New Secret Drops 50ml
   - Puring Style SPLASH - jemný lak 500ml
   - Puring Style Thermal Protect Spray - termoochrana
+  - Puring Mysalon SOFT&PUFFY objem od korienkov 150ml
   - Puring Style WRITING New - silný lak 500ml
 
 ## Chýbajúce údaje
 
-- bez EAN: 38
-- bez kódu (UzivCode): 0
-- bez opisu: 218
-- bez fotky v Money: 2
-- zásoba 0: 43
+- bez EAN: 84
+- bez kódu (UzivCode): 121
+- bez opisu: 239
+- bez fotky v Money: 4
+- zásoba 0: 129
 
 - duplicitné EAN (0): 

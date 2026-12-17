@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESHOP = 'Kadernickyvelkoobchod'
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
+ALL_ESHOPS = '--vsetky' in sys.argv  # bez filtra podľa e-shopu v Money (všetky produkty z exportu)
 if '--eshop' in sys.argv:
     ESHOP = sys.argv[sys.argv.index('--eshop') + 1]
     args = [a for a in args if a != ESHOP]
@@ -229,14 +230,14 @@ def main():
             if re.search(r'\bakcia\b', name, re.I):
                 skipped['Akcia v Money (rieši sa balíkmi a akciami na webe)'].append(name)
                 continue
-            if not any(e.findtext('eSaleName') == ESHOP for e in z.findall('eshop')):
+            if not ALL_ESHOPS and not any(e.findtext('eSaleName') == ESHOP for e in z.findall('eshop')):
                 skipped['Nie je v e-shope ' + ESHOP].append(name)
                 continue
             if guid in seen:
                 skipped['Duplicita (rovnaké GUID v ďalšom súbore)'].append(name)
                 continue
             seen[guid] = 1
-            if not published(z):
+            if not ALL_ESHOPS and not published(z):
                 skipped['Nepublikované v Money'].append(name)
                 continue
             prices = {}
