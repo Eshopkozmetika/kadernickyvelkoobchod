@@ -159,6 +159,8 @@ KNOWN_IM = {
 _mapa = os.path.join(ROOT, 'data', 'fotky-mapa.json')
 if os.path.exists(_mapa):  # vlastné spracované fotky (tools/spracuj-fotky.py) majú prednosť
     KNOWN_IM.update(json.load(open(_mapa, encoding='utf-8')))
+_odt = os.path.join(ROOT, 'data', 'fotky-odtiene.json')
+ODT = json.load(open(_odt, encoding='utf-8')) if os.path.exists(_odt) else {}
 # Odtiene Tutto rieši samostatná tabuľka odtieňov v dieme, v zozname produktov by sa zdvojili.
 HIDE_IN_LIST = lambda i: i['b'] == 'Tutto Farby' and i['sh']
 
@@ -180,6 +182,9 @@ def embed(items):
         if i['sh']:
             r['sh'] = 1
         im = KNOWN_IM.get(i['if'])
+        _m = re.match(r'(\d{1,2}[-.]\d{1,3})\s', i['n'])
+        if _m and i['c'] == 'Farby':  # fotka krabičky s kruhom odtieňa podľa vzorkovníka
+            im = ODT.get(i['b'] + '|' + _m.group(1).replace('.', '-')) or im
         if im:
             r['im'] = im
         P.append(r)
