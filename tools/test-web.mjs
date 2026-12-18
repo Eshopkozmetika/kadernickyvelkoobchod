@@ -12,6 +12,7 @@ await p.goto(url);
 const txt = s => p.locator(s).innerText();
 const level = n => p.click(`#viewseg [data-l="${n}"]`);
 const nP = (f = 'true') => p.evaluate(`P.filter(x => canSeeProd(x) && (${f})).length`);
+const admTab = async k => { await p.evaluate(x => admTab(x), k); };
 const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.click('#vc'); } else if (['promo','colors','train'].includes(k)) await p.evaluate(x => go(x), k); else await p.click(`#menu [data-go="${k}"]`); };
 
 // 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
@@ -96,6 +97,7 @@ await p.fill('#r-email','jana@example.com'); await p.click('#rf button[type=subm
 ok(/čaká na overenie/.test(await txt('#statebanner')), 'po registrácii účet čaká na overenie');
 ok(await p.locator('#ov').isHidden(), 'formulár sa zavrel');
 await go('admin');
+await admTab('regs');
 ok(/Salón Test/.test(await txt('#regs')), 'salón je v administrácii medzi registráciami');
 await p.locator('#regs tr', { hasText: 'Salón Test' }).getByText('Schváliť').click();
 await go('shop');
@@ -166,8 +168,11 @@ await p.goto(url); await p.click('#alog'); await p.click('#lreg');
 for (const [k, v] of [['salon','Salón Odporúčaný'],['ico','111'],['osoba','A'],['email','a@b.sk'],['tel','1'],['adr','x'],['ref','uivany-7k2']]) await p.fill('#r-' + k, v);
 await p.check('#r-ok'); await p.click('#rf button[type=submit]');
 await go('admin');
+await admTab('refs');
 ok(/Salón Odporúčaný/.test(await txt('#refs')) && /Registrovaný/.test(await txt('#refs')), 'odporúčanie je v administrácii (Registrovaný)');
+await admTab('regs');
 await p.locator('#regs tr', { hasText: 'Salón Odporúčaný' }).getByText('Schváliť').click();
+await admTab('refs');
 ok(/Schválený/.test(await txt('#refs')), 'po schválení je odporúčanie Schválený');
 await p.locator('#refs tr', { hasText: 'Salón Odporúčaný' }).getByText('Prvá objednávka zaplatená').click();
 ok(/Odmena pripísaná/.test(await txt('#refs')), 'po zaplatení sa odmena pripíše');
@@ -186,11 +191,13 @@ const ol = await p.evaluate(() => orderLines().map(x => [x.typ, x.qty, x.spolu, 
 ok(ol.filter(x => x[0] === 'darček').reduce((a, x) => a + x[1], 0) === 3 && ol.filter(x => x[0] === 'darček').every(x => x[2] === 0 && x[3] === 100), '3 farby zadarmo sú riadky za 0 € so zľavou 100 %');
 ok(ol.filter(x => x[0] === 'platená').reduce((a, x) => a + x[1], 0) === 15 && ol.every(x => /tutto-15/.test(x[4])), '15 platených farieb a všetky riadky nesú označenie akcie');
 await go('admin');
+await admTab('promo');
 await p.selectOption('#ap-sel', 'tutto-15'); await p.fill('#ap-f', '2'); await p.press('#ap-f', 'Tab');
 await go('promo');
 ok(/2 farby/.test(await txt('#promolist')), 'zmena v administrácii sa prejaví v akciách');
 // 12b) akcia na produkty 2+1 poskladaná v administrácii
 await go('admin');
+await admTab('promo');
 await p.click('#ap-new'); await p.fill('#ap-name', 'Test 2+1'); await p.press('#ap-name', 'Tab');
 await p.selectOption('#ap-type', 'products'); await p.selectOption('#ap-br', 'Fanola');
 await p.fill('#ap-buy', '2'); await p.press('#ap-buy', 'Tab'); await p.fill('#ap-get', '1'); await p.press('#ap-get', 'Tab'); await p.check('#ap-on');
