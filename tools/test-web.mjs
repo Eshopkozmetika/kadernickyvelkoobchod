@@ -189,6 +189,18 @@ await go('admin');
 await p.selectOption('#ap-sel', 'tutto-15'); await p.fill('#ap-f', '2'); await p.press('#ap-f', 'Tab');
 await go('promo');
 ok(/2 farby/.test(await txt('#promolist')), 'zmena v administrácii sa prejaví v akciách');
+// 12b) akcia na produkty 2+1 poskladaná v administrácii
+await go('admin');
+await p.click('#ap-new'); await p.fill('#ap-name', 'Test 2+1'); await p.press('#ap-name', 'Tab');
+await p.selectOption('#ap-type', 'products'); await p.selectOption('#ap-br', 'Fanola');
+await p.fill('#ap-buy', '2'); await p.press('#ap-buy', 'Tab'); await p.fill('#ap-get', '1'); await p.press('#ap-get', 'Tab'); await p.check('#ap-on');
+ok(/Kúpite 2 ks, 1 ks zadarmo/.test(await txt('#ap-prev')), 'náhľad akcie 2+1 ukáže pravidlo pre zákazníka');
+await go('promo');
+await p.locator('#promolist .promo', { hasText: 'Test 2+1' }).getByText('Vybrať produkty').click();
+for (let i = 0; i < 3; i++) await p.locator('[data-pa]').first().click();
+ok(/Zadarmo\s*1 ks/.test(await txt('#ppsum')), 'z 3 kusov je pri 2+1 jeden zadarmo');
+const cn0 = Number(await txt('#cn')); await p.click('#ppadd');
+ok(Number(await txt('#cn')) === cn0 + 1, 'akcia 2+1 sa pridá do košíka ako jeden riadok');
 // 13) pokladňa: doručenie, platba, odporúčania, odoslanie
 await p.goto(url); await level(2); await p.click('#btiles .btile:has-text("Tutto")'); await p.click('#vc');
 await p.locator('#grid .card').nth(1).getByText('Do košíka').click(); await p.click('#dshow');
