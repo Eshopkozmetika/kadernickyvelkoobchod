@@ -2161,11 +2161,12 @@ function vzDraw(bh){
     if(S.brand==='Oro Therapy'||S.brand==='Fanola Farby')(S.brand==='Oro Therapy'?['8-1','9-1']:['7-04','8-04','9-04','6-8','7-8','11-3','6-34']).forEach(function(c){var q=c.split('-');if(!cells[q[0]+'|'+q[1]]&&G[line][c]){cells[q[0]+'|'+q[1]]={id:'',n:''};lv[q[0]]=1;tn[q[1]]=1;any++}});
     if(!any)return;
     var L=Object.keys(lv).sort(function(a,b){return a-b}),T=Object.keys(tn).sort(function(a,b){if(S.brand==='Nevitaly Farby'||S.brand==='Oro Therapy'||S.brand==='Fanola Farby')return a<b?-1:a>b?1:0;return (parseInt(a,10)-parseInt(b,10))||(a.length-b.length)||(a<b?-1:1)});
+    if(S.brand==='Fanola Farby'){var SH={'1|10':-1,'10|16':2,'10|17':2,'10|41':-1,'6|8':-1,'7|8':-1},T0=T.slice();Object.keys(SH).forEach(function(k){var c=cells[k];if(!c)return;var q=k.split('|'),i=T0.indexOf(q[1]),nt=T0[i+SH[k]];if(nt==null||cells[q[0]+'|'+nt])return;delete cells[k];var c2={};for(var pp in c)c2[pp]=c[pp];c2.ot=q[1];cells[q[0]+'|'+nt]=c2});var uu={};Object.keys(cells).forEach(function(k){uu[k.split('|')[1]]=1});T=T.filter(function(t){return uu[t]})}
     var h='<div class="vzw"><h3>Vzorkovník – '+esc(line)+'</h3><p>Približné odtiene podľa vzorkovníka. Kliknutím otvoríte produkt.</p><div class="vzs"><div class="vzg" style="grid-template-columns:28px repeat('+T.length+',40px)">';
     L.forEach(function(l,li){var SF=(S.brand==='Nevitaly Farby'&&l==='12')||(S.brand==='Oro Therapy'&&l==='11')||(S.brand==='Fanola Farby'&&(l==='11'||l==='12')),ri=li+1,lc=0,cc=[];h+='<b'+(SF?' style="grid-row:'+ri+';grid-column:1"':'')+'>'+esc(l)+'</b>';T.forEach(function(t,ti){var x=cells[l+'|'+t];
       if(!x){if(!SF)h+='<span></span>';return}
-      var hex=G[line][l+'-'+t];
-      var lab=esc(l+'/'+t),fg='#3a352f';
+      var ot=x.ot||t,hex=G[line][l+'-'+ot];
+      var lab=esc(l+'/'+ot),fg='#3a352f';
       if(hex){var rr=parseInt(hex.substr(1,2),16),gg=parseInt(hex.substr(3,2),16),bb=parseInt(hex.substr(5,2),16);fg=(0.299*rr+0.587*gg+0.114*bb)>140?'#2b2622':'#fff'}
       var ps=SF?'grid-row:'+ri+';grid-column:'+(ti+2)+';position:relative;z-index:1;':'';if(SF){lc=ti+2;cc.push(ti+2)}
       h+=hex?'<button type="button" class="vzc" data-vz="'+x.id+'" title="'+lab+'" style="'+ps+'background:'+hex+';color:'+fg+'">'+lab+'</button>':'<button type="button" class="vzc no" data-vz="'+x.id+'" title="'+lab+' – odtieň zatiaľ bez ukážky"'+(SF?' style="'+ps+'"':'')+'>'+lab+'</button>'});
