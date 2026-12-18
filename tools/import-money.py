@@ -293,11 +293,11 @@ def main():
         if i['b'] == 'Nevitaly Farby':
             if 'FLORESSENCE' in nm:
                 lin = 'Floressence'
-            elif ' CC ' in (' ' + nm + ' ') or 'HYPERKROM' in nm or 'ZĽAVA' in nm:
+            elif ' CC ' in (' ' + nm + ' ') or ' BB ' in (' ' + nm + ' ') and i['c'] == 'Farby' or 'HYPERKROM' in nm or 'ZĽAVA' in nm:
                 lin = None
             else:
                 lin = 'Niu_Tech'
-        elif i['b'] == 'Tutto Farby' and 'BEZ KRABIČKY' not in nm:
+        elif i['b'] == 'Tutto Farby' and 'BEZ KRABIČKY' not in nm and i['p'] >= 5:  # staré farby (3,49 / 3,99 €) ostávajú za pôvodné ceny
             lin = 'Tutto'
         elif i['b'] == 'Fanola Farby' and 'NO YELLOW' not in nm:
             lin = 'Fanola Color'
