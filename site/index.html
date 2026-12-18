@@ -1480,6 +1480,10 @@ function prod(id){return P.concat(G).filter(function(x){return x.id===id})[0]}
 
 /* ---------- ACCESS ---------- */
 var CR={};
+function saveRules(){try{localStorage.setItem('kvo-rules-v1',JSON.stringify({R:RULES,C:CR}))}catch(e){}}
+(function(){try{var j=JSON.parse(localStorage.getItem('kvo-rules-v1')||'null');if(!j)return;
+  Object.keys(j.R||{}).forEach(function(b){if(RULES[b])['vis','price','ord'].forEach(function(k){if(j.R[b]&&j.R[b][k])RULES[b][k]=j.R[b][k]})});
+  Object.keys(j.C||{}).forEach(function(k){var b=k.split('||')[0];if(RULES[b]&&j.C[k]&&Object.keys(j.C[k]).length)CR[k]=j.C[k]})}catch(e){}})();
 function rule(b,c,k){var o=c&&CR[b+'||'+c];return o&&o[k]?o[k]:RULES[b][k]}
 function canSeeProd(x){return rule(x.b,x.c,'vis')==='verejne'||S.level>=2}
 function canSeePrice(b,c){var r=rule(b,c,'price');return r==='verejne'||(r==='prihlasenie'&&S.level>=1)||(r==='schvalenie'&&S.level>=2)}
@@ -2421,14 +2425,14 @@ function adminUI(){
   B.forEach(function(b){
     var r=RULES[b];var tr=document.createElement('tr');
     tr.innerHTML='<td><strong>'+esc(b)+'</strong></td><td><select data-k="vis" aria-label="Viditeľnosť produktov: '+esc(b)+'">'+selOpts(VIS,r.vis)+'</select></td><td><select data-k="price" aria-label="Viditeľnosť cien: '+esc(b)+'">'+selOpts(PRC,r.price)+'</select></td><td><select data-k="ord" aria-label="Objednávanie: '+esc(b)+'">'+selOpts(ORD,r.ord)+'</select></td>';
-    Array.prototype.forEach.call(tr.querySelectorAll('select'),function(s){s.onchange=function(){RULES[b][s.getAttribute('data-k')]=s.value;chips();redrawProducts();toast('Pravidlo uložené: '+b)}});
+    Array.prototype.forEach.call(tr.querySelectorAll('select'),function(s){s.onchange=function(){RULES[b][s.getAttribute('data-k')]=s.value;saveRules();chips();redrawProducts();toast('Pravidlo uložené: '+b)}});
     tb.appendChild(tr);
     var cs=[];P.forEach(function(x){if(x.b===b&&cs.indexOf(x.c)<0)cs.push(x.c)});
     cs.forEach(function(c){
       var o=CR[b+'||'+c]||{};var t2=document.createElement('tr');t2.className='crow';
       function so(map,k){return '<option value="">Ako značka</option>'+Object.keys(map).map(function(v){return '<option value="'+v+'"'+(o[k]===v?' selected':'')+'>'+map[v]+'</option>'}).join('')}
       t2.innerHTML='<td style="padding-left:28px">↳ '+esc(c)+'</td><td><select data-k="vis" aria-label="Viditeľnosť produktov: '+esc(b)+' – '+esc(c)+'">'+so(VIS,'vis')+'</select></td><td><select data-k="price" aria-label="Viditeľnosť cien: '+esc(b)+' – '+esc(c)+'">'+so(PRC,'price')+'</select></td><td><select data-k="ord" aria-label="Objednávanie: '+esc(b)+' – '+esc(c)+'">'+so(ORD,'ord')+'</select></td>';
-      Array.prototype.forEach.call(t2.querySelectorAll('select'),function(sel){sel.onchange=function(){var key=b+'||'+c;CR[key]=CR[key]||{};if(sel.value)CR[key][sel.getAttribute('data-k')]=sel.value;else delete CR[key][sel.getAttribute('data-k')];chips();redrawProducts();toast('Pravidlo uložené: '+b+' – '+c)}});
+      Array.prototype.forEach.call(t2.querySelectorAll('select'),function(sel){sel.onchange=function(){var key=b+'||'+c;CR[key]=CR[key]||{};if(sel.value)CR[key][sel.getAttribute('data-k')]=sel.value;else delete CR[key][sel.getAttribute('data-k')];saveRules();chips();redrawProducts();toast('Pravidlo uložené: '+b+' – '+c)}});
       tb.appendChild(t2)});
   });
 }
