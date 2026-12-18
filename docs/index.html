@@ -1996,10 +1996,14 @@ function redrawProducts(){
     bh.innerHTML=bhh;$('bhgo').onclick=function(){go('colors')};
     Array.prototype.forEach.call(bh.querySelectorAll('[data-bhp]'),function(b){b.onclick=function(){setPromo(PROMOS.filter(function(x){return x.id===b.getAttribute('data-bhp')})[0]);BS.open=true;go('promo');setTimeout(function(){var q=$('builder');if(q)q.scrollIntoView()},0)}})}
   if(S.brand==='Tutto Farby'){var tw=document.createElement('div');tw.className='vzw';
-    var th='<h3>Farby Tutto – vzorkovník</h3><p>TuttoColors a FRUITY, spolu '+Object.keys(SWC).length+' odtieňov. Približné farby podľa vzorkovníka.</p>';
-    [['TuttoColors',0],['FRUITY',1]].forEach(function(g){th+='<h4 style="margin:10px 0 6px;font:600 13px Inter,sans-serif">'+g[0]+'</h4><div class="tstrip">';
-    Object.keys(SWC).filter(function(k){return (k.indexOf('|F')>0?1:0)===g[1]}).forEach(function(k){var f=g[1],c=k.replace('|F','');th+='<button type="button" class="vzc" style="width:30px;height:30px;font-size:8px;background:'+SWC[k]+';color:'+(txtOn(k)||'#fff')+'" title="'+esc((f?'FRUITY ':'')+c)+'">'+esc(c)+'</button>'});th+='</div>'});
-    th+='<button type="button" class="btn s" id="tgoc" style="margin-top:10px">Otvoriť tabuľku odtieňov</button>';tw.innerHTML=th;bh.appendChild(tw);
+    var fk=Object.keys(SWC).filter(function(k){return k.indexOf('|F')>0}).map(function(k){return k.replace('|F','')}),lv={},tn={},cl={};
+    fk.forEach(function(c){var i=c.indexOf('-'),l=c.slice(0,i),t=c.slice(i+1);lv[l]=1;tn[t]=1;cl[l+'|'+t]=c});
+    var L=Object.keys(lv).sort(function(a,b){return a-b}),T=Object.keys(tn).sort(function(a,b){return (parseInt(a,10)-parseInt(b,10))||(a.length-b.length)||(a<b?-1:1)});
+    var th='<h3>Vzorkovník – FRUITY</h3><p>Približné odtiene podľa vzorkovníka. Kliknutím otvoríte tabuľku odtieňov.</p><div class="vzs"><div class="vzg" style="grid-template-columns:28px repeat('+T.length+',40px)">';
+    L.forEach(function(l){th+='<b>'+esc(l)+'</b>';T.forEach(function(t){var c=cl[l+'|'+t];if(!c){th+='<span></span>';return}var hex=SWC[c+'|F'],lab=esc(l+'/'+t);
+      var rr=parseInt(hex.substr(1,2),16),gg=parseInt(hex.substr(3,2),16),bb=parseInt(hex.substr(5,2),16),fg=(0.299*rr+0.587*gg+0.114*bb)>140?'#2b2622':'#fff';
+      th+='<button type="button" class="vzc" title="FRUITY '+lab+'" style="background:'+hex+';color:'+fg+'">'+lab+'</button>'})});
+    th+='</div></div><button type="button" class="btn s" id="tgoc" style="margin-top:10px">Otvoriť tabuľku odtieňov</button>';tw.innerHTML=th;bh.appendChild(tw);
     Array.prototype.forEach.call(tw.querySelectorAll('.vzc'),function(b){b.onclick=function(){go('colors')}});$('tgoc').onclick=function(){go('colors')}}
   if(S.brand==='Nevitaly Farby'&&!S.mk){var nt=document.createElement('div');nt.className='nvtabs';nt.setAttribute('role','tablist');
     [['niu','Niu_Tech – amoniakové (bývalé BB)'],['flo','Floressence – bezamoniakové (bývalé CC)'],['oth','Oxidanty a ostatné']].forEach(function(t){var cnt=P.filter(function(x){return x.b==='Nevitaly Farby'&&nvKind(x)===t[0]}).length;if(!cnt)return;var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='nvtab'+((S.nvt||'niu')===t[0]?' on':'');b.setAttribute('aria-selected',(S.nvt||'niu')===t[0]);b.textContent=t[1]+' ('+cnt+')';b.onclick=function(){S.nvt=t[0];redrawProducts()};nt.appendChild(b)});bh.appendChild(nt)}
