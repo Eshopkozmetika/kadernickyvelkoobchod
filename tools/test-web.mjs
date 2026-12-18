@@ -28,6 +28,7 @@ await go('shop');
 ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.filter(x => x.b !== 'Nevitaly').length)), 'produkty značky Nevitaly sú skryté pravidlom značky');
 await level(2);
 ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.length)), 'schválený kaderník vidí aj skryté produkty');
+await p.evaluate(() => localStorage.removeItem('kvo-rules-v1')); // pravidlá sa ukladajú; test ich po sebe vyčistí
 // 4) košík a množstvo
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).getByText('Do košíka').click();
 await go('shop');
