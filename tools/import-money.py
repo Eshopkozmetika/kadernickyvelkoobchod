@@ -46,7 +46,8 @@ BRAND_NAME_RX = [  # posledná záchrana podľa názvu
     (r'olaplex', 'Olaplex'), (r'revox', 'Revox Plex'), (r'fanola|no yellow|botugen', 'Fanola'),
 ]
 ORDER = ['Nevitaly', 'Nevitaly Farby', 'Tutto Farby', 'Puring', 'Fanola', 'Fanola Farby', 'Oro Therapy',
-         'HC Laboratory', 'Revox Plex', 'Maria Nila', 'Joico', 'Olaplex']
+         'HC Laboratory', 'Revox Plex', 'Maria Nila', 'Joico', 'Olaplex',
+         'Elektro', 'Nožnice', 'Kefy', 'Hrebene', 'Ostatné']
 # Farby sa predávajú ako samostatná značka (ako Tutto Farby): Fanola Farby, Nevitaly Farby.
 # Pomôcky, farebné masky a starostlivosť ostávajú pri hlavnej značke.
 COLOR_TYPES = {'Farby', 'Oxidanty', 'Zosvetľovače', 'Korektory', 'Tonery'}
@@ -70,6 +71,34 @@ TYPE_RX = [  # poradie je dôležité – prvá zhoda vyhráva
 ]
 DEFAULT_TYPE = 'Ostatná starostlivosť'
 SHADE_TYPES = {'Farby'}
+
+
+# Súbory s tovarom mimo kozmetických značiek (kategórie Elektro, Nožnice, Kefy, Hrebene, Ostatné).
+# Kľúč = začiatok názvu súboru, hodnota = (značka/kategória na webe, typ).
+NOVE_SUBORY = {
+    'Elektro': ('Elektro', 'Elektro'), 'Noznice': ('Nožnice', 'Nožnice'), 'Efilacky': ('Nožnice', 'Efilačné nožnice'),
+    'Hrebene': ('Hrebene', 'Hrebene'), 'Spotrebak': ('Ostatné', 'Spotrebný materiál'), 'Sponky': ('Ostatné', 'Sponky a vlásenky'),
+    'Kefy': ('Kefy', 'Kefy'), 'Termix': ('Kefy', 'Termix'), 'TangleTeezer': ('Kefy', 'Tangle Teezer'),
+}
+WHOLESALE = 'Novyvelkoobchod.sk'  # e-shop v Money, podľa ktorého sa riadi zverejnenie nových súborov
+
+
+def nove_pre(f):
+    b = os.path.basename(f)
+    for k, v in NOVE_SUBORY.items():
+        if b.startswith(k):
+            return v
+    return None
+
+
+def wholesale_published(z):
+    for e in z.findall('eshop'):
+        if e.findtext('eSaleName') != WHOLESALE:
+            continue
+        for s in e.findall('eSkup'):
+            if (s.findtext('Public') or '1') == '1' and 'nepublikovan' not in (s.findtext('Name') or '').lower():
+                return True
+    return False
 
 
 def clean_name(s):
@@ -225,6 +254,31 @@ def main():
     total = 0
     for f in files:
         root = ET.parse(f).getroot()
+        nv = nove_pre(f)
+        if root.tag == 'sluzby':  # zjednodušený export (názov, EAN, kód, cena s DPH)
+            for sl in root.findall('sluzba'):
+                total += 1
+                g = lambda p: (sl.findtext(p) or '').strip()
+                name = clean_name(g('oznacenie'))
+                cena = num(g('jednotkovaCenaDPH'))
+                if not nv:
+                    skipped['Neznámy súbor'].append(name)
+                    continue
+                if cena < 0.1:
+                    skipped['Nulová alebo záporná cena (akcia, balík, leták, vzorka)'].append(name)
+                    continue
+                code = g('kodTovaru')
+                ean = g('eanKod')
+                key = code or ean or re.sub(r'\W', '', name.lower())[:24]
+                if key in seen:
+                    skipped['Duplicita (rovnaké GUID v ďalšom súbore)'].append(name)
+                    continue
+                seen[key] = 1
+                items.append({'id': 'k' + re.sub(r'\W', '', key).lower(), 'guid': key, 'n': name, 'b': nv[0], 'c': nv[1],
+                              'sh': 0, 'p': round(cena, 4), 'pm': None, 'code': code, 'cat': '', 'ean': ean, 's': None,  # sklad v tomto exporte nie je (príde z Lovare)
+                              
+                              'vol': None, 'if': '', 'd': '', 'src': os.path.basename(f)})
+            continue
         for z in root.find('SeznamZasoba').findall('Zasoba'):
             total += 1
             g = lambda p: (z.findtext(p) or '').strip()
@@ -233,7 +287,10 @@ def main():
             if re.search(r'\bakcia\b', name, re.I):
                 skipped['Akcia v Money (rieši sa balíkmi a akciami na webe)'].append(name)
                 continue
-            if not ALL_ESHOPS and not any(e.findtext('eSaleName') == ESHOP for e in z.findall('eshop')):
+            if nv and not wholesale_published(z):
+                skipped['Nepublikované vo veľkoobchode (Money)'].append(name)
+                continue
+            if not nv and not ALL_ESHOPS and not any(e.findtext('eSaleName') == ESHOP for e in z.findall('eshop')):
                 skipped['Nie je v e-shope ' + ESHOP].append(name)
                 continue
             if guid in seen:
@@ -253,12 +310,12 @@ def main():
                 continue
             if prices.get('ZAKLAD', 0) > 0:
                 vo = prices['ZAKLAD']  # základná = veľkoobchodná cena (s DPH)
-            b = brand_of(z, name)
+            b = nv[0] if nv else brand_of(z, name)
             if not b:
                 skipped['Neznáma značka'].append(name)
                 continue
             img = g('KmKarta/Obrazek').replace('\\', '/')
-            t = type_of(name)
+            t = nv[1] if nv else type_of(name)
             if t in COLOR_TYPES and b in COLOR_BRANDS:
                 b = COLOR_BRANDS[b]
             # Starostlivosť Puring je v Money pod Tutto – na webe patrí k značke Puring (Tutto Farby ostávajú farby, korektory, oxidanty, zosvetľovače, pomôcky)

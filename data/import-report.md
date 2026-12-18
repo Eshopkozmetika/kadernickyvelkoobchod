@@ -1,6 +1,6 @@
 # Import z Money – správa
 
-E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, do katalógu sa dostalo **1088** produktov.
+E-shop: **Kadernickyvelkoobchod**. Spracovaných 1401 záznamov z 27 súborov, do katalógu sa dostalo **1301** produktov.
 
 ## Podľa značiek
 
@@ -15,6 +15,11 @@ E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, d
 - Revox Plex: 12
 - Joico: 56
 - Olaplex: 43
+- Elektro: 36
+- Nožnice: 20
+- Kefy: 43
+- Hrebene: 47
+- Ostatné: 67
 
 ## Podľa značky a typu
 
@@ -89,10 +94,19 @@ E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, d
 - Olaplex › Ostatná starostlivosť: 13
 - Olaplex › Styling: 2
 - Olaplex › Šampóny: 11
+- Elektro › Elektro: 36
+- Nožnice › Efilačné nožnice: 10
+- Nožnice › Nožnice: 10
+- Kefy › Kefy: 6
+- Kefy › Tangle Teezer: 22
+- Kefy › Termix: 15
+- Hrebene › Hrebene: 47
+- Ostatné › Sponky a vlásenky: 33
+- Ostatné › Spotrebný materiál: 34
 
 ## Vynechané
 
-- Nulová alebo záporná cena (akcia, balík, leták, vzorka): 9
+- Nulová alebo záporná cena (akcia, balík, leták, vzorka): 10
   - Hc Lab VZORKA arganový OLEJ hydratačný
   - Hc Lab VZORKA arganový ŠAMPÓN hydratačný
   - Nevita NIU_TECH ŠTART balík (6ks )
@@ -102,6 +116,7 @@ E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, d
   - Olaplex Leták SK 2022
   - Olaplex ČB Leták SK 2022
   - Puring EVERYDAY šampón 10 l
+  - Výplň Nylon čierna 23cm s gumkou
 - Akcia v Money (rieši sa balíkmi a akciami na webe): 14
   - AKCIA HC Lab 250,- EUR ZĽAVA vo výške 50,- EUR
   - AKCIA HC Lab 140,- EUR prod zadarmo 30€
@@ -138,13 +153,70 @@ E-shop: **Kadernickyvelkoobchod**. Spracovaných 1131 záznamov z 18 súborov, d
   - Puring Style Thermal Protect Spray - termoochrana
   - Puring Mysalon SOFT&PUFFY objem od korienkov 150ml
   - Puring Style WRITING New - silný lak 500ml
+- Nepublikované vo veľkoobchode (Money): 56
+  - Tangle Teezer Original Mini Marine Splach
+  - Tangle Teezer Original Mini Bubblegum Pink
+  - Tangle Teezer Original Mini Marine Teal and Roseb
+  - Tangle Teezer The Ultimate Detangler TUD- Rose
+  - Tangle Teezer Wet Detangler Lilac & Blue
+  - Tangle Teezer Large Wet Detangler Vanilka
+  - Tangle Teezer Compact Styler Lilac Yellow
+  - Tangle TeezerMini Ultimate Wystera Leaf
+  - Tangle Teezer Mini Wet Detangler Sea green
+  - Tangle Teezer New Original Lilac
+  - Tangle Teezer Mini Detangler Lavender
+  - Tangle Teezer The Ultimate Detangler Pink Punch
+  - Tangle TeezerThick and Curly Dusky Pink
+  - Tangle Teezer Scalp Brush Seafoam Blue
+  - Tangle Teezer Original Mini Unicorn Magic
+  - Tangle Teezer Compact Styler Pride
+  - Tangle Teezer Ultimate Fine & Fragile Dark Teal
+  - Tangle Teezer Compact Styler Teal Matte Chrome
+  - Tangle Teezer Original Mini Millenial Pink
+  - Tangle Teezer Ultimate Detangler XMAS 2023
+  - Tangle Teezer Scalp Brush Pink
+  - Tangle Teezer Large Wet Detangler Black Gloss
+  - Tangle Teezer Ultimate Detangler Large Peach Glow
+  - Tangle Teezer The Ultimate Detangler Apricot Rose
+  - Tangle Teezer The Ultimate Detangler Hyper Yellow
+  - Tangle Teezer Large Wet Detangler Denim Blue
+  - Tangle Teezer Mini Detangler Dopamine Pink
+  - Tangle Teezer The Ultimate Detangler Chrome Mauve
+  - Tangle Teezer Wet Detangler Midnight Black
+  - Tangle Teezer Spray for Kids 150ml
+  - Tangle Teezer Detangler Daffodil & Buttercup
+  - Tangle Teezer Compact Styler Baby Doll Pink
+  - Tangle Teezer Mini Detangler Electric Raspberry
+  - Tangle Teezer Detangler Fine & Fragile Ice Blue
+  - Tangle Teezer Compact Pearlescent Matte Chrome
+  - Tangle Teezer Original Mini Buttercup Yellow
+  - Tangle Teezer Mini Detangler Millennial Pink
+  - Tangle Teezer Wet Detangler Raspbery Rouge
+  - Tangle Teezer The Ultimate Detangler Green Jungle
+  - Tangle Teezer Extra Gentle Chamomile Yellow
+  - Tangle Teezer Easy Dry & Go Vented Hairbrush
+  - Tangle Teezer Easy Dry & Go Vented Hairbrush, Tic
+  - Tangle Teezer The Ultimate Styler Black
+  - Tangle Teezer Ultimate Styler Millennial Pink
+  - Tangle Teezer Detangler Chrome Pink Thrill
+  - Tangle Teezer Mini Ultimate Detangler - Oat Cream
+  - TERMIX EVOLUTION SOFT ROUND HAIR BRUSHES PACK
+  - TERMIX C-RAMIC ROUND HAIR BRUSHES PACK
+  - TERMIX C-RAMIC ROUND HAIR BRUSHES 23 mm
+  - TERMIX C-RAMIC ROUND HAIR BRUSHES 28 mm
+  - TERMIX C-RAMIC ROUND HAIR BRUSHES 32 mm
+  - TERMIX C-RAMIC ROUND HAIR BRUSHES 43 mm
+  - TERMIX PROFESSIONAL NATURE ROUND HAIRBRUSHES PACK
+  - TERMIX PROFESSIONAL NATURE HAIRBRUSHES 28 mm
+  - TERMIX PROFESSIONAL NATURE HAIRBRUSHES 32 mm
+  - TERMIX PROFESSIONAL NATURE HAIRBRUSHES 43 mm
 
 ## Chýbajúce údaje
 
-- bez EAN: 84
-- bez kódu (UzivCode): 121
-- bez opisu: 239
-- bez fotky v Money: 4
-- zásoba 0: 129
+- bez EAN: 143
+- bez kódu (UzivCode): 165
+- bez opisu: 410
+- bez fotky v Money: 174
+- zásoba 0: 145
 
 - duplicitné EAN (0): 
