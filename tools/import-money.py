@@ -283,6 +283,28 @@ def main():
                 'd': re.sub(r'\n{3,}', '\n\n', g('WWWPopis2')).strip(),
                 'src': os.path.basename(f),
             })
+    # jednotné ceny farieb s DPH (potvrdil majiteľ): farby, korektory a tonery danej línie
+    CENY_FARIEB = {'Niu_Tech': 6.98, 'Floressence': 7.48, 'Tutto': 5.98, 'Fanola Color': 6.69, 'Oro Therapy': 7.59}
+    for i in items:
+        if i['c'] not in ('Farby', 'Korektory', 'Tonery'):
+            continue
+        nm = i['n'].upper()
+        lin = None
+        if i['b'] == 'Nevitaly Farby':
+            if 'FLORESSENCE' in nm:
+                lin = 'Floressence'
+            elif ' CC ' in (' ' + nm + ' ') or 'HYPERKROM' in nm or 'ZĽAVA' in nm:
+                lin = None
+            else:
+                lin = 'Niu_Tech'
+        elif i['b'] == 'Tutto Farby' and 'BEZ KRABIČKY' not in nm:
+            lin = 'Tutto'
+        elif i['b'] == 'Fanola Farby' and 'NO YELLOW' not in nm:
+            lin = 'Fanola Color'
+        elif i['b'] == 'Oro Therapy':
+            lin = 'Oro Therapy'
+        if lin and i['p'] and i['p'] > 1:
+            i['p'] = CENY_FARIEB[lin]
     # jedinečné id
     cnt = collections.Counter(i['id'] for i in items)
     n = collections.Counter()
