@@ -2030,7 +2030,7 @@ function redrawProducts(){
     var GRY={33:1,44:1,55:1,66:1,77:1,88:1};
     L.forEach(function(l){th+='<b>'+esc(l)+'</b>';var gdone=false;T.forEach(function(t){if(gdone)return;var c=cl[l+'|'+t];if(!c){th+='<span></span>';return}var hex=SWC[c+'|F']||SWC[c],lab=esc(l+'/'+t);
       var rr=parseInt(hex.substr(1,2),16),gg=parseInt(hex.substr(3,2),16),bb=parseInt(hex.substr(5,2),16),fg=(0.299*rr+0.587*gg+0.114*bb)>140?'#2b2622':'#fff';
-      th+='<button type="button" class="vzc" title="FRUITY '+lab+'" style="background:'+hex+';color:'+fg+'">'+lab+'</button>';if(GRY[l]){th+='<span style="grid-column:3/-1;align-self:center;font-size:13px;color:#3a352f;white-space:nowrap">Odtieň pre krytie šedivých vlasov</span>';gdone=true}})});
+      th+='<button type="button" class="vzc" title="FRUITY '+lab+'" style="background:'+hex+';color:'+fg+'">'+lab+'</button>';if(GRY[l]){th+='<span style="grid-column:3/-1;justify-self:start;align-self:center;margin-left:4px;font-size:13px;color:#3a352f;white-space:nowrap">Odtieň pre krytie šedivých vlasov</span>';gdone=true}})});
     th+='</div></div><button type="button" class="btn s" id="tgoc" style="margin-top:10px">Otvoriť tabuľku odtieňov</button>';tw.innerHTML=th;bh.appendChild(tw);
     Array.prototype.forEach.call(tw.querySelectorAll('.vzc'),function(b){b.onclick=function(){go('colors')}});$('tgoc').onclick=function(){go('colors')}}
   if(S.brand==='Nevitaly Farby'&&!S.mk){var nt=document.createElement('div');nt.className='nvtabs';nt.setAttribute('role','tablist');
