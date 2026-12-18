@@ -2153,7 +2153,7 @@ function vzDraw(bh){
       var fl=/FLORESSENCE/i.test(x.n);if(S.brand==='Nevitaly Farby'&&((line.indexOf('Floressence')===0)!==fl))return;
       cells[m[1]+'|'+m[2]]=x;lv[m[1]]=1;tn[m[2]]=1;any++});
     if(!any)return;
-    var L=Object.keys(lv).sort(function(a,b){return a-b}),T=Object.keys(tn).sort(function(a,b){if(S.brand==='Nevitaly Farby'&&line.indexOf('Niu_Tech')===0)return a<b?-1:a>b?1:0;return (parseInt(a,10)-parseInt(b,10))||(a.length-b.length)||(a<b?-1:1)});
+    var L=Object.keys(lv).sort(function(a,b){return a-b}),T=Object.keys(tn).sort(function(a,b){if(S.brand==='Nevitaly Farby')return a<b?-1:a>b?1:0;return (parseInt(a,10)-parseInt(b,10))||(a.length-b.length)||(a<b?-1:1)});
     var h='<div class="vzw"><h3>Vzorkovník – '+esc(line)+'</h3><p>Približné odtiene podľa vzorkovníka. Kliknutím otvoríte produkt.</p><div class="vzs"><div class="vzg" style="grid-template-columns:28px repeat('+T.length+',40px)">';
     L.forEach(function(l,li){var SF=S.brand==='Nevitaly Farby'&&l==='12',ri=li+1,lc=0,cc=[];h+='<b'+(SF?' style="grid-row:'+ri+';grid-column:1"':'')+'>'+esc(l)+'</b>';T.forEach(function(t,ti){var x=cells[l+'|'+t];
       if(!x){if(!SF)h+='<span></span>';return}
