@@ -341,7 +341,7 @@ def main():
                 'src': os.path.basename(f),
             })
     # jednotné ceny farieb s DPH (potvrdil majiteľ): farby, korektory a tonery danej línie
-    CENY_FARIEB = {'Niu_Tech': 6.98, 'Floressence': 7.48, 'Tutto': 5.98, 'Fanola Color': 6.69, 'Oro Therapy': 7.59}
+    CENY_FARIEB = {'Niu_Tech': 6.98, 'Floressence': 7.48, 'Tutto': 4.99, 'Tutto FRUITY': 5.98, 'Fanola Color': 6.69, 'Oro Therapy': 7.59}
     for i in items:
         if i['c'] not in ('Farby', 'Korektory', 'Tonery'):
             continue
@@ -353,7 +353,7 @@ def main():
             else:
                 lin = 'Niu_Tech'
         elif i['b'] == 'Tutto Farby':
-            lin = 'Tutto'
+            lin = 'Tutto FRUITY' if ('FRUITY' in nm or 'FRUTTY' in nm) else 'Tutto'
         elif i['b'] == 'Fanola Farby':
             lin = 'Fanola Color'
         elif i['b'] == 'Oro Therapy':
