@@ -38,6 +38,8 @@ header.s .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padd
 .search .sbtn:hover{background:#f4eee2}.search .sbtn.on{background:#b3261e;color:#fff;border-color:#b3261e}
 .search input{border-right:0}
 .scanv{width:100%;max-height:50vh;background:#000;border-radius:6px}
+.phb{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#f6f1e7;border-radius:4px}.phb svg{width:62%;height:62%}
+nav.m .mrow{align-items:center}nav.m .mc{border-top:1px solid var(--line)}nav.m .mc button{height:40px;font-size:13px}nav.m .mlab{flex:0 0 auto;font:600 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);width:68px}nav.m .mb button{font-weight:600}nav.m .mb button[aria-current=true]{font-weight:700}@media(max-width:700px){nav.m .mlab{display:none}}
 nav.m{background:var(--card);border-bottom:1px solid var(--line)}
 nav.m{position:sticky;top:0;z-index:40}nav.m .wrap{display:flex;flex-wrap:nowrap;gap:0 22px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.m .wrap::-webkit-scrollbar{display:none}nav.m button{flex:0 0 auto}
 nav.m button{height:46px;padding:0;border:0;background:none;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);border-bottom:3px solid transparent}
@@ -294,25 +296,35 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <button class="btn o s" id="cartb" type="button" aria-expanded="false">Košík <span id="cn" style="margin:0 4px">0</span><span class="cks">ks </span>· <span id="ct" style="margin-left:4px">0,00</span>&nbsp;€</button>
 </div></header>
 
-<nav class="m" aria-label="Hlavné menu"><div class="wrap" id="menu">
+<nav class="m" aria-label="Hlavné menu"><div id="menu">
+<div class="wrap mrow mb">
+<span class="mlab">Značky</span>
 <button type="button" data-brand="Nevitaly">Nevitaly</button>
 <button type="button" data-brand="Nevitaly Farby">Nevitaly farby</button>
 <button type="button" data-brand="Tutto Farby">Tutto</button>
 <button type="button" data-brand="Puring">Puring</button>
 <button type="button" data-brand="Fanola">Fanola</button>
 <button type="button" data-brand="Fanola Farby">Fanola farby</button>
-<button type="button" data-brand="Oro Therapy">Oro</button>
+<button type="button" data-brand="Oro Therapy">Oro Therapy</button>
+<button type="button" data-brand="HC Laboratory">HC Laboratory</button>
+<button type="button" data-brand="Revox Plex">Revox Plex</button>
+<button type="button" data-brand="Maria Nila">Maria Nila</button>
+<button type="button" data-brand="Joico">Joico</button>
+<button type="button" data-brand="Olaplex">Olaplex</button>
+<button type="button" data-cat="brands">Všetky značky</button>
+</div>
+<div class="wrap mrow mc">
+<span class="mlab">Kategórie</span>
 <button type="button" data-cat="colors">Farby a oxidanty</button>
 <button type="button" data-cat="care">Starostlivosť</button>
 <button type="button" data-cat="style">Styling</button>
 <button type="button" data-cat="tools">Pomôcky a elektro</button>
-<button type="button" data-cat="brands">Značky</button>
 <button type="button" data-go="promo">Akcie</button>
 <button type="button" data-go="train">Školenia</button>
 <button type="button" data-go="colors" style="margin-left:auto">Tabuľka odtieňov</button>
 <button type="button" data-go="admin">Administrácia</button>
 <button type="button" data-go="audit">Audit a plán</button>
-</div></nav>
+</div></div></nav>
 
 <div class="pages">
 
@@ -1441,7 +1453,10 @@ var PX={"k008005":{"code":"008005","ean":"8033064402253","desc":"HYPERKROM bezox
 var PALL=P; P=P.filter(function(x){return x.s>0});
 var IMG='https://www.kadernickyvelkoobchod.sk/image/cache/catalog/'; /* fotky zatiaľ z pôvodného e-shopu (odkaz), na ostrom webe pôjdu z Lovare */
 var IM_PROMO='feed/tuttocolor-500x500-product_list.jpg',IM_FRUITY='feed/FRUITYcOLORtutto-500x500-product_list.jpg';
-function imgTag(f,alt){return f?'<img referrerpolicy="no-referrer" src="'+(/^img\//.test(f)?'':IMG)+f+'" alt="'+esc(alt||'')+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px" onerror="this.parentNode.textContent=\'Fotka produktu\'">':'Fotka produktu'}
+var PHC=[[/zelen|green/i,'#4f9a52'],[/fial|violet|purple/i,'#7b4fa0'],[/žlt|yellow/i,'#e8c53a'],[/červen|red/i,'#c0392b'],[/modr|blue/i,'#3a6fc0'],[/oranž|orange/i,'#e8832a'],[/ružov|pink/i,'#e08ab0'],[/čiern|black/i,'#2b2b2b'],[/bielu|white/i,'#f2f0ea'],[/hnedá|brown|chocolate/i,'#7a4a2b'],[/silver|strieb/i,'#a9aeb4']];
+function phHtml(alt){var c=null;PHC.forEach(function(p){if(!c&&p[0].test(alt||''))c=p[1]});
+  return c?'<span class="phb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="46" r="26" fill="'+c+'" stroke="#fff" stroke-width="4"/><circle cx="50" cy="46" r="29" fill="none" stroke="#d8cfbd"/></svg></span>':'<span class="phb"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="38" y="12" width="24" height="12" rx="3" fill="#d8cfbd"/><rect x="30" y="24" width="40" height="66" rx="10" fill="#efe8da" stroke="#d8cfbd" stroke-width="2"/><rect x="36" y="44" width="28" height="26" rx="3" fill="#fffdf8"/></svg></span>'}
+function imgTag(f,alt){return f?'<img referrerpolicy="no-referrer" src="'+(/^img\//.test(f)?'':IMG)+f+'" alt="'+esc(alt||'')+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px" onerror="this.outerHTML=phHtml(this.alt)">':phHtml(alt)}
 var RULES={};
 B.forEach(function(b){RULES[b]={vis:'verejne',price:'schvalenie',ord:'schvalenie'}});
 RULES['HC Laboratory']={vis:'verejne',price:'verejne',ord:'verejne'};
@@ -1723,6 +1738,7 @@ function go(p){
   syncUrl();
 }
 Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.onclick=function(){if(b.getAttribute('data-brand'))openCat('brands',b.getAttribute('data-brand'));else if(b.getAttribute('data-cat'))openCat(b.getAttribute('data-cat'));else go(b.getAttribute('data-go'))}});
+Array.prototype.forEach.call($('menu').querySelectorAll('button[data-brand]'),function(b){var n=b.getAttribute('data-brand');if(!P.some(function(x){return x.b===n}))b.hidden=true});
 $('logo').onclick=function(){go('shop')};$('logo').onkeydown=function(e){if(e.key==='Enter')go('shop')};
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.qobtn'))qoGo()});function qoGo(){go('shop');S.view='table';redrawProducts();setTimeout(function(){$('prod').scrollIntoView()},0)}
 
