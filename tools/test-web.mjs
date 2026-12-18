@@ -333,7 +333,7 @@ await p.click('#logo'); ok(await p.locator('#crumb').isHidden() && await p.locat
 
 // 26b) nové menu: kategórie a podkategórie
 await p.goto(url); await level(2);
-ok(await p.locator('#mtop [data-mk]').count() === 12, 'menu má 12 kategórií (vrátane Nožníc, Kefy, Hrebene na PC)');
+ok(await p.locator('#mtop [data-mk]').count() === 15, 'menu má 15 kategórií (vrátane Nožníc, Kefy, Hrebene na PC)');
 await p.hover('#mtop [data-mk="fan"]');
 ok(await p.locator('#mtop .mi:has([data-mk="fan"]) .dd button:visible').count() === 5, 'Fanola: podkategórie Color, No Yellow, Produkty, Pigmenty, Styling sú vidieť hneď po nabehnutí myšou');
 await p.click('#mtop .mi:has([data-mk="fan"]) [data-ms="noy"]');
