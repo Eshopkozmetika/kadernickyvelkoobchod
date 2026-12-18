@@ -333,16 +333,16 @@ await p.click('#logo'); ok(await p.locator('#crumb').isHidden() && await p.locat
 
 // 26b) nové menu: kategórie a podkategórie
 await p.goto(url); await level(2);
-ok(await p.locator('#mtop button').count() === 12, 'menu má 12 kategórií (vrátane Nožníc, Kefy, Hrebene na PC)');
-await p.click('#mtop [data-mk="fan"]');
-ok(await p.locator('#msub button').count() === 6 && /Fanola/.test(await txt('#prodh')), 'Fanola: podkategórie Color, No Yellow, Produkty, Pigmenty, Styling');
-await p.click('#msub [data-ms="noy"]');
+ok(await p.locator('#mtop [data-mk]').count() === 12, 'menu má 12 kategórií (vrátane Nožníc, Kefy, Hrebene na PC)');
+await p.hover('#mtop [data-mk="fan"]');
+ok(await p.locator('#mtop .mi:has([data-mk="fan"]) .dd button:visible').count() === 5, 'Fanola: podkategórie Color, No Yellow, Produkty, Pigmenty, Styling sú vidieť hneď po nabehnutí myšou');
+await p.click('#mtop .mi:has([data-mk="fan"]) [data-ms="noy"]');
 ok(/#\/kategoria\/fanola\/no-yellow$/.test(await p.evaluate(() => location.href)), 'adresa podkategórie menu');
 const nny = await p.evaluate(() => P.filter(x => /no yellow|antigiallo/i.test(x.n) && (x.b === 'Fanola' || x.b === 'Fanola Farby')).length);
 ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Yellow produkty');
-await p.click('#mtop [data-mk="nev"]');
-ok(await p.locator('#msub button').count() === 5, 'Nevitaly: Farby Niu_Tech, Farby Floressence, Produkty, Styling');
-await p.click('#msub [data-ms="flo"]');
+await p.hover('#mtop [data-mk="nev"]');
+ok(await p.locator('#mtop .mi:has([data-mk="nev"]) .dd button:visible').count() === 4, 'Nevitaly: Farby Niu_Tech, Farby Floressence, Produkty, Styling');
+await p.click('#mtop .mi:has([data-mk="nev"]) [data-ms="flo"]');
 ok(await p.locator('.vzw h3:has-text("Floressence")').count() >= 1, 'Nevitaly – Floressence ukáže vzorkovník');
 await p.setViewportSize({ width: 390, height: 800 }); await p.goto(url + '#/kategoria/ostatne'); await p.reload();
 ok(await p.locator('#mtop .pc:visible').count() === 0, 'na mobile nie sú Nožnice, Kefy, Hrebene');

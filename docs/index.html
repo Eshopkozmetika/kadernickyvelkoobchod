@@ -40,7 +40,9 @@ header.s .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padd
 .scanv{width:100%;max-height:50vh;background:#000;border-radius:6px}
 .phb{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#f6f1e7;border-radius:4px}.phb svg{width:62%;height:62%}
 nav.m .mrow{align-items:center}nav.m .mc{border-top:1px solid var(--line)}nav.m .mc button{height:40px;font-size:13px}nav.m .mlab{flex:0 0 auto;font:600 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);width:68px}nav.m .mb button{font-weight:600}nav.m .mb button[aria-current=true]{font-weight:700}@media(max-width:700px){nav.m .mlab{display:none}}
-nav.m .msb{background:#faf6ee;border-top:1px solid var(--line);gap:0 18px}nav.m .msb button{height:40px;font-size:13px;font-weight:500}nav.m .msb button[aria-current=true]{font-weight:700;border-bottom-color:var(--gold)}nav.m .mb button .n{font-weight:400;color:var(--mut);font-size:11px;margin-left:3px}@media(max-width:700px){nav.m .pc{display:none}nav.m .wrap.mb,nav.m .wrap.msb{flex-wrap:wrap;white-space:normal;overflow:visible;gap:0 16px}nav.m .mb button{height:38px;font-size:13px}nav.m .msb button{height:36px}}
+nav.m .wrap.mtogw{display:none}nav.m .wrap.mb{align-items:stretch}nav.m .mi{position:relative;flex:0 0 auto}nav.m .dd{display:none;position:absolute;top:100%;left:-10px;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 26px rgba(0,0,0,.14);padding:6px 0;z-index:70}nav.m .dd button{display:block;width:100%;height:38px;padding:0 16px;text-align:left;border:0;font-size:14px;font-weight:500}nav.m .dd button:hover,nav.m .dd button:focus-visible{background:#f6f1e7}nav.m .dd button[aria-current=true]{font-weight:700;border-bottom:0;color:var(--gold)}nav.m .mi:hover .dd,nav.m .mi:focus-within .dd{display:block}
+@media(min-width:701px){nav.m .wrap.mb{overflow:visible}}
+@media(max-width:700px){nav.m .wrap.mtogw{display:flex}nav.m #mmtog{height:46px;font-weight:600;width:100%;text-align:left}nav.m .wrap.mb{display:none}nav.m .wrap.mb.open{display:block;overflow:visible;white-space:normal;padding-bottom:8px}nav.m .mi{display:block;width:100%}nav.m .mi>button{height:40px;width:100%;text-align:left;font-weight:600}nav.m .dd{display:flex;flex-wrap:wrap;position:static;border:0;box-shadow:none;padding:0 0 6px 14px;gap:0 14px;min-width:0;background:none}nav.m .dd button{display:inline-block;width:auto;height:34px;padding:0;font-size:13px}nav.m .pc{display:none}}
 nav.m{background:var(--card);border-bottom:1px solid var(--line)}
 nav.m{position:sticky;top:0;z-index:40}nav.m .wrap{display:flex;flex-wrap:nowrap;gap:0 22px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.m .wrap::-webkit-scrollbar{display:none}nav.m button{flex:0 0 auto}
 nav.m button{height:46px;padding:0;border:0;background:none;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);border-bottom:3px solid transparent}
@@ -298,6 +300,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 </div></header>
 
 <nav class="m" aria-label="Hlavné menu"><div id="menu">
+<div class="wrap mrow mtogw"><button type="button" id="mmtog" aria-expanded="false">☰ Kategórie</button></div>
 <div class="wrap mrow mb" id="mtop"></div>
 <div class="wrap mrow msb" id="msub" hidden></div>
 <div class="wrap mrow mc">
@@ -1711,18 +1714,23 @@ function mpass(x){if(!S.mk||S.q)return true;var m=mcat(x),k=m[0];
   if(S.mk==='ost'){if(k==='ost')return true;return mmob()&&(k==='noz'||k==='kef'||k==='hre')}
   if(m[0]!==S.mk)return false;return !S.ms||m[1]===S.ms}
 function mcount(k,sub){return P.filter(function(x){if(!canSeeProd(x))return false;var m=mcat(x);if(k==='ost')return m[0]==='ost'||(mmob()&&(m[0]==='noz'||m[0]==='kef'||m[0]==='hre'));return m[0]===k&&(!sub||m[1]===sub)}).length}
+function mobclose(){var t=$('mtop');if(t)t.classList.remove('open');var g=$('mmtog');if(g)g.setAttribute('aria-expanded','false')}
 function drawMenu(){
-  var t=$('mtop'),sb=$('msub');if(!t)return;t.innerHTML='';
-  MENU.forEach(function(g){var b=document.createElement('button');b.type='button';if(g.pc)b.className='pc';b.setAttribute('data-mk',g.k);
-    b.textContent=g.n;if(CUR==='shop'&&S.mk===g.k)b.setAttribute('aria-current','true');
-    b.onclick=function(){openMenu(g.k)};t.appendChild(b)});
-  var g=MENU.filter(function(x){return x.k===S.mk})[0];sb.innerHTML='';
-  if(g&&CUR==='shop'){var sn=g.subs&&S.ms?g.subs.filter(function(y){return y[0]===S.ms})[0][1]:'';$('prodh').textContent=g.n+(sn?' – '+sn:'')}
-  if(!g||!g.subs||CUR!=='shop'){sb.hidden=true;return}
-  sb.hidden=false;
-  [[null,'Všetko']].concat(g.subs).forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('data-ms',s[0]||'');
-    b.innerHTML=esc(s[1])+' <span class="n">'+mcount(g.k,s[0])+'</span>';if((S.ms||null)===s[0])b.setAttribute('aria-current','true');
-    b.onclick=function(){openMenu(g.k,s[0])};sb.appendChild(b)})}
+  var t=$('mtop'),sb=$('msub'),tg=$('mmtog');if(!t)return;t.innerHTML='';
+  var cur=MENU.filter(function(x){return x.k===S.mk})[0];
+  tg.textContent='☰ '+(CUR==='shop'&&cur?cur.n:'Kategórie');
+  tg.onclick=function(){var o=!t.classList.contains('open');t.classList.toggle('open',o);tg.setAttribute('aria-expanded',o)};
+  MENU.forEach(function(g){var w=document.createElement('div');w.className='mi'+(g.pc?' pc':'');
+    var b=document.createElement('button');b.type='button';b.setAttribute('data-mk',g.k);b.textContent=g.n;
+    if(CUR==='shop'&&S.mk===g.k)b.setAttribute('aria-current','true');
+    b.onclick=function(){mobclose();openMenu(g.k)};w.appendChild(b);
+    if(g.subs){var dd=document.createElement('div');dd.className='dd';
+      g.subs.forEach(function(s2){var c=document.createElement('button');c.type='button';c.setAttribute('data-ms',s2[0]);c.textContent=s2[1];
+        if(CUR==='shop'&&S.mk===g.k&&S.ms===s2[0])c.setAttribute('aria-current','true');
+        c.onclick=function(e){e.stopPropagation();mobclose();openMenu(g.k,s2[0]);if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()};dd.appendChild(c)});w.appendChild(dd)}
+    t.appendChild(w)});
+  sb.hidden=true;sb.innerHTML='';
+  if(cur&&CUR==='shop'){var sn=cur.subs&&S.ms?cur.subs.filter(function(y){return y[0]===S.ms})[0][1]:'';$('prodh').textContent=cur.n+(sn?' – '+sn:'')}}
 function openMenu(k,sub){
   CATGO=true;FB=[];FO=[];FU=[];FM=[];S.cat='Všetky';S.brand='Všetky';FCAT=[];CATKEY=null;S.q='';if($('q'))$('q').value='';
   S.mk=k;S.ms=sub||null;
