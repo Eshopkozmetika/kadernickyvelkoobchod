@@ -2158,7 +2158,7 @@ function vzDraw(bh){
       var fl=/FLORESSENCE/i.test(x.n);if(S.brand==='Nevitaly Farby'&&((line.indexOf('Floressence')===0)!==fl))return;
       cells[m[1]+'|'+m[2]]=x;lv[m[1]]=1;tn[m[2]]=1;any++});
     if(S.brand==='Nevitaly Farby'&&line.indexOf('Niu_Tech')===0)['5-73','6-72','7-73','8-72','9-73','6-7','5-36','6-36','9-11','6-44','7-522'].forEach(function(c){var q=c.split('-');if(!cells[q[0]+'|'+q[1]]&&G[line][c]){cells[q[0]+'|'+q[1]]={id:'',n:''};lv[q[0]]=1;tn[q[1]]=1;any++}});
-    if(S.brand==='Oro Therapy')['8-1','9-1'].forEach(function(c){var q=c.split('-');if(!cells[q[0]+'|'+q[1]]&&G[line][c]){cells[q[0]+'|'+q[1]]={id:'',n:''};lv[q[0]]=1;tn[q[1]]=1;any++}});
+    if(S.brand==='Oro Therapy'||S.brand==='Fanola Farby')(S.brand==='Oro Therapy'?['8-1','9-1']:['7-04','8-04','9-04']).forEach(function(c){var q=c.split('-');if(!cells[q[0]+'|'+q[1]]&&G[line][c]){cells[q[0]+'|'+q[1]]={id:'',n:''};lv[q[0]]=1;tn[q[1]]=1;any++}});
     if(!any)return;
     var L=Object.keys(lv).sort(function(a,b){return a-b}),T=Object.keys(tn).sort(function(a,b){if(S.brand==='Nevitaly Farby'||S.brand==='Oro Therapy'||S.brand==='Fanola Farby')return a<b?-1:a>b?1:0;return (parseInt(a,10)-parseInt(b,10))||(a.length-b.length)||(a<b?-1:1)});
     var h='<div class="vzw"><h3>Vzorkovník – '+esc(line)+'</h3><p>Približné odtiene podľa vzorkovníka. Kliknutím otvoríte produkt.</p><div class="vzs"><div class="vzg" style="grid-template-columns:28px repeat('+T.length+',40px)">';
