@@ -2154,7 +2154,7 @@ function vzDraw(bh){
     if(!any)return;
     var L=Object.keys(lv).sort(function(a,b){return a-b}),T=Object.keys(tn).sort(function(a,b){return (parseInt(a,10)-parseInt(b,10))||(a.length-b.length)||(a<b?-1:1)});
     var h='<div class="vzw"><h3>Vzorkovník – '+esc(line)+'</h3><p>Približné odtiene podľa vzorkovníka. Kliknutím otvoríte produkt.</p><div class="vzs"><div class="vzg" style="grid-template-columns:28px repeat('+T.length+',40px)">';
-    L.forEach(function(l,li){var SF=line.indexOf('Floressence')===0&&l==='12',ri=li+1,lc=0;h+='<b'+(SF?' style="grid-row:'+ri+';grid-column:1"':'')+'>'+esc(l)+'</b>';T.forEach(function(t,ti){var x=cells[l+'|'+t];
+    L.forEach(function(l,li){var SF=S.brand==='Nevitaly Farby'&&l==='12',ri=li+1,lc=0;h+='<b'+(SF?' style="grid-row:'+ri+';grid-column:1"':'')+'>'+esc(l)+'</b>';T.forEach(function(t,ti){var x=cells[l+'|'+t];
       if(!x){if(!SF)h+='<span></span>';return}
       var hex=G[line][l+'-'+t];
       var lab=esc(l+'/'+t),fg='#3a352f';
