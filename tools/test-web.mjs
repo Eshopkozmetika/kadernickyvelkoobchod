@@ -12,7 +12,7 @@ await p.goto(url);
 const txt = s => p.locator(s).innerText();
 const level = n => p.click(`#viewseg [data-l="${n}"]`);
 const nP = (f = 'true') => p.evaluate(`P.filter(x => canSeeProd(x) && (${f})).length`);
-const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.click('#vc'); } else await p.click(`#menu [data-go="${k}"]`); };
+const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.click('#vc'); } else if (['promo','colors','train'].includes(k)) await p.evaluate(x => go(x), k); else await p.click(`#menu [data-go="${k}"]`); };
 
 // 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
 ok((await p.locator('#grid .card').count()) === (await nP()) && (await nP()) > 400, 'návštevník vidí celý katalóg z Money (skladom, 400+ produktov)');
@@ -128,7 +128,7 @@ ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.length
 
 // 10) úvodná stránka schváleného kaderníka: akcie, značky, zoznamy, posledná objednávka
 await p.goto(url); await level(2); await go('shop');
-ok(await p.locator('.pcards .pcard').count() === 3, 'akcie sú v rade (3 karty)');
+ok(await p.locator('.pcards .pcard').count() === 2, 'akcie sú v rade (2 karty)');
 ok((await p.locator('#btiles .btile').count()) === (await p.evaluate(() => B.length)), 'dlaždice značiek zodpovedajú zoznamu značiek');
 ok((await txt('#btiles')).includes('Fanola Farby') && (await txt('#btiles')).includes('Nevitaly Farby') && (await txt('#btiles')).includes('Oro Therapy'), 'Fanola Farby, Nevitaly Farby a Oro Therapy sú samostatné značky');
 await p.locator('#btiles .btile', { hasText: 'HC Laboratory' }).click(); await p.click('#vc');
@@ -341,7 +341,8 @@ await p.evaluate(() => openCat('tools')); ok(await p.locator('#grid .card').coun
 await p.evaluate(() => openCat('brands'));
 await p.click('#subtiles .stile:has-text("Tutto Farby")');
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.b === 'Tutto Farby').length), 'menu Značky: výber značky');
-await p.click('#menu [data-go="train"]'); ok(/Školenia a semináre/.test(await txt('#s-train')), 'menu Školenia otvorí stránku');
+ok(await p.locator('#menu [data-go="promo"], #menu [data-go="train"], #menu [data-go="colors"], #menu [data-go="audit"]').count() === 0, 'menu nemá Akcie, Školenia, Tabuľku odtieňov ani Audit');
+await p.click('#menu [data-go="admin"]'); await p.click('.atab[data-atab="audit"] >> nth=0'); ok(await p.locator('#s-audit.on').count() === 1, 'Audit a plán sa otvorí pod Administráciou');
 await p.click('#logo'); ok(await p.locator('#crumb').isHidden() && await p.locator('#homeA').isVisible(), 'Domov vráti úvodnú stránku');
 
 // 26b) nové menu: kategórie a podkategórie
