@@ -287,6 +287,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <button type="button" data-l="0" aria-pressed="true">Návštevník</button>
 <button type="button" data-l="1" aria-pressed="false">Čakajúci účet</button>
 <button type="button" data-l="2" aria-pressed="false">Schválený kaderník</button>
+<button type="button" data-l="3" aria-pressed="false">Obchodník</button>
 </div>
 <label id="firstlbl" hidden style="display:none;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="firstchk"> Salón ešte nenakupoval (prvá objednávka)</label>
 <span class="demohint" style="color:var(--mut)">Vďaka tomuto prepínaču v administrácii hneď skontrolujete, čo kto uvidí.</span>
@@ -367,7 +368,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <section id="s-admin"><div class="wrap" style="padding-bottom:40px">
 <div class="abar"><span class="alogo">Lovare</span><span class="asep">›</span><strong>Frontoffice</strong><span class="asep">›</span><strong>Veľkoobchod</strong><span style="flex:1"></span><span class="seg"><span>Backoffice</span><span class="on">Frontoffice</span></span></div>
 <p class="note" style="margin:10px 0 0">Ukážka, ako bude vyzerať sekcia Frontoffice › Veľkoobchod v administrácii Lovare. Backoffice (produkty, sklad, ceny, objednávky, zákazníci) už existuje a web z neho údaje číta. Chránené údaje musí v ostrej verzii kontrolovať server.</p>
-<div class="atabs" role="tablist" aria-label="Frontoffice Veľkoobchod"><button type="button" class="atab" role="tab" data-ap-tab="blocks">Bloky úvodnej stránky</button><button type="button" class="atab" role="tab" data-ap-tab="menu">Menu webu</button><button type="button" class="atab" role="tab" data-ap-tab="cats">Kategórie</button><button type="button" class="atab" role="tab" data-ap-tab="subs">Podkategórie</button><button type="button" class="atab" role="tab" data-ap-tab="arts">Články</button><button type="button" class="atab" role="tab" data-ap-tab="train">Školenia</button><button type="button" class="atab" role="tab" data-ap-tab="site">Nastavenia webu</button><button type="button" class="atab" role="tab" data-ap-tab="rules">Pravidlá prístupu a zobrazovania</button><button type="button" class="atab" role="tab" data-ap-tab="regs">Registrácie salónov</button><button type="button" class="atab" role="tab" data-ap-tab="staff">Zamestnanci a práva</button><button type="button" class="atab" role="tab" data-ap-tab="mkt">Marketing</button><button type="button" class="atab" role="tab" data-ap-tab="refs">Odporúčania</button><button type="button" class="atab" role="tab" data-ap-tab="promo">Akcie</button><button type="button" class="atab" role="tab" data-ap-tab="gifts">Darčeky a doprava</button><button type="button" class="atab" role="tab" data-ap-tab="coupons">Kupóny</button><button type="button" class="atab" role="tab" data-ap-tab="seo">SEO</button><button type="button" class="atab" data-atab="audit">Audit a plán</button></div>
+<div class="atabs" role="tablist" aria-label="Frontoffice Veľkoobchod"><button type="button" class="atab" role="tab" data-ap-tab="blocks">Bloky úvodnej stránky</button><button type="button" class="atab" role="tab" data-ap-tab="menu">Menu webu</button><button type="button" class="atab" role="tab" data-ap-tab="cats">Kategórie</button><button type="button" class="atab" role="tab" data-ap-tab="subs">Podkategórie</button><button type="button" class="atab" role="tab" data-ap-tab="arts">Články</button><button type="button" class="atab" role="tab" data-ap-tab="train">Školenia</button><button type="button" class="atab" role="tab" data-ap-tab="site">Nastavenia webu</button><button type="button" class="atab" role="tab" data-ap-tab="rules">Pravidlá prístupu a zobrazovania</button><button type="button" class="atab" role="tab" data-ap-tab="regs">Registrácie salónov</button><button type="button" class="atab" role="tab" data-ap-tab="reps">Obchodníci</button><button type="button" class="atab" role="tab" data-ap-tab="staff">Zamestnanci a práva</button><button type="button" class="atab" role="tab" data-ap-tab="mkt">Marketing</button><button type="button" class="atab" role="tab" data-ap-tab="refs">Odporúčania</button><button type="button" class="atab" role="tab" data-ap-tab="promo">Akcie</button><button type="button" class="atab" role="tab" data-ap-tab="gifts">Darčeky a doprava</button><button type="button" class="atab" role="tab" data-ap-tab="coupons">Kupóny</button><button type="button" class="atab" role="tab" data-ap-tab="seo">SEO</button><button type="button" class="atab" data-atab="audit">Audit a plán</button></div>
 <div id="apanels"><div class="apanel" data-ap="blocks" hidden><h2 class="ah">Bloky úvodnej stránky</h2><p class="pill ai">Bloky sa na úvodnej stránke zobrazujú v tomto poradí. Poradie meníte ťahaním za rúčku ⋮⋮ alebo šípkami. Odškrtnutý blok sa zákazníkovi nezobrazí.</p><div id="ad-blocks" class="adl"></div><p class="pill">Zmeny sa ukladajú v Lovare. Zákazník vidí bloky podľa svojho stavu (neprihlásený, čaká na schválenie, schválený).</p></div>
 <div class="apanel" data-ap="menu" hidden><h2 class="ah">Menu webu</h2><p class="pill ai">Zobrazovanie a poradie značiek a podkategórií v hlavnom menu. Poradie meníte ťahaním za ⋮⋮. Skrytá položka sa v menu nezobrazí, produkty ostanú dostupné cez vyhľadávanie podľa pravidiel prístupu.</p><div id="ad-menu" class="adl"></div><button class="btn o s" type="button" id="ad-menu-add" style="margin-top:10px">Pridať položku menu</button></div>
 <div class="apanel" data-ap="cats" hidden><h2 class="ah">Kategórie</h2><p class="pill ai">Pre každú značku alebo kategóriu nastavíte vzhľad a to, čo sa pri jej otvorení zákazníkovi ukáže: akcie, vyskakovacie okno a úvodný text.</p><div id="ad-cat" data-lvl="cat"></div></div>
@@ -375,6 +376,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <div class="apanel" data-ap="arts" hidden><h2 class="ah">Články</h2><p class="pill ai">Články a tipy pre salóny (napr. návody, novinky). Zatiaľ nie sú žiadne vytvorené, obsah dodá majiteľ.</p><div class="tw"><table><thead><tr><th>Názov</th><th>Kategória</th><th>Stav</th><th>Akcia</th></tr></thead><tbody><tr><td colspan="4" style="color:var(--mut)">Zatiaľ žiadny článok.</td></tr></tbody></table></div><div class="box" style="max-width:760px;margin-top:14px"><div style="display:grid;gap:12px"><div><label class="al" for="ar-t">Názov článku</label><input id="ar-t" type="text" style="width:100%"></div><div><label class="al" for="ar-b">Text</label><textarea id="ar-b" rows="4" style="width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line,#d9d2c8);border-radius:6px"></textarea></div><div><label class="al" for="ar-s">Stav</label><select id="ar-s"><option>Koncept</option><option>Zverejnený</option></select></div></div><button class="btn s" type="button" id="ar-save" style="margin-top:12px">Uložiť (ukážka)</button></div></div>
 <div class="apanel" data-ap="train" hidden><h2 class="ah">Školenia</h2><p class="pill ai">Termíny školení a seminárov. Zákazník ich uvidí na webe a prihlási sa priamo tam. Zatiaľ nie sú zadané žiadne termíny.</p><div class="tw"><table><thead><tr><th>Názov</th><th>Termín</th><th>Miesto</th><th>Cena</th><th>Voľné miesta</th><th>Akcia</th></tr></thead><tbody><tr><td colspan="6" style="color:var(--mut)">Zatiaľ žiadne školenie.</td></tr></tbody></table></div><div class="box" style="max-width:820px;margin-top:14px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px"><div><label class="al" for="tr-n">Názov</label><input id="tr-n" type="text" style="width:100%"></div><div><label class="al" for="tr-d">Termín</label><input id="tr-d" type="date" style="width:100%"></div><div><label class="al" for="tr-m">Miesto</label><input id="tr-m" type="text" style="width:100%"></div><div><label class="al" for="tr-p">Cena (€)</label><input class="n" id="tr-p" type="number" min="0" style="width:100%"></div><div><label class="al" for="tr-c">Kapacita</label><input class="n" id="tr-c" type="number" min="0" style="width:100%"></div></div><button class="btn s" type="button" id="tr-save" style="margin-top:12px">Pridať školenie (ukážka)</button></div></div>
 <div class="apanel" data-ap="site" hidden><h2 class="ah">Nastavenia webu</h2><p class="pill ai">Základné údaje obchodu. Nezabudnite, že sa zobrazujú zákazníkom v pätičke a v e-mailoch.</p><div class="box" style="max-width:820px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px"><div><label class="al" for="st-n">Názov veľkoobchodu</label><input id="st-n" type="text" value="Kadernícky veľkoobchod" style="width:100%"></div><div><label class="al" for="st-e">Kontaktný e-mail</label><input id="st-e" type="text" placeholder="[e-mail]" style="width:100%"></div><div><label class="al" for="st-t">Kontaktný telefón</label><input id="st-t" type="text" placeholder="[telefón]" style="width:100%"></div><div><label class="al" for="st-a">Adresa</label><input id="st-a" type="text" placeholder="[adresa]" style="width:100%"></div><div><label class="al" for="st-l">Logo</label><input id="st-l" type="file" style="width:100%"></div><div><label class="al" for="st-r">Registrácia nového salónu</label><select id="st-r"><option>Zapnutá (so schválením zamestnancom)</option><option>Vypnutá</option></select></div></div><button class="btn s" type="button" id="st-save" style="margin-top:12px">Uložiť (ukážka)</button></div></div>
+<div class="apanel" data-ap="reps" hidden><h2 class="ah">Obchodníci</h2><p class="pill ai">Obchodník si na webe vyberá odberateľa len zo svojich klientov a zadáva objednávky v ich mene. Provízia sa počíta z tovaru s DPH po zľavách, bez dopravy, a stornovaná objednávka sa nepočíta. Klientov prideľuje a sadzbu provízie nastavuje zamestnanec s právom na obchodníkov. Sadzbu vyplňte, v ukážke žiadna nie je.</p><div id="ad-reps"></div></div>
 <div class="apanel" data-ap="rules" hidden><h2 class="ah">Pravidlá prístupu a zobrazovania</h2><div style="padding:32px 0 8px">
 <p style="margin:0;color:var(--mut);max-width:780px">Pri každej značke sa nastavuje zvlášť, kto vidí produkt, kto vidí cenu a kto môže objednať. Pod značkou sú jej kategórie: ak chcete skryť ceny len pri jednej kategórii (napr. Oxidanty), zmeňte riadok s „↳“, inak platí pravidlo značky. Zmena sa hneď prejaví v obchode. Hore si môžete zvoliť „Zobraziť ako“.</p></div>
 <div class="tw" style="margin-top:20px"><table><thead><tr><th>Značka</th><th>Viditeľnosť produktov</th><th>Viditeľnosť cien</th><th>Objednávanie</th></tr></thead><tbody id="rules"></tbody></table></div>
@@ -449,7 +451,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <div class="box"><h2 class="ckh">2. Doručenie</h2><div class="opts" id="dlv"></div><div id="dlvx"></div></div>
 <div class="box"><h2 class="ckh">3. Platba</h2><div class="opts" id="pay"></div></div>
 <div class="box"><h2 class="ckh">4. Údaje salónu</h2>
-<div class="ckf"><label>Salón / firma<input id="o-firm" value="Salón U Ivany"></label><label>IČO<input id="o-ico" value="[IČO]"></label><label>Kontaktná osoba<input id="o-os" value="[meno]"></label><label>Telefón<input id="o-tel" value="[telefón]"></label><label>E-mail<input id="o-em" value="[e-mail]"></label><label>Fakturačná adresa<input id="o-fa" value="[adresa salónu]"></label></div>
+<div class="ckf"><label id="repcl" style="display:none;grid-column:1/-1;font-weight:600">Objednávka pre klienta (z vášho adresára)<select id="o-cl" style="width:100%"></select></label><label>Salón / firma<input id="o-firm" value="Salón U Ivany"></label><label>IČO<input id="o-ico" value="[IČO]"></label><label>Kontaktná osoba<input id="o-os" value="[meno]"></label><label>Telefón<input id="o-tel" value="[telefón]"></label><label>E-mail<input id="o-em" value="[e-mail]"></label><label>Fakturačná adresa<input id="o-fa" value="[adresa salónu]"></label></div>
 <label style="display:block;margin-top:12px">Poznámka k objednávke<textarea id="o-note" rows="2" style="width:100%"></textarea></label>
 </div>
 </div>
@@ -1898,14 +1900,16 @@ function ckUI(){
 function sendOrder(){
   var c=cartTotals();if(!c.n)return;var er=[];
   if(!$('o-ok').checked)er.push('Potvrďte súhlas s obchodnými podmienkami.');
+  if(S.rep&&!S.repClient)er.push('Vyberte klienta, pre ktorého objednávku zadávate.');
   if(S.dlv==='packeta'&&!(S.pick||'').trim())er.push('Vyberte výdajné miesto.');
   if(S.dlv==='kurier'&&$('o-adr')&&!$('o-adr').value.trim())er.push('Vyplňte dodaciu adresu.');
   $('oerr').textContent=er.join(' ');$('odone').hidden=true;
   if(er.length)return;
   if(S.coupon&&couponCalc().ok){S.used[S.coupon.code]=true;S.coupon=null}
-  $('odone').hidden=false;$('odone').textContent='Objednávka (ukážka) č. UKAZKA-'+(Date.now()%100000)+': '+orderLines().length+' riadkov pre sklad a účtovníctvo, tovar '+fmt(c.t)+' €, doručenie: '+DLV[S.dlv].n+(S.dlv==='osobne'?' ('+S.shop+')':'')+', platba: '+PAY[S.pay].n+'. Do Lovare by sa teraz odoslala. Nič sa naozaj neodoslalo.';
+  $('odone').hidden=false;$('odone').textContent='Objednávka (ukážka) č. UKAZKA-'+(Date.now()%100000)+': '+orderLines().length+' riadkov pre sklad a účtovníctvo, tovar '+fmt(c.t)+' €, doručenie: '+DLV[S.dlv].n+(S.dlv==='osobne'?' ('+S.shop+')':'')+', platba: '+PAY[S.pay].n+'. Do Lovare by sa teraz odoslala'+(S.rep?' v mene klienta '+S.repClient+' a započítala by sa obchodníkovi do provízie'+(REPS[0].rate!=null?' ('+fmt(c.t*REPS[0].rate/100)+' € pri sadzbe '+REPS[0].rate+' %)':' (sadzba provízie nie je nastavená)'):'')+'. Nič sa naozaj neodoslalo.';
 }
 function cartUI(){
+  repCartUI();
   var c=cartTotals();
   $('cn').textContent=c.n;$('ct').textContent=fmt(c.t);$('dn').textContent=c.n+' ks';$('dt').textContent=fmt(c.t)+' €';
   $('dock').hidden=c.n===0||CUR==='cart';$('cartempty').hidden=c.n>0;$('cartwrap').hidden=c.n===0;
@@ -2053,15 +2057,38 @@ function admCatForm(box,lvl){
   +'<button class="btn s" type="button" id="'+id+'-save" style="margin-top:14px">Uložiť (ukážka)</button> <span class="pill" id="'+id+'-m"></span></div>';
   $(id+'-p').innerHTML=PROMOS.map(function(p,i){return '<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" '+(p.on?'checked':'')+' style="width:18px;height:18px"> '+esc(p.name)+'</label>'}).join('')||'<span class="pill">Žiadna akcia.</span>';
   $(id+'-save').onclick=function(){$(id+'-m').textContent='Uložené (len ukážka).'}}
-var ADM_PERM=[['Schvaľovať registrácie salónov',[1,1,0]],['Upravovať akcie',[1,1,0]],['Upravovať pravidlá prístupu a cien',[1,0,0]],['Upravovať darčeky a kupóny',[1,1,0]],['Upravovať marketing a odporúčania',[1,1,0]],['Upravovať bloky, menu a kategórie',[1,0,1]],['Písať články a školenia',[1,0,1]],['Upravovať SEO a nastavenia webu',[1,0,0]],['Spravovať zamestnancov a práva',[1,0,0]]];
+var ADM_PERM=[['Schvaľovať registrácie salónov',[1,1,0]],['Upravovať akcie',[1,1,0]],['Upravovať pravidlá prístupu a cien',[1,0,0]],['Upravovať darčeky a kupóny',[1,1,0]],['Upravovať marketing a odporúčania',[1,1,0]],['Upravovať bloky, menu a kategórie',[1,0,1]],['Písať články a školenia',[1,0,1]],['Upravovať SEO a nastavenia webu',[1,0,0]],['Prideľovať klientov obchodníkom a nastavovať províziu',[1,1,0]],['Spravovať zamestnancov a práva',[1,0,0]]];
+
+/* ---------- OBCHODNÍCI (ukážka) ---------- */
+var REPS=[{id:'r1',n:'Obchodník (ukážka)',rate:null,clients:['Salón U Ivany','Salón Krása (ukážka)']}];
+function allSalons(){var a=['Salón U Ivany'];SAMPLE_REGS.forEach(function(r){a.push(r.salon)});if(REG.data&&REG.data.salon&&a.indexOf(REG.data.salon)<0)a.push(REG.data.salon);return a}
+function repCartUI(){
+  var l=$('repcl');if(!l)return;l.style.display=S.rep?'block':'none';if(!S.rep)return;
+  var s=$('o-cl'),cl=REPS[0].clients;
+  s.innerHTML='<option value="">— vyberte klienta —</option>'+cl.map(function(x){return '<option'+(x===S.repClient?' selected':'')+'>'+esc(x)+'</option>'}).join('');
+  s.onchange=function(){S.repClient=s.value||null;if(s.value)$('o-firm').value=s.value};}
+function repClientsDlg(){
+  var cl=REPS[0].clients;
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Moji klienti</h2><p class="pill" style="margin:0 0 12px">Klientov vám prideľuje zamestnanec v administrácii. Objednávku pre nich zadáte v košíku výberom klienta.</p>'+(cl.length?'<table class="ptab" style="width:100%"><tbody>'+cl.map(function(x){return '<tr><td>'+esc(x)+'</td></tr>'}).join('')+'</tbody></table>':'<p>Zatiaľ vám nebol pridelený žiadny klient.</p>')+'<div style="margin-top:14px"><button class="btn" type="button" id="rcx">Zavrieť</button></div>');$('rcx').onclick=closeDlg}
+function admDrawReps(){
+  var b=$('ad-reps');if(!b)return;var h='';
+  REPS.forEach(function(r,i){
+    h+='<div class="box" style="max-width:820px;margin-bottom:14px"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><div><strong style="font-size:17px">'+esc(r.n)+'</strong></div><span style="flex:1"></span><div><label class="al" for="rr-'+i+'">Provízia (% zo základu)</label><input class="n" id="rr-'+i+'" type="number" min="0" max="100" step="0.5" placeholder="[sadzba]" value="'+(r.rate==null?'':r.rate)+'" style="width:140px"></div></div>'
+    +'<h3 style="font-size:16px;margin:14px 0 6px">Pridelení klienti ('+r.clients.length+')</h3><div style="display:flex;flex-wrap:wrap;gap:6px">'+(r.clients.map(function(c,j){return '<span class="chip" style="display:inline-flex;gap:6px;align-items:center">'+esc(c)+' <button type="button" data-rm="'+i+'|'+j+'" aria-label="Odobrať klienta '+esc(c)+'" style="border:0;background:none;cursor:pointer">×</button></span>'}).join('')||'<span class="pill">Žiadny klient.</span>')+'</div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><select id="rs-'+i+'" aria-label="Pridať klienta"><option value="">— vyberte salón —</option>'+allSalons().filter(function(x){return r.clients.indexOf(x)<0}).map(function(x){return '<option>'+esc(x)+'</option>'}).join('')+'</select><button class="btn o s" type="button" data-add="'+i+'">Prideliť klienta</button></div></div>'});
+  b.innerHTML=h;
+  REPS.forEach(function(r,i){$('rr-'+i).onchange=function(){var v=$('rr-'+i).value;r.rate=v===''?null:Math.max(0,Math.min(100,+v))}});
+  Array.prototype.forEach.call(b.querySelectorAll('[data-rm]'),function(x){x.onclick=function(){var a=x.getAttribute('data-rm').split('|');REPS[+a[0]].clients.splice(+a[1],1);admDrawReps()}});
+  Array.prototype.forEach.call(b.querySelectorAll('[data-add]'),function(x){x.onclick=function(){var i=+x.getAttribute('data-add'),v=$('rs-'+i).value;if(v){REPS[i].clients.push(v);admDrawReps()}}})}
 function admTab(k){
   Array.prototype.forEach.call(document.querySelectorAll('.apanel'),function(x){x.hidden=x.getAttribute('data-ap')!==k});
   Array.prototype.forEach.call(document.querySelectorAll('[data-ap-tab]'),function(b){if(b.getAttribute('data-ap-tab')===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(k==='blocks')admDrawBlocks();if(k==='menu')admDrawMenu();
+  if(k==='reps')admDrawReps();if(k==='blocks')admDrawBlocks();if(k==='menu')admDrawMenu();
   if(k==='cats')admCatForm($('ad-cat'),'cat');if(k==='subs')admCatForm($('ad-sub'),'sub')}
 function admInit(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-ap-tab]'),function(b){b.onclick=function(){admTab(b.getAttribute('data-ap-tab'))}});
   var tb=document.querySelector('#ad-perm tbody');tb.innerHTML=ADM_PERM.map(function(r){return '<tr><td>'+esc(r[0])+'</td>'+r[1].map(function(v,i){return '<td><input type="checkbox" '+(v?'checked':'')+(i===0?' disabled':'')+' style="width:18px;height:18px" aria-label="'+esc(r[0])+'"></td>'}).join('')+'</tr>'}).join('');
+  var rp=document.querySelector('[data-ap="regs"]');if(rp){var mgd=document.createElement('div');mgd.innerHTML='<div class="box" style="max-width:820px;margin-top:22px"><h3 style="font-size:18px;margin:0 0 6px">Prechod zo starého e-shopu</h3><p class="pill" style="margin:0 0 10px">Klienti zo starého webu sa naimportujú bez hesiel (heslá sa neprenášajú). Každému príde e-mail s odkazom na nastavenie nového hesla. Klient to môže spraviť aj sám cez „Prvé prihlásenie na novom webe“ alebo „Zabudli ste heslo?“. Odkaz platí 60 minút a dá sa použiť raz.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn o s" type="button" id="mg-imp">Importovať klientov (CSV)</button><button class="btn s" type="button" id="mg-send">Poslať výzvu na nastavenie hesla</button></div><p class="pill" id="mg-m" style="margin:10px 0 0"></p></div>';rp.appendChild(mgd);$('mg-imp').onclick=function(){$('mg-m').textContent='V ukážke sa nič nenahráva. V Lovare to bude import zákazníkov (CSV) s typom Veľkoobchod.'};$('mg-send').onclick=function(){$('mg-m').textContent='Výzva sa v ukážke neodošle. V Lovare ju dostane každý importovaný klient e-mailom.'}}
   var ab=$('ad-menu-add');if(ab)ab.onclick=function(){ADM_MENU.push({k:'x'+ADM_MENU.length,n:'Nová položka',on:true,subs:[]});admDrawMenu()};
   var bk=$('aud-back');if(bk)bk.onclick=function(){go('admin')};
   admTab('rules')}
@@ -2083,7 +2110,7 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
 
 /* ---------- VIEW AS ---------- */
 Array.prototype.forEach.call($('viewseg').querySelectorAll('button'),function(b){b.onclick=function(){
-  S.level=+b.getAttribute('data-l');
+  var _n=+b.getAttribute('data-l');S.rep=_n===3;S.level=_n===3?2:_n;S.repClient=null;
   Array.prototype.forEach.call($('viewseg').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});
   renderAll();
 }});
@@ -2094,9 +2121,10 @@ function accountDlg(){
 function acctUI(){
   var a=$('acct');var fl=$('firstlbl');fl.style.display=S.level===2?'flex':'none';$('firstchk').checked=S.first;
   if(S.level===0)a.innerHTML='<button class="btn s" type="button" id="alog">Prihlásiť sa</button>';
-  else{var nm=(REG.data&&REG.data.salon)||'Salón U Ivany';
-    a.innerHTML='<details class="acm"><summary><span>'+esc(nm)+'<br>'+(S.level===1?'<span class="pill">Účet čaká na overenie</span>':'<span class="ok" style="font-size:13px">Schválený kaderník</span>')+'</span><i aria-hidden="true">▾</i></summary><div class="acmm"><button type="button" id="amy">Môj účet</button><button type="button" id="aout">Odhlásiť sa</button></div></details>';
+  else{var nm=S.rep?'Obchodník (ukážka)':((REG.data&&REG.data.salon)||'Salón U Ivany');
+    a.innerHTML='<details class="acm"><summary><span>'+esc(nm)+'<br>'+(S.level===1?'<span class="pill">Účet čaká na overenie</span>':'<span class="ok" style="font-size:13px">'+(S.rep?'Obchodný zástupca':'Schválený kaderník')+'</span>')+'</span><i aria-hidden="true">▾</i></summary><div class="acmm">'+(S.rep?'<button type="button" id="amc">Moji klienti</button>':'')+'<button type="button" id="amy">Môj účet</button><button type="button" id="aout">Odhlásiť sa</button></div></details>';
     $('amy').onclick=function(){a.querySelector('details').open=false;accountDlg()};
+    if($('amc'))$('amc').onclick=function(){a.querySelector('details').open=false;repClientsDlg()};
     $('aout').onclick=function(){setLevel(0);toast('Boli ste odhlásený.')}}
   if($('alog'))$('alog').onclick=function(){openLogin()};
 }
@@ -2901,7 +2929,7 @@ function openDlg(html){$('dlg').innerHTML=html;$('ov').hidden=false;var f=$('dlg
 function closeDlg(){$('ov').hidden=true;$('dlg').innerHTML=''}
 $('ov').onclick=function(e){if(e.target===$('ov'))closeDlg()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ov').hidden)closeDlg()});
-function setLevel(n){S.level=n;Array.prototype.forEach.call($('viewseg').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',+x.getAttribute('data-l')===n)});renderAll()}
+function setLevel(n){S.rep=false;S.repClient=null;S.level=n;Array.prototype.forEach.call($('viewseg').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',+x.getAttribute('data-l')===n)});renderAll()}
 function openReg(){
   if(REG.status==='pending'){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Registrácia už prebehla</h2><p>Váš účet čaká na overenie. Po schválení sa vám zobrazí cenník.</p><button class="btn" type="button" id="dx">Zavrieť</button>');$('dx').onclick=closeDlg;return}
   var fields=[['salon','Názov salónu','text',1],['ico','IČO','text',1],['osoba','Kontaktná osoba','text',1],['email','E-mail','email',1],['tel','Telefón','tel',1],['adr','Adresa prevádzky','text',1]];
