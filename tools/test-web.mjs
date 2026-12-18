@@ -315,28 +315,45 @@ await p.fill('#scanin', '019028'); await p.click('#scanf button[type=submit]');
 ok(await p.locator('#grid .card').count() === 1 && /revitalizačná/.test(await txt('#grid')), 'kód zadaný v skeneri nájde produkt podľa kódu');
 // 26) funkčné menu a kategórie
 await p.goto(url); await level(2);
-await p.click('#menu [data-cat="colors"]');
+await p.evaluate(() => openCat('colors'));
 ok(/Farby a oxidanty/.test(await txt('#prodh')) && await p.locator('#subtiles .stile').count() >= 3, 'menu Farby a oxidanty: stránka kategórie s dlaždicami podkategórií');
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => TOPC.colors.cats.includes(x.c)).length), 'kategória ukáže len svoje produkty');
 await p.click('#subtiles .stile:has-text("Oxidanty")');
 ok(/Oxidanty/.test(await txt('#prodh')) && await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.c === 'Oxidanty').length), 'podkategória a drobienková navigácia');
 await p.click('#subtiles .stile:has-text("Oxidanty")');
 ok(await p.locator('#grid .card').count() > 6, 'drobienka vráti na kategóriu');
-await p.click('#menu [data-cat="care"]');
+await p.evaluate(() => openCat('care'));
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => TOPC.care.cats.includes(x.c)).length), 'menu Starostlivosť');
-await p.click('#menu [data-cat="tools"]'); ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.c === 'Pomôcky').length), 'menu Pomôcky a elektro');
-await p.click('#menu [data-cat="brands"]');
+await p.evaluate(() => openCat('tools')); ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.c === 'Pomôcky').length), 'menu Pomôcky a elektro');
+await p.evaluate(() => openCat('brands'));
 await p.click('#subtiles .stile:has-text("Tutto Farby")');
 ok(await p.locator('#grid .card').count() === await p.evaluate(() => P.filter(x => x.b === 'Tutto Farby').length), 'menu Značky: výber značky');
 await p.click('#menu [data-go="train"]'); ok(/Školenia a semináre/.test(await txt('#s-train')), 'menu Školenia otvorí stránku');
 await p.click('#logo'); ok(await p.locator('#crumb').isHidden() && await p.locator('#homeA').isVisible(), 'Domov vráti úvodnú stránku');
 
+// 26b) nové menu: kategórie a podkategórie
+await p.goto(url); await level(2);
+ok(await p.locator('#mtop button').count() === 12, 'menu má 12 kategórií (vrátane Nožníc, Kefy, Hrebene na PC)');
+await p.click('#mtop [data-mk="fan"]');
+ok(await p.locator('#msub button').count() === 6 && /Fanola/.test(await txt('#prodh')), 'Fanola: podkategórie Color, No Yellow, Produkty, Pigmenty, Styling');
+await p.click('#msub [data-ms="noy"]');
+ok(/#\/kategoria\/fanola\/no-yellow$/.test(await p.evaluate(() => location.href)), 'adresa podkategórie menu');
+const nny = await p.evaluate(() => P.filter(x => /no yellow|antigiallo/i.test(x.n) && (x.b === 'Fanola' || x.b === 'Fanola Farby')).length);
+ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Yellow produkty');
+await p.click('#mtop [data-mk="nev"]');
+ok(await p.locator('#msub button').count() === 5, 'Nevitaly: Farby Niu_Tech, Farby Floressence, Produkty, Styling');
+await p.click('#msub [data-ms="flo"]');
+ok(await p.locator('.vzw h3:has-text("Floressence")').count() >= 1, 'Nevitaly – Floressence ukáže vzorkovník');
+await p.setViewportSize({ width: 390, height: 800 }); await p.goto(url + '#/kategoria/ostatne'); await p.reload();
+ok(await p.locator('#mtop .pc:visible').count() === 0, 'na mobile nie sú Nožnice, Kefy, Hrebene');
+await p.setViewportSize({ width: 1300, height: 900 });
+
 // 27) čisté adresy a prázdna stránka značky
 await p.goto(url); await level(2);
-await p.click('#menu [data-brand="Tutto Farby"]');
+await p.evaluate(() => openCat('brands', 'Tutto Farby'));
 ok(/#\/tutto-farby$/.test(await p.evaluate(() => location.href)), 'adresa značky: /tutto-farby');
 ok(await p.locator('.facets').isHidden(), 'v sekcii Tutto Farby nie sú zbytočné filtre');
-await p.click('#menu [data-cat="colors"]');
+await p.evaluate(() => openCat('colors'));
 ok(/#\/farby-a-oxidanty$/.test(await p.evaluate(() => location.href)), 'adresa kategórie: /farby-a-oxidanty');
 await p.click('.stile >> nth=0');
 ok(/#\/farby-a-oxidanty\/[a-z-]+$/.test(await p.evaluate(() => location.href)), 'adresa podkategórie');

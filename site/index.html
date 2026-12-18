@@ -40,6 +40,7 @@ header.s .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padd
 .scanv{width:100%;max-height:50vh;background:#000;border-radius:6px}
 .phb{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#f6f1e7;border-radius:4px}.phb svg{width:62%;height:62%}
 nav.m .mrow{align-items:center}nav.m .mc{border-top:1px solid var(--line)}nav.m .mc button{height:40px;font-size:13px}nav.m .mlab{flex:0 0 auto;font:600 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);width:68px}nav.m .mb button{font-weight:600}nav.m .mb button[aria-current=true]{font-weight:700}@media(max-width:700px){nav.m .mlab{display:none}}
+nav.m .msb{background:#faf6ee;border-top:1px solid var(--line);gap:0 18px}nav.m .msb button{height:40px;font-size:13px;font-weight:500}nav.m .msb button[aria-current=true]{font-weight:700;border-bottom-color:var(--gold)}nav.m .mb button .n{font-weight:400;color:var(--mut);font-size:11px;margin-left:3px}@media(max-width:700px){nav.m .pc{display:none}nav.m .wrap.mb,nav.m .wrap.msb{flex-wrap:wrap;white-space:normal;overflow:visible;gap:0 16px}nav.m .mb button{height:38px;font-size:13px}nav.m .msb button{height:36px}}
 nav.m{background:var(--card);border-bottom:1px solid var(--line)}
 nav.m{position:sticky;top:0;z-index:40}nav.m .wrap{display:flex;flex-wrap:nowrap;gap:0 22px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.m .wrap::-webkit-scrollbar{display:none}nav.m button{flex:0 0 auto}
 nav.m button{height:46px;padding:0;border:0;background:none;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);border-bottom:3px solid transparent}
@@ -297,28 +298,9 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 </div></header>
 
 <nav class="m" aria-label="Hlavné menu"><div id="menu">
-<div class="wrap mrow mb">
-<span class="mlab">Značky</span>
-<button type="button" data-brand="Nevitaly">Nevitaly</button>
-<button type="button" data-brand="Nevitaly Farby">Nevitaly farby</button>
-<button type="button" data-brand="Tutto Farby">Tutto</button>
-<button type="button" data-brand="Puring">Puring</button>
-<button type="button" data-brand="Fanola">Fanola</button>
-<button type="button" data-brand="Fanola Farby">Fanola farby</button>
-<button type="button" data-brand="Oro Therapy">Oro Therapy</button>
-<button type="button" data-brand="HC Laboratory">HC Laboratory</button>
-<button type="button" data-brand="Revox Plex">Revox Plex</button>
-<button type="button" data-brand="Maria Nila">Maria Nila</button>
-<button type="button" data-brand="Joico">Joico</button>
-<button type="button" data-brand="Olaplex">Olaplex</button>
-<button type="button" data-cat="brands">Všetky značky</button>
-</div>
+<div class="wrap mrow mb" id="mtop"></div>
+<div class="wrap mrow msb" id="msub" hidden></div>
 <div class="wrap mrow mc">
-<span class="mlab">Kategórie</span>
-<button type="button" data-cat="colors">Farby a oxidanty</button>
-<button type="button" data-cat="care">Starostlivosť</button>
-<button type="button" data-cat="style">Styling</button>
-<button type="button" data-cat="tools">Pomôcky a elektro</button>
 <button type="button" data-go="promo">Akcie</button>
 <button type="button" data-go="train">Školenia</button>
 <button type="button" data-go="colors" style="margin-left:auto">Tabuľka odtieňov</button>
@@ -1464,7 +1446,7 @@ var VIS={verejne:'Verejne',opravnene:'Iba oprávneným účtom'};
 var PRC={verejne:'Verejne',prihlasenie:'Po prihlásení',schvalenie:'Po schválení kaderníka'};
 var ORD={verejne:'Verejne',schvalenie:'Iba schváleným profesionálom'};
 var LST=['Veľkoobchod','Maloobchod']; /* typ zákazníka = cenník: veľkoobchodná alebo maloobchodná cena */
-var S={level:0,brand:'Všetky',cat:'Všetky',q:'',view:'rows',cart:{},showCart:false,first:false,bonus:null};
+var S={mk:null,ms:null,level:0,brand:'Všetky',cat:'Všetky',q:'',view:'rows',cart:{},showCart:false,first:false,bonus:null};
 /* Marketingové pravidlá: v ostrej verzii ich drží administrácia Lovare. */
 var MKT={
   welcome:{min:50,comboMin:100,opts:[{id:'ship',name:'Doprava zdarma',kod:'DOPRAVA'},{id:'test',name:'Testovacie produkty pre váš salón',kod:'[kód]'},{id:'tool',name:'Kadernícka pomôcka z aktuálnej ponuky',kod:'[kód]'}]},
@@ -1701,8 +1683,54 @@ var TOPC={colors:{name:'Farby a oxidanty',cats:['Farby','Oxidanty','Zosvetľova�
   style:{name:'Styling',cats:['Styling','Tepelná ochrana']},
   tools:{name:'Pomôcky a elektro',cats:['Pomôcky']},
   brands:{name:'Značky',cats:null}};
+
+/* ---------- MENU: kategórie a podkategórie ---------- */
+var MENU=[
+ {k:'nev',n:'Nevitaly',subs:[['niu','Farby Niu_Tech'],['flo','Farby Floressence'],['prod','Produkty'],['styl','Styling']]},
+ {k:'tut',n:'Tutto'},
+ {k:'pur',n:'Puring',subs:[['prod','Produkty'],['styl','Styling']]},
+ {k:'hc',n:'HC Lab'},
+ {k:'fan',n:'Fanola',subs:[['color','Color'],['noy','No Yellow'],['prod','Produkty'],['pig','Pigmenty'],['styl','Styling']]},
+ {k:'ola',n:'Olaplex'},{k:'joi',n:'Joico'},{k:'ele',n:'Elektro'},
+ {k:'noz',n:'Nožnice',pc:1},{k:'kef',n:'Kefy',pc:1},{k:'hre',n:'Hrebene',pc:1},
+ {k:'ost',n:'Ostatné'}];
+function mcat(x){
+  if(x._m)return x._m;var n=x.n,r;
+  if(/nožni/i.test(n))r=['noz'];else if(/\bkef[ay]?\b|kefk/i.test(n))r=['kef'];else if(/hrebe[ňn]|hrebie/i.test(n))r=['hre'];
+  else if(/sušič|žehli|strojč|\bfén|kulm|elektr|zastrihá/i.test(n))r=['ele'];
+  else if(x.b==='Nevitaly'||x.b==='Nevitaly Farby'){var kd=nvKind(x);r=['nev',kd==='niu'?'niu':kd==='flo'?'flo':x.c==='Styling'?'styl':'prod']}
+  else if(x.b==='Tutto Farby')r=['tut'];
+  else if(x.b==='Puring')r=['pur',x.c==='Styling'?'styl':'prod'];
+  else if(x.b==='HC Laboratory')r=['hc'];
+  else if(x.b==='Fanola'||x.b==='Fanola Farby'){r=['fan',/no yellow|antigiallo/i.test(n)?'noy':/pigment/i.test(n)?'pig':x.b==='Fanola Farby'?'color':x.c==='Styling'?'styl':'prod']}
+  else if(x.b==='Olaplex')r=['ola'];else if(x.b==='Joico')r=['joi'];
+  else r=['ost'];
+  return x._m=r}
+function mmob(){return window.matchMedia&&window.matchMedia('(max-width:700px)').matches}
+function mpass(x){if(!S.mk||S.q)return true;var m=mcat(x),k=m[0];
+  if(S.mk==='ost'){if(k==='ost')return true;return mmob()&&(k==='noz'||k==='kef'||k==='hre')}
+  if(m[0]!==S.mk)return false;return !S.ms||m[1]===S.ms}
+function mcount(k,sub){return P.filter(function(x){if(!canSeeProd(x))return false;var m=mcat(x);if(k==='ost')return m[0]==='ost'||(mmob()&&(m[0]==='noz'||m[0]==='kef'||m[0]==='hre'));return m[0]===k&&(!sub||m[1]===sub)}).length}
+function drawMenu(){
+  var t=$('mtop'),sb=$('msub');if(!t)return;t.innerHTML='';
+  MENU.forEach(function(g){var b=document.createElement('button');b.type='button';if(g.pc)b.className='pc';b.setAttribute('data-mk',g.k);
+    b.textContent=g.n;if(CUR==='shop'&&S.mk===g.k)b.setAttribute('aria-current','true');
+    b.onclick=function(){openMenu(g.k)};t.appendChild(b)});
+  var g=MENU.filter(function(x){return x.k===S.mk})[0];sb.innerHTML='';
+  if(g&&CUR==='shop'){var sn=g.subs&&S.ms?g.subs.filter(function(y){return y[0]===S.ms})[0][1]:'';$('prodh').textContent=g.n+(sn?' – '+sn:'')}
+  if(!g||!g.subs||CUR!=='shop'){sb.hidden=true;return}
+  sb.hidden=false;
+  [[null,'Všetko']].concat(g.subs).forEach(function(s){var b=document.createElement('button');b.type='button';b.setAttribute('data-ms',s[0]||'');
+    b.innerHTML=esc(s[1])+' <span class="n">'+mcount(g.k,s[0])+'</span>';if((S.ms||null)===s[0])b.setAttribute('aria-current','true');
+    b.onclick=function(){openMenu(g.k,s[0])};sb.appendChild(b)})}
+function openMenu(k,sub){
+  CATGO=true;FB=[];FO=[];FU=[];FM=[];S.cat='Všetky';S.brand='Všetky';FCAT=[];CATKEY=null;S.q='';if($('q'))$('q').value='';
+  S.mk=k;S.ms=sub||null;
+  if(k==='nev'&&(sub==='niu'||sub==='flo')){S.brand='Nevitaly Farby';S.nvt=sub}
+  go('shop');CATGO=false;$('s-shop').classList.add('catmode');
+  redrawProducts();window.scrollTo(0,0)}
 function openCat(key,sub){
-  var t=TOPC[key];CATGO=true;
+  var t=TOPC[key];CATGO=true;S.mk=null;S.ms=null;
   FB=[];FO=[];FU=[];FM=[];S.cat='Všetky';S.brand='Všetky';
   FCAT=t.cats?t.cats.slice():[];CATKEY=key;S.q='';if($('q'))$('q').value='';
   if(sub){if(key==='brands'){S.brand=sub;if(S.view==='cards')S.view='rows'}else S.cat=sub}
@@ -1728,17 +1756,17 @@ function drawCathead(){
   (t.extra||[]).forEach(function(e){var b=document.createElement('button');b.type='button';b.className='stile';b.innerHTML='<div class="im"><span class="ph">'+esc(e[0])+'</span></div><strong>'+esc(e[0])+'</strong><span class="n">Otvoriť</span>';b.onclick=function(){go(e[1])};st.appendChild(b)});
   if(!st.children.length)st.hidden=true}
 function go(p){
-  CUR=p;if(!CATGO&&(p==='shop'||CATKEY)){if(p==='shop'||p!=='shop'){CATKEY=null;FCAT=[];$('s-shop').classList.remove('catmode');var _c=$('crumb'),_t=$('subtiles');if(_c)_c.hidden=true;if(_t)_t.hidden=true}}
+  CUR=p;if(!CATGO&&(p==='shop'||CATKEY)){if(p==='shop'||p!=='shop'){CATKEY=null;FCAT=[];S.mk=null;S.ms=null;$('s-shop').classList.remove('catmode');var _c=$('crumb'),_t=$('subtiles');if(_c)_c.hidden=true;if(_t)_t.hidden=true}}
   var _k=CATGO;  ['shop','colors','promo','admin','audit','cart','prod','train'].forEach(function(k){$('s-'+k).className=k===p?'on':''});
   Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.removeAttribute('aria-current')});
   var m=$('menu').querySelector('[data-go="'+p+'"]');if(m&&p!=='shop')m.setAttribute('aria-current','true');
   if(CATKEY&&p==='shop'){var mc=(CATKEY==='brands'&&S.brand!=='Všetky'&&$('menu').querySelector('[data-brand="'+S.brand+'"]'))||$('menu').querySelector('[data-cat="'+CATKEY+'"]');if(mc)mc.setAttribute('aria-current','true')}
+  drawMenu();
   if(p==='cart')cartUI();if(p==='prod')drawProd();if(p==='promo')drawPromo();if(p==='colors')drawColors();
   window.scrollTo(0,0);
   syncUrl();
 }
 Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.onclick=function(){if(b.getAttribute('data-brand'))openCat('brands',b.getAttribute('data-brand'));else if(b.getAttribute('data-cat'))openCat(b.getAttribute('data-cat'));else go(b.getAttribute('data-go'))}});
-Array.prototype.forEach.call($('menu').querySelectorAll('button[data-brand]'),function(b){var n=b.getAttribute('data-brand');if(!P.some(function(x){return x.b===n}))b.hidden=true});
 $('logo').onclick=function(){go('shop')};$('logo').onkeydown=function(e){if(e.key==='Enter')go('shop')};
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.qobtn'))qoGo()});function qoGo(){go('shop');S.view='table';redrawProducts();setTimeout(function(){$('prod').scrollIntoView()},0)}
 
@@ -1835,7 +1863,7 @@ function repeatOrder(){
 /* ---------- PRODUCTS ---------- */
 function normCode(q){var m=q.trim().match(/^(\d{1,2})\s*[-./]\s*(\d{1,2})$/);return m?m[1]+'-'+m[2]:null}
 function chips(){
-  $('chips').hidden=true;$('prodh').textContent=S.level===2?(S.brand==='Všetky'?'Všetky produkty':S.brand):'Nakupovať podľa značky';
+  $('chips').hidden=true;$('prodh').textContent=S.mk?(function(){var g=MENU.filter(function(x){return x.k===S.mk})[0],sn=g.subs&&S.ms?g.subs.filter(function(y){return y[0]===S.ms})[0][1]:'';return g.n+(sn?' – '+sn:'')})():S.level===2?(S.brand==='Všetky'?'Všetky produkty':S.brand):'Nakupovať podľa značky';
   Array.prototype.forEach.call(document.querySelectorAll('.btile'),function(t){t.setAttribute('aria-pressed',t.firstChild.textContent===S.brand)});
   var vis=P.filter(canSeeProd);
   $('chips').innerHTML='';
@@ -1899,7 +1927,7 @@ function cats(){
   });
 }
 function nvKind(x){if(x.b!=='Nevitaly Farby')return '';if(x.c!=='Farby')return 'oth';return /FLORESSENCE/i.test(x.n)?'flo':'niu'}
-function plist(){return P.filter(function(x){return fpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().indexOf(S.q.toLowerCase().trim())>-1})}
+function plist(){return P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().indexOf(S.q.toLowerCase().trim())>-1})}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
   var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+name);
@@ -1949,7 +1977,7 @@ function addBox(x){
   var a=document.createElement('button');a.className='btn s';a.type='button';a.textContent='Pridať';a.onclick=function(){setLine(x.id,x.n,x.p,qtyOf(x.id)+q,x.b)};
   var box=document.createElement('span');box.className='addrow';box.appendChild(w);box.appendChild(a);return box}
 function redrawProducts(){
-  cats();facets();drawCathead();
+  cats();facets();drawCathead();drawMenu();
   var bh=$('brandhint');bh.innerHTML='';
   if(S.brand==='Tutto Farby'&&canOrder('Tutto Farby')){
     var bhh='<div class="bhs">';
@@ -1957,7 +1985,7 @@ function redrawProducts(){
     bhh+='<div class="bhc"><span class="eyebrow">Hromadný výber</span><strong>Farby v prehľadnej tabuľke</strong><button type="button" class="btn s" id="bhgo">Vybrať odtiene</button></div></div>';
     bh.innerHTML=bhh;$('bhgo').onclick=function(){go('colors')};
     Array.prototype.forEach.call(bh.querySelectorAll('[data-bhp]'),function(b){b.onclick=function(){setPromo(PROMOS.filter(function(x){return x.id===b.getAttribute('data-bhp')})[0]);BS.open=true;go('promo');setTimeout(function(){var q=$('builder');if(q)q.scrollIntoView()},0)}})}
-  if(S.brand==='Nevitaly Farby'){var nt=document.createElement('div');nt.className='nvtabs';nt.setAttribute('role','tablist');
+  if(S.brand==='Nevitaly Farby'&&!S.mk){var nt=document.createElement('div');nt.className='nvtabs';nt.setAttribute('role','tablist');
     [['niu','Niu_Tech – amoniakové (bývalé BB)'],['flo','Floressence – bezamoniakové (bývalé CC)'],['oth','Oxidanty a ostatné']].forEach(function(t){var cnt=P.filter(function(x){return x.b==='Nevitaly Farby'&&nvKind(x)===t[0]}).length;if(!cnt)return;var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='nvtab'+((S.nvt||'niu')===t[0]?' on':'');b.setAttribute('aria-selected',(S.nvt||'niu')===t[0]);b.textContent=t[1]+' ('+cnt+')';b.onclick=function(){S.nvt=t[0];redrawProducts()};nt.appendChild(b)});bh.appendChild(nt)}
   if(BINTRO[S.brand]){var bi=document.createElement('div');bi.className='vzw';bi.innerHTML='<h3>'+esc(S.brand==='Nevitaly Farby'?'Nevitaly – farby':S.brand)+'</h3><p style="margin:0;font-size:14px;color:#3a352f">'+esc(BINTRO[S.brand])+' <em style="color:#8a8176">(ukážka textu)</em></p>';bh.appendChild(bi)}
   vzDraw(bh);
@@ -2564,6 +2592,7 @@ var SEC={colors:'tabulka-odtienov',promo:'akcie',train:'skolenia',cart:'kosik',a
 function pathFromState(){
   if(CUR==='prod'){var x=P.filter(function(y){return y.id===S.pid})[0];return x?'/produkt/'+slug(x.n)+'-'+x.id:'/'}
   if(SEC[CUR])return '/'+SEC[CUR];
+  if(S.mk&&CUR==='shop'){var mg=MENU.filter(function(x){return x.k===S.mk})[0],ms=mg.subs&&S.ms?mg.subs.filter(function(y){return y[0]===S.ms})[0][1]:'';return '/kategoria/'+slug(mg.n)+(ms?'/'+slug(ms):'')}
   if(CATKEY&&CATKEY!=='brands'){return '/'+slug(TOPC[CATKEY].name)+(S.cat!=='Všetky'?'/'+slug(S.cat):'')}
   if(S.brand!=='Všetky')return '/'+slug(S.brand)+(S.cat!=='Všetky'?'/'+slug(S.cat):'');
   if(CATKEY==='brands')return '/znacky';
@@ -2606,6 +2635,7 @@ function applyPath(path){
       openCat('brands',b);
       if(seg[1]){P.forEach(function(y){if(y.b===b&&slug(y.c)===seg[1])S.cat=y.c});if(S.cat!=='Všetky'){chips();redrawProducts()}}
       done=true}})}
+    if(!done&&s0==='kategoria'){MENU.forEach(function(g){if(!done&&slug(g.n)===seg[1]){var sb=null;(g.subs||[]).forEach(function(y){if(slug(y[1])===seg[2])sb=y[0]});openMenu(g.k,sb||undefined);done=true}})}
     if(!done&&s0==='znacky'){openCat('brands');done=true}
     if(!done){go('shop');chips();redrawProducts()}
   }finally{RT.busy=false}
