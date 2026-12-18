@@ -2150,6 +2150,7 @@ function vzDraw(bh){
     P.forEach(function(x){if(x.b!==S.brand||x.c!=='Farby')return;var m=/^(\d{1,2})[-.](\S+)\s/.exec(x.n);if(!m)return;
       if(line.indexOf('Floressence')===0&&m[2]==='14')return;
       if(line.indexOf('Niu_Tech')===0&&m[1]==='4'&&m[2]==='07')return;
+      if(line.indexOf('Niu_Tech')===0&&(m[2]==='31'||m[2]==='32'))return;
       var fl=/FLORESSENCE/i.test(x.n);if(S.brand==='Nevitaly Farby'&&((line.indexOf('Floressence')===0)!==fl))return;
       cells[m[1]+'|'+m[2]]=x;lv[m[1]]=1;tn[m[2]]=1;any++});
     if(!any)return;
