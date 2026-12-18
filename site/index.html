@@ -2023,7 +2023,7 @@ function redrawProducts(){
     bh.innerHTML=bhh;$('bhgo').onclick=function(){go('colors')};
     Array.prototype.forEach.call(bh.querySelectorAll('[data-bhp]'),function(b){b.onclick=function(){setPromo(PROMOS.filter(function(x){return x.id===b.getAttribute('data-bhp')})[0]);BS.open=true;go('promo');setTimeout(function(){var q=$('builder');if(q)q.scrollIntoView()},0)}})}
   if(S.brand==='Tutto Farby'){var tw=document.createElement('div');tw.className='vzw';
-    var fk=Object.keys(SWC).filter(function(k){return k.indexOf('|F')>0}).map(function(k){return k.replace('|F','')}).concat(['11-0','11-32','1-10','5-003','6-003','8-003','9-003']),lv={},tn={},cl={};
+    var fk=Object.keys(SWC).filter(function(k){return k.indexOf('|F')>0}).map(function(k){return k.replace('|F','')}).concat(['6-34','4-23','5-23','5-46','5-6','6-6','7-66','5-5','11-0','11-32','1-10','5-003','6-003','8-003','9-003']),lv={},tn={},cl={};
     fk.forEach(function(c){var i=c.indexOf('-'),l=c.slice(0,i),t=c.slice(i+1);lv[l]=1;tn[t]=1;cl[l+'|'+t]=c});
     var L=Object.keys(lv).sort(function(a,b){return a-b}),T=Object.keys(tn).sort(function(a,b){return (parseInt(a,10)-parseInt(b,10))||(a.length-b.length)||(a<b?-1:1)});
     var th='<h3>Vzorkovník – FRUITY</h3><p>Približné odtiene podľa vzorkovníka. Kliknutím otvoríte tabuľku odtieňov.</p><div class="vzs"><div class="vzg" style="grid-template-columns:28px repeat('+T.length+',40px)">';
