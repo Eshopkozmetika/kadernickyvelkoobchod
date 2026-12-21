@@ -398,6 +398,22 @@ await p.evaluate(() => go('admin')); await admTab('reps');
 await p.selectOption('#rs-0', 'Kaderníctvo Lucia (ukážka)'); await p.click('[data-add="0"]');
 ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí klienta obchodníkovi');
 
+
+/* napojenie na Lovare: sklad podľa EAN, nulový sklad sa skryje, neznámy produkt ostáva */
+{
+  const r = await p.evaluate(() => {
+    const x = PALL.find(y => PX[y.id] && PX[y.id].ean && (y.s == null || y.s > 0));
+    const pred = P.length, s0 = x.s;
+    const pr = {}; pr['EAN-test'] = { ean: PX[x.id].ean, stock: 0, price: 1 };
+    const n = lvApply({ products: pr });
+    const skryty = P.indexOf(x) < 0;
+    pr['EAN-test'].stock = 7; lvApply({ products: pr });
+    const spat = P.indexOf(x) >= 0 && x.s === 7;
+    x.s = s0; delete x.lv; P = PALL.filter(y => y.s == null || y.s > 0);
+    return { n, skryty, spat, pred, po: P.length };
+  });
+  ok(r.n === 1 && r.skryty && r.spat && r.pred === r.po, 'sklad z Lovare sa páruje podľa EAN a nulový sklad produkt skryje');
+}
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
