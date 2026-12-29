@@ -3019,6 +3019,7 @@ var LVD=['Puring','Maria Nila','Joico','Olaplex','Fanola','Nevitaly'];
 var LVC={'Styling a úprava':'Styling','Sady a balíčky':'Darčekové sady'}; /* rovnaká kategória napísaná v Lovare dvoma spôsobmi */
 function lvCat(c){return LVC[c]||c}
 function lvBrand(o){var b=LVB[o.brand]||o.brand||'Ostatné';
+  if(/^hrebe/i.test(o.category||''))return 'Hrebene'; if(/^kef/i.test(o.category||''))return 'Kefy'; /* kefy a hrebene podľa kategórie, nie podľa značky */
   if(b==='Fanola'&&/farb|oxid|toner|zosvet|korekt/i.test(o.category||''))b='Fanola Farby';
   return B.indexOf(b)<0?'Ostatné':b}
 function lvApply(d){
