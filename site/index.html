@@ -3224,7 +3224,7 @@ function renderAll(){acctUI();bannerUI();homeUI();chips();redrawProducts();admin
 /* ---------- NAPOJENIE NA LOVARE (sklad podľa čiarového kódu alebo kódu produktu) ---------- */
 var LV={url:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/offer',ok:false,n:0,total:0,t:null,err:''};
 var LVH=/(^|\.)kadernickyvelkoobchod\.sk$/.test(location.hostname); /* automaticky len na našej doméne, inde (náhľad, súbor) ostávajú údaje z Money */
-var LVB={'Tutto':'Tutto Farby','Nevitaly Floressence':'Nevitaly Farby','Nevitaly Niu_Tech':'Nevitaly Farby','Hair Clinic':'Hrebene','Tangle Teezer':'Kefy','Termix':'Kefy','Prístroje':'Elektro'};
+var LVB={'Tutto':'Tutto Farby','Nevitaly Floressence':'Nevitaly Farby','Nevitaly Niu_Tech':'Nevitaly Farby','Nevitaly Color Mask':'Nevitaly','Hair Clinic':'Hrebene','Tangle Teezer':'Kefy','Termix':'Kefy','Prístroje':'Elektro'};
 /* značky, ktoré web preberá z Lovare celé: názov, kategória a popis podľa administrácie, produkt mimo ponuky sa nezobrazí */
 var LVK=['Revox Plex','HC Laboratory']; /* zatiaľ nie sú v sklade Veľkoobchod v Lovare: ostávajú zo starého katalógu, kým ich majiteľ nezaradí */
 var LVZ=['Tutto Farby','Fanola Farby','Nevitaly Farby']; /* aj tieto značky zrkadlia Lovare: čo v ponuke nie je, web neukáže (kategórie farieb ostávajú) */
