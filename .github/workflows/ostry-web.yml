@@ -1,0 +1,72 @@
+# Kadernícky veľkoobchod — nasadenie na OSTRÝ web (https://www.kadernickyvelkoobchod.sk).
+# Spúšťa výhradne majiteľ ručne: Actions → Ostrý web → Run workflow. Push sem nikdy nenasadzuje.
+# Vždy sa berie obsah vetvy main (po zlúčení Pull requestu majiteľom).
+name: Ostrý web
+on:
+  workflow_dispatch:
+    inputs:
+      potvrdenie:
+        description: "Napíš NASADIT, inak sa nič nestane"
+        required: true
+concurrency: ostry-web
+jobs:
+  nasadit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Poistka proti nechcenému spusteniu
+        run: |
+          [ "${{ inputs.potvrdenie }}" = "NASADIT" ] || { echo "Nepotvrdené — koniec."; exit 1; }
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Test webu v prehliadači
+        run: |
+          npm i --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tools/test-web.mjs
+      - name: Pripraviť ostrú verziu (canonical, robots, sitemap)
+        run: |
+          set -euo pipefail
+          U=https://www.kadernickyvelkoobchod.sk
+          sed -i "s#<link rel=\"canonical\" href=\"\">#<link rel=\"canonical\" href=\"$U/\">#" site/index.html
+          printf 'User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' "$U" > site/robots.txt
+          printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s/</loc></url></urlset>\n' "$U" > site/sitemap.xml
+      - name: Kontrola pred odoslaním
+        run: |
+          set -euo pipefail
+          if grep -qi 'noindex' site/index.html site/robots.txt; then echo "Web má noindex — nenasadzujem."; exit 1; fi
+          if grep -q 'Disallow: /$' site/robots.txt; then echo "robots.txt zakazuje celý web — nenasadzujem."; exit 1; fi
+          grep -q 'rel="canonical" href="https://www.kadernickyvelkoobchod.sk/"' site/index.html
+          grep -q 'LVP=' site/index.html
+          echo "index.html, robots.txt a sitemap.xml v poriadku"
+      - name: SSH kľúč servera
+        env:
+          KEY: ${{ secrets.KVO_OSTRY_DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEY" ]; then echo "Chýba secret KVO_OSTRY_DEPLOY_SSH_KEY — najprv spusti deploy/server/install-kvo-ostry-deploy.sh na serveri (docs/NASADENIE.md)."; exit 1; fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          cp .github/known_hosts ~/.ssh/known_hosts
+      - name: Nasadiť
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/balik.tar.gz" -C site .
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes \
+            deployer@185.111.88.177 "deploy $GITHUB_SHA" < "$RUNNER_TEMP/balik.tar.gz" 2>&1 | tee deploy.log
+          grep -q '^OSTRY OK' deploy.log
+      - name: Kontrola živého webu
+        run: |
+          sleep 5
+          curl -fsS --max-time 30 https://www.kadernickyvelkoobchod.sk/ -o zivy.html
+          cmp zivy.html site/index.html || { echo 'Na ostrom webe beží iná verzia než nasadená.'; exit 1; }
+          curl -fsSI --max-time 30 https://kadernickyvelkoobchod.sk/ | grep -qi '^location: https://www.kadernickyvelkoobchod.sk' || { echo 'Adresa bez www sa nepresmerúva na www.'; exit 1; }
+          echo "Ostrý web zodpovedá nasadenej verzii."
+      - name: Zhrnutie
+        if: always()
+        run: |
+          { if grep -q '^OSTRY OK' deploy.log 2>/dev/null; then echo "### ✅ Na ostrom webe: \`${GITHUB_SHA::12}\` — $(git log -1 --format=%s)"
+            else echo "### ❌ Nasadenie zlyhalo, ostrý web beží na predchádzajúcej verzii"; fi
+            echo '```'; cat deploy.log 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
