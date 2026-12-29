@@ -3260,7 +3260,7 @@ function lvApply(d){
     var px=PX[x.id]||{},c=px.code||(/^k\d+$/.test(x.id)?x.id.slice(1):''),e=px.ean?String(px.ean):'';
     var k=(e&&byEan[e])||(c&&pr[c]?c:null),o=k?pr[k]:null;
     if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;if(typeof o.wholesale==='number')x.p=o.wholesale;
-      if(LVD.indexOf(x.b)>=0){if(o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name}
+      if(LVD.indexOf(x.b)>=0&&o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name /* názov vždy zo skladu */
       if(o.desc||o.short){PX[x.id]=PX[x.id]||{};PX[x.id].desc=o.desc||o.short}}
     else if(!x.lvnew&&LVK.indexOf(x.b)<0){x.s=0;x.lvx=1} /* web zrkadlí sklad Veľkoobchod: čo v ponuke z Lovare nie je, neukáže sa */
   });
