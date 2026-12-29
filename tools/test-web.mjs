@@ -504,7 +504,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.route('https://lovare.sk/**', r => {
     const u = r.request().url(), m = r.request().method();
     if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
-    if (u.endsWith('/account/login')) return jr(r, { ok: true, token: 'a.b.c' });
+    if (u.endsWith('/account/login')) { if (/peter@test\.sk/.test(r.request().postData() || '')) return jr(r, { error: 'Nesprávny e-mail alebo heslo.' }, 401); return jr(r, { ok: true, token: 'a.b.c' }); }
     if (u.endsWith('/account/me')) { loginAuth = r.request().headers()['authorization']; return jr(r, { name: 'Jana Test', email: 'jana@test.sk', companyName: 'Salón Test', status: 'approved', approved: true }); }
     if (u.endsWith('/account/register')) { regBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, message: 'Poslali sme vám e-mail s odkazom.' }); }
     if (u.endsWith('/staff/login')) return jr(r, { ok: true, token: 's.t.f', name: 'Henrich' });
@@ -544,9 +544,9 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   /* obchodný zástupca: prihlásenie, výber klienta a objednávka za klienta */
   ordBody = null;
   await p.evaluate(() => { closeDlg(); setLevel(0); openLogin(); });
-  await p.click('#lrep');
-  await p.fill('#rl-e', 'peter@test.sk'); await p.fill('#rl-p', 'heslo1234');
-  await p.click('#rlf button[type=submit]');
+  /* jedno prihlásenie: účet kaderníka nesedí, systém skúsi obchodného zástupcu */
+  await p.fill('#l-e', 'peter@test.sk'); await p.fill('#l-p', 'heslo1234');
+  await p.click('#lf button[type=submit]');
   await p.waitForFunction(() => S.rep === true && RP.clients.length === 2);
   ok((await p.locator('#acct').innerText()).includes('Peter Obchodník'), 'obchodník je prihlásený a vidí svoje meno');
   await p.evaluate(() => { const x = P.find(q => q.p !== null && q.s > 0 && canOrder(q.b, q.c)); x.lvsku = 'TEST-SKU-2'; S.cart = {}; setLine(x.id, x.n, x.p, 1, ''); go('cart'); });
