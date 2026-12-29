@@ -402,8 +402,8 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
 /* napojenie na Lovare: sklad podľa EAN, nulový sklad sa skryje, neznámy produkt ostáva */
 {
   const r = await p.evaluate(() => {
-    const x = PALL.find(y => LVD.indexOf(y.b) < 0 && PX[y.id] && PX[y.id].ean && (y.s == null || y.s > 0));
-    const nd = () => P.filter(y => LVD.indexOf(y.b) < 0).length;
+    const x = PALL.find(y => LVD.indexOf(y.b) < 0 && LVZ.indexOf(y.b) < 0 && PX[y.id] && PX[y.id].ean && (y.s == null || y.s > 0));
+    const nd = () => P.filter(y => LVD.indexOf(y.b) < 0 && LVZ.indexOf(y.b) < 0).length;
     const pred = nd(), s0 = x.s;
     const pr = {}; pr['EAN-test'] = { ean: PX[x.id].ean, stock: 0, price: 1 };
     const n = lvApply({ products: pr });
