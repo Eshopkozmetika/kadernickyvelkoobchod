@@ -443,7 +443,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <!-- AUDIT -->
 <section id="s-prod"><div class="wrap" id="prodv" style="padding-bottom:48px"></div></section>
 <section id="s-cart"><div class="wrap" style="padding-bottom:48px">
-<h1 style="margin:24px 0 4px">Košík a objednávka</h1><p class="pill" style="margin:0 0 16px">Ukážka – nič sa naozaj neodošle. Ceny dopravy a poplatkov doplní administrácia.</p>
+<h1 style="margin:24px 0 4px">Košík a objednávka</h1><p class="pill" style="margin:0 0 16px"><span id="ord-note">Ukážka – nič sa naozaj neodošle. Ceny dopravy a poplatkov doplní administrácia.</span></p>
 <div id="cartempty" hidden><p>Košík je prázdny.</p><button class="btn" type="button" id="cartback">Pokračovať v nákupe</button></div>
 <div id="cartwrap" class="xk"><div class="ckmain">
 <div class="box"><h2 class="ckh">1. Váš košík</h2><div class="cartp" id="cartp" style="max-height:none;padding:0"></div><button class="btn o s" type="button" id="cartback2" style="margin-top:12px">← Pokračovať v nákupe</button></div>
@@ -1969,7 +1969,7 @@ function cartUI(){
   var bs=bonusState();if(!bs||!bs.ok)S.bonus=null;
   $('dbonus').textContent=bs?(bs.ok?(S.bonus?'· uvítací bonus vybraný':'· vyberte uvítací bonus'):'· do uvítacieho bonusu chýba '+fmt(bs.missing)+' €'):'';
   var h='';ks.forEach(function(k){var l=S.cart[k],bun=l.meta&&l.meta.kind==='bundle';
-    h+='<div class="cln"><div class="thumb">'+(bun?imgTag(IM_PROMO,'Akcia'):imgTag((prod(k)||{}).im,l.name))+'</div><div><strong>'+esc(l.name)+'</strong>'+(l.detail?'<span class="pill">'+esc(l.detail)+'</span>':'')+(!bun&&l.unit?'<span class="pill">'+fmt(l.unit)+' € / ks s DPH · kód [kód z Lovare]</span>':'')+'</div><div class="qc" data-q="'+esc(k)+'">'+(bun?'1 balík':'')+'</div><div style="white-space:nowrap"><strong>'+fmt(l.qty*(l.unit||0))+' €</strong></div><button type="button" class="btn o s" data-rm="'+esc(k)+'" style="height:32px;padding:0 10px">Odobrať</button></div>'});
+    h+='<div class="cln"><div class="thumb">'+(bun?imgTag(IM_PROMO,'Akcia'):imgTag((prod(k)||{}).im,l.name))+'</div><div><strong>'+esc(l.name)+'</strong>'+(l.detail?'<span class="pill">'+esc(l.detail)+'</span>':'')+(!bun&&l.unit?'<span class="pill">'+fmt(l.unit)+' € / ks s DPH'+(codeOf(prod(k))?' · kód '+esc(codeOf(prod(k))):'')+'</span>':'')+'</div><div class="qc" data-q="'+esc(k)+'">'+(bun?'1 balík':'')+'</div><div style="white-space:nowrap"><strong>'+fmt(l.qty*(l.unit||0))+' €</strong></div><button type="button" class="btn o s" data-rm="'+esc(k)+'" style="height:32px;padding:0 10px">Odobrať</button></div>'});
   $('cartp').innerHTML=h+(bs?bonusPanel(bs):'')+tierPanel()+'<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">'+orderPreview()+'</div>';
   var _ts=tierState();if(!_ts.open||(S.tgift&&_ts.opts.indexOf(S.tgift)<0))S.tgift=null;
   Array.prototype.forEach.call($('cartp').querySelectorAll('input[name=tg]'),function(r){r.onchange=function(){S.tgift=r.value;cartUI()}});
@@ -3224,6 +3224,8 @@ function renderAll(){acctUI();bannerUI();homeUI();chips();redrawProducts();admin
 /* ---------- NAPOJENIE NA LOVARE (sklad podľa čiarového kódu alebo kódu produktu) ---------- */
 var LV={url:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/offer',ok:false,n:0,total:0,t:null,err:''};
 var LVH=/(^|\.)kadernickyvelkoobchod\.sk$/.test(location.hostname); /* automaticky len na našej doméne, inde (náhľad, súbor) ostávajú údaje z Money */
+var LVP=/^(www\.)?kadernickyvelkoobchod\.sk$/.test(location.hostname); /* ostrá doména: bez ukážkového prepínača */
+(function(){if(LVH){var n=document.getElementById('ord-note');if(n)n.textContent='Objednávka sa odošle do veľkoobchodu. Ceny dopravy a poplatky sú podľa nastavenia v administrácii.'}if(LVP){var d=document.querySelector('.demo');if(d)d.style.display='none'}})();
 var LVB={'Tutto':'Tutto Farby','Nevitaly Floressence':'Nevitaly Farby','Nevitaly Niu_Tech':'Nevitaly Farby','Nevitaly Color Mask':'Nevitaly','Hair Clinic':'Hrebene','Tangle Teezer':'Kefy','Termix':'Kefy','Prístroje':'Elektro'};
 /* značky, ktoré web preberá z Lovare celé: názov, kategória a popis podľa administrácie, produkt mimo ponuky sa nezobrazí */
 var LVK=['Revox Plex','HC Laboratory']; /* zatiaľ nie sú v sklade Veľkoobchod v Lovare: ostávajú zo starého katalógu, kým ich majiteľ nezaradí */
