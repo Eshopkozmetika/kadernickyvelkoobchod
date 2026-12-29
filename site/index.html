@@ -1878,7 +1878,7 @@ function couponCalc(){
 function gtTiers(){return GTT.filter(function(t){return t.opts.length&&t.from>0}).sort(function(a,b){return a.from-b.from})}
 function tierState(){var t=cartTotals().t,cc=couponCalc(),tr=gtTiers();if(!tr.length)return{reached:false,open:false,missing:0,pct:0,opts:[],cur:null,next:null};
   var cur=null;tr.forEach(function(x){if(t>=x.from&&t>0)cur=x});var next=tr.filter(function(x){return x.from>t})[0]||null;var reached=!!cur;var sh=cur||tr[0];
-  return{reached:reached,open:reached||cc.gift,missing:Math.max(0,(next||sh).from-t),pct:Math.min(100,Math.round(t/(next||sh).from*100)),opts:sh.opts,cur:cur,next:next,from:(cur||tr[0]).from}}
+  return{reached:reached,open:reached||cc.gift,missing:Math.max(0,(next||sh).from-t),pct:reached?100:Math.min(99,Math.floor(t/(next||sh).from*100)),opts:sh.opts,cur:cur,next:next,from:(cur||tr[0]).from}}
 function tierPanel(){
   if(S.level<2)return '';var ts=tierState();
   if(!ts.open)return '<div class="bonus"><strong>Darček k objednávke</strong><div class="prog" style="margin:8px 0"><i style="width:'+ts.pct+'%"></i></div><span>Do výberu darčeka vám chýba <strong>'+fmt(ts.missing)+' €</strong> (od '+fmt(ts.from)+' €).</span></div>';
@@ -2019,8 +2019,8 @@ function cartUI(){
     if(S.level===2&&c.n){var ts=tierState();info.push(ts.open?'<div><strong>Darček k objednávke:</strong> máte nárok, vyberiete ho v košíku.</div>':(gtTiers().length?'<div><strong>Darček k objednávke:</strong> pridajte tovar za '+fmt(ts.missing)+' € (od '+fmt(ts.from)+' €).</div>':''))}
     $('dinfo').innerHTML=info.join('');
     var ls=Object.keys(S.cart).map(function(k){var l=S.cart[k];return '<div style="display:flex;justify-content:space-between;gap:12px;padding:2px 0"><span>'+esc(l.name)+(l.detail&&l.meta?' <span style="color:#d9d3ca;font-size:12px">'+esc(l.detail)+'</span>':'')+'</span><span style="white-space:nowrap">'+l.qty+' × '+fmt(l.unit||0)+' € = <strong>'+fmt(l.qty*(l.unit||0))+' €</strong></span></div>'}).join('');
-    if(pc.free>0)ls+='<div style="display:flex;justify-content:space-between;padding:4px 0;color:#cfe8c8"><span>Akcie: tovar zadarmo</span><strong>−'+fmt(pc.free)+' €</strong></div>';
-    $('dlist').innerHTML=ls})();
+    var fk=pc.items.reduce(function(m,i){return m+(i.k||0)},0);if(pc.free>0)ls+='<div style="display:flex;justify-content:space-between;padding:4px 0;color:#cfe8c8"><span>Akcie: tovar zadarmo'+(fk?' ('+fk+' ks)':'')+'</span><strong>−'+fmt(pc.free)+' €</strong></div>';
+    ls+='<div style="display:flex;justify-content:space-between;padding:6px 0 0;margin-top:4px;border-top:1px solid #5a544d"><span>Spolu s DPH (bez dopravy)</span><strong>'+fmt(c.t)+' €</strong></div>';$('dlist').innerHTML=ls})();
   $('dock').hidden=c.n===0||CUR==='cart';$('cartempty').hidden=c.n>0;$('cartwrap').hidden=c.n===0;
   var ks=Object.keys(S.cart);
   var bs=bonusState();if(!bs||!bs.ok)S.bonus=null;
