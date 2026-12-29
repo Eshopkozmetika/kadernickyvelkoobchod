@@ -1681,7 +1681,7 @@ var IM_PROMO='feed/tuttocolor-500x500-product_list.jpg',IM_FRUITY='feed/FRUITYcO
 var PHC=[[/zelen|green/i,'#4f9a52'],[/fial|violet|purple/i,'#7b4fa0'],[/žlt|yellow/i,'#e8c53a'],[/červen|red/i,'#c0392b'],[/modr|blue/i,'#3a6fc0'],[/oranž|orange/i,'#e8832a'],[/ružov|pink/i,'#e08ab0'],[/čiern|black/i,'#2b2b2b'],[/bielu|white/i,'#f2f0ea'],[/hnedá|brown|chocolate/i,'#7a4a2b'],[/silver|strieb/i,'#a9aeb4']];
 function phHtml(alt){var c=null;PHC.forEach(function(p){if(!c&&p[0].test(alt||''))c=p[1]});
   return c?'<span class="phb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="46" r="26" fill="'+c+'" stroke="#fff" stroke-width="4"/><circle cx="50" cy="46" r="29" fill="none" stroke="#d8cfbd"/></svg></span>':'<span class="phb"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="38" y="12" width="24" height="12" rx="3" fill="#d8cfbd"/><rect x="30" y="24" width="40" height="66" rx="10" fill="#efe8da" stroke="#d8cfbd" stroke-width="2"/><rect x="36" y="44" width="28" height="26" rx="3" fill="#fffdf8"/></svg></span>'}
-function imgTag(f,alt){return f?'<img referrerpolicy="no-referrer" src="'+(/^img\//.test(f)?'':IMG)+f+'" alt="'+esc(alt||'')+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px" onerror="this.outerHTML=phHtml(this.alt)">':phHtml(alt)}
+function imgTag(f,alt){return f?'<img referrerpolicy="no-referrer" src="'+(/^(img\/|https?:)/.test(f)?'':IMG)+f+'" alt="'+esc(alt||'')+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px" onerror="this.outerHTML=phHtml(this.alt)">':phHtml(alt)}
 var RULES={};
 /* Všetky produkty vidí aj návštevník. Ceny Nevitaly (farby, produkty, styling) až po registrácii, schválení a prihlásení; ostatné značky majú cenu verejne. Objednávať môže schválený salón. */
 B.forEach(function(b){RULES[b]={vis:'verejne',price:/^Nevitaly/.test(b)?'schvalenie':'verejne',ord:'schvalenie'}});
@@ -3020,7 +3020,7 @@ function lvApply(d){
   PALL.forEach(function(x){
     var px=PX[x.id]||{},c=px.code||(/^k\d+$/.test(x.id)?x.id.slice(1):''),e=px.ean?String(px.ean):'';
     var o=(e&&byEan[e])||(c&&pr[c])||null;
-    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;n++}
+    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;n++;var u=o.images&&o.images[0]&&o.images[0].url;if(u){x.im=/^https?:/.test(u)?u:'https://lovare.sk'+(u.charAt(0)==='/'?'':'/')+u;x.lvim=1}}
   });
   LV.ok=true;LV.n=n;LV.total=PALL.length;LV.t=new Date();LV.err='';
   P=PALL.filter(function(x){return x.s==null||x.s>0});
@@ -3043,6 +3043,7 @@ var RT={mode:'hash',base:'/',busy:false};
 (function(){var h=location.hostname;
   if(/^https?:$/.test(location.protocol)){
     if(/github\.io$/.test(h)){RT.mode='path';RT.base='/'+(location.pathname.split('/')[1]||'')+'/'}
+    else if(/^test\./.test(h)){RT.mode='hash'} /* testovací náhľad nemá presmerovanie na index, preto adresy s # */
     else if(/kadernickyvelkoobchod\.sk$/.test(h)){RT.mode='path';RT.base='/'}}
 })();
 function slug(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}

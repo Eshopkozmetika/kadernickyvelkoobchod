@@ -428,6 +428,9 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   ok(await p.evaluate(() => canSeePrice('Nevitaly', 'Styling') && canSeePrice('Nevitaly Farby', 'Farby')), 'schválený a prihlásený salón vidí ceny Nevitaly');
   await p.evaluate(() => { S.level = 0; });
 }
+
+{ const im = await p.evaluate(() => { var x = PALL[0]; var e = (PX[x.id] || {}).ean; var o = { products: { zz: { ean: e || 'x', stock: 3, images: [{ url: '/uploads/a.jpg' }] } } }; if (!e) PX[x.id] = Object.assign(PX[x.id] || {}, { ean: '999' }), o.products.zz.ean = '999'; lvApply(o); return x.im; });
+  ok(im === 'https://lovare.sk/uploads/a.jpg', 'fotka z Lovare sa použije namiesto fotky zo starého e-shopu'); }
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 

@@ -49,6 +49,13 @@ jobs:
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes \
             deployer@185.111.88.177 "deploy $GITHUB_SHA" < "$RUNNER_TEMP/balik.tar.gz" 2>&1 | tee deploy.log
           grep -q '^TEST OK' deploy.log
+      - name: Kontrola živého testu
+        if: steps.key.outputs.ready == 'true'
+        run: |
+          sleep 5
+          curl -fsS --max-time 30 https://test.kadernickyvelkoobchod.sk/ -o zivy.html
+          cmp zivy.html site/index.html || { echo 'Na teste beží iná verzia než nasadená.'; exit 1; }
+          echo "Živý test zodpovedá nasadenej verzii."
       - name: Zhrnutie
         if: always() && steps.key.outputs.ready == 'true'
         run: |
