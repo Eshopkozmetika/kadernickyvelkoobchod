@@ -465,6 +465,26 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   ok(await p.evaluate(() => APSEL.gifts.length) === pred + 1 && await p.locator('#ap-gl .apg').count() === pred + 1, 'darček akcie sa vyberie z produktov skladu');
   await p.evaluate(() => { APSEL.gifts.pop(); apChanged(); });
 }
+
+/* hlavička, pätička a baner z administrácie; 4 karty vedľa seba na PC */
+{
+  await p.setViewportSize({ width: 1400, height: 900 });
+  await go('shop');
+  await p.click('#vc');
+  const xs = await p.evaluate(() => { const c = [...document.querySelectorAll('.grid .card')].slice(0, 8); return new Set(c.map(e => Math.round(e.getBoundingClientRect().top))).size; });
+  ok(xs === 2 || xs === 1, 'na PC sú karty po štyri vedľa seba');
+  ok(await p.locator('#foot .fgrid h3').count() === 4, 'pätička má štyri stĺpce');
+  await go('admin');
+  await admTab('hf');
+  await p.fill('#hf-tel', '0900 111 222');
+  await p.check('#hf-bon'); await p.fill('#hf-bt', 'Skúšobný nadpis');
+  await go('shop');
+  ok((await p.locator('#foot').innerText()).includes('0900 111 222') && (await p.locator('#hfban').innerText()).includes('Skúšobný nadpis'), 'zmeny hlavičky, pätičky a banera sa prejavia na webe');
+  await p.evaluate(() => { document.getElementById('hf-reset') ? 0 : 0; });
+  await go('admin'); await admTab('hf'); await p.click('#hf-reset');
+  await go('shop');
+  ok(!(await p.locator('#foot').innerText()).includes('0900 111 222'), 'tlačidlo Vrátiť pôvodné texty funguje');
+}
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
