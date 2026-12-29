@@ -495,6 +495,35 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.locator('#foot [data-hfgo="stranka:doprava-a-platba"]').click();
   ok((await p.locator('#info-c').innerText()).includes('nad 79 €'), 'stránka Doprava a platba sa otvorí');
 }
+
+/* skutočné prihlásenie a registrácia cez Lovare (odpovede Lovare sú v teste nahradené) */
+{
+  let regBody = null, loginAuth = null;
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  const jr = (r, o, st = 200) => r.fulfill({ status: st, headers: cors, contentType: 'application/json', body: JSON.stringify(o) });
+  await p.route('https://lovare.sk/**', r => {
+    const u = r.request().url(), m = r.request().method();
+    if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+    if (u.endsWith('/account/login')) return jr(r, { ok: true, token: 'a.b.c' });
+    if (u.endsWith('/account/me')) { loginAuth = r.request().headers()['authorization']; return jr(r, { name: 'Jana Test', email: 'jana@test.sk', companyName: 'Salón Test', status: 'approved', approved: true }); }
+    if (u.endsWith('/account/register')) { regBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, message: 'Poslali sme vám e-mail s odkazom.' }); }
+    return jr(r, { error: 'x' }, 500);
+  });
+  await p.evaluate(() => { setLevel(0); LVH = true; auInstall(); });
+  await p.click('#alog');
+  await p.fill('#l-e', 'jana@test.sk'); await p.fill('#l-p', 'heslo1234');
+  await p.click('#lf button[type=submit]');
+  await p.waitForFunction(() => S.level === 2);
+  ok(loginAuth === 'Bearer a.b.c' && (await p.locator('#acct').innerText()).includes('Salón Test') && await p.evaluate(() => localStorage.getItem('kvo-tok')) === 'a.b.c', 'prihlásenie cez Lovare nastaví schváleného zákazníka a uloží prihlásenie');
+  await p.evaluate(() => auOut());
+  ok(await p.evaluate(() => S.level === 0 && !localStorage.getItem('kvo-tok')), 'odhlásenie zmaže prihlásenie');
+  await p.click('#alog'); await p.click('#lreg');
+  for (const [k, v] of Object.entries({ firstName: 'Jana', lastName: 'Test', companyName: 'Salón Test', companyId: '12345678', phone: '0900123456', email: 'jana@test.sk', password: 'heslo1234' })) await p.fill('#r-' + k, v);
+  await p.check('#r-ok'); await p.click('#rf button[type=submit]');
+  await p.waitForFunction(() => /Skontrolujte e-mail/.test(document.getElementById('dlg').innerText));
+  ok(regBody && regBody.companyId === '12345678' && regBody.terms === true && regBody.firstName === 'Jana', 'registrácia sa odošle do Lovare s údajmi salónu a súhlasom');
+  await p.click('#rc');
+}
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
