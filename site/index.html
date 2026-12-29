@@ -1858,7 +1858,7 @@ function ckUI(){
   var dh='';Object.keys(DLV).forEach(function(k){var o=DLV[k];dh+='<label class="opt'+(S.dlv===k?' on':'')+'"><input type="radio" name="dlv" value="'+k+'"'+(S.dlv===k?' checked':'')+'><span><strong>'+o.n+'</strong><br><span class="pill">'+o.d+'</span></span><span class="pr">'+o.c+'</span></label>'});
   $('dlv').innerHTML=dh;
   var x='';
-  if(S.dlv==='kurier')x='<div class="ckx"><label>Dodacia adresa – ulica a číslo<input id="o-ul" placeholder="Ulica a číslo domu" autocomplete="address-line1"></label><label>PSČ<input id="o-psc" placeholder="811 01" inputmode="numeric" autocomplete="postal-code"></label><label>Mesto<input id="o-mes" placeholder="Mesto" autocomplete="address-level2"></label><label>Kontakt pre kuriéra (telefón)<input id="o-ktel" placeholder="0915 123 456" autocomplete="tel"></label></div>';
+  if(S.dlv==='kurier')x='<p class="pill" style="margin:0">Doručíme na fakturačnú adresu salónu a telefón z údajov nižšie (časť 4).</p>';
   else if(S.dlv==='packeta')x='<div class="ckx"><label>Mesto alebo PSČ<input id="o-pm" placeholder="napr. mesto alebo PSČ"></label><label>Vybrané výdajné miesto<input id="o-pick" value="'+esc(S.pick)+'" placeholder="[výdajné miesto z Packeta]"></label></div><p class="pill" style="margin:8px 0 0">Na ostrom webe sa tu otvorí mapa výdajných miest Packeta a vybrané miesto sa uloží do objednávky.</p>';
   else x='<div class="ckx"><label>Predajňa na odber<select id="o-shop"><option'+(S.shop==='Sklad Veľkoobchod'?' selected':'')+'>Sklad Veľkoobchod</option><option'+(S.shop==='Hair Clinic'?' selected':'')+'>Hair Clinic</option></select></label><div class="pill" style="align-self:end">Adresa a otváracie hodiny: [doplniť]. Tovar je rezervovaný podľa skladu.</div></div>';
   $('dlvx').innerHTML=x;
@@ -1930,12 +1930,12 @@ function ordBody(){
   if(S.dlv==='packeta')er.push('Výdajné miesta Packeta pripravujeme. Zvoľte kuriéra alebo osobný odber.');
   var pay=ordPay();if(!pay)er.push('Zvoľte spôsob platby.');
   [['o-firm','Vyplňte názov salónu alebo firmy.'],['o-ico','Vyplňte IČO.'],['o-os','Vyplňte kontaktnú osobu.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte fakturačnú adresu.']].forEach(function(f){if(!v(f[0]))er.push(f[1])});
-  if(S.dlv==='kurier'){if(!v('o-ul'))er.push('Vyplňte ulicu a číslo dodacej adresy.');if(!/^\d{3} ?\d{2}$/.test(v('o-psc')))er.push('PSČ musí mať päť číslic.');if(!v('o-mes'))er.push('Vyplňte mesto dodacej adresy.')}
+  if(S.dlv==='kurier'&&v('o-fa')&&!/,?\s*\d{3}\s?\d{2}\s+\S/.test(v('o-fa')))er.push('Fakturačnú adresu zadajte vo tvare: ulica a číslo, PSČ mesto (kuriér doručuje na ňu).');
   if(er.length)return{er:er};
   var fa=v('o-fa'),m=fa.match(/^(.*?),?\s*(\d{3}\s?\d{2})\s+(.+)$/),st=m?m[1]:fa,zip=m?m[2]:'',city=m?m[3]:'';
   var b={shopCode:'kadernickyvelkoobchod',items:items,deliveryMethod:ordDelivery(),paymentProvider:pay,idempotencyKey:ordKey(),customerNote:v('o-note')+(S.dlv==='osobne'?(v('o-note')?' | ':'')+'Odber: '+S.shop:''),
     customer:{name:v('o-os'),email:v('o-em'),phone:v('o-tel'),companyName:v('o-firm'),companyId:v('o-ico'),address:fa,street:st,zip:zip,city:city,country:'SK'}};
-  if(S.dlv==='kurier')b.shippingAddress={street:v('o-ul'),houseNumber:'',city:v('o-mes'),zip:v('o-psc'),country:'SK'};
+  if(S.dlv==='kurier')b.shippingAddress={street:st,houseNumber:'',city:city,zip:zip.replace(/\s/g,''),country:'SK'};
   if(RP.tok&&S.repClient){b.repToken=RP.tok;b.repCustomerId=S.repClient}else if(AU.tok)b.accessToken=AU.tok;
   return{b:b};
 }
@@ -2131,7 +2131,7 @@ function rpAddr(c){var m=[c.zip,c.city].filter(Boolean).join(' ');return [c.stre
 function rpHay(c){return [c.companyName,c.name,c.companyId,c.email,c.phone,c.street,c.zip,c.city].join(' ').toLowerCase()}
 function rpMatch(c,q){q=(q||'').toLowerCase().trim();if(!q)return true;return q.split(/\s+/).every(function(w){return rpHay(c).indexOf(w)>=0})}
 function rpClient(){return RP.clients.filter(function(c){return c.id===S.repClient})[0]||null}
-function rpLevel(){var c=rpClient();return c?(c.approved?2:1):0}
+function rpLevel(){var c=rpClient();return c?(c.approved?2:1):2} /* obchodník bez vybraného klienta vidí veľkoobchodné ceny, klienta vyberá až pri objednávke */
 function rpFill(c){
   var set=function(i,v){var e=$(i);if(e)e.value=v||''};
   set('o-firm',c?c.companyName:'');set('o-ico',c?c.companyId:'');set('o-os',c?c.name:'');set('o-tel',c?c.phone:'');set('o-em',c?c.email:'');

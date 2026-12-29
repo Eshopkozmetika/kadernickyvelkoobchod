@@ -532,11 +532,11 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.click('#rc');
   /* skutočná objednávka z košíka */
   await p.evaluate(() => { setLevel(2); const x = P.find(q => q.p !== null && q.s > 0 && canOrder(q.b, q.c)); x.lvsku = 'TEST-SKU-1'; S.cart = {}; setLine(x.id, x.n, x.p, 2, ''); go('cart'); });
-  await p.fill('#o-firm', 'Salón Test'); await p.fill('#o-ico', '12345678'); await p.fill('#o-os', 'Jana Test'); await p.fill('#o-tel', '0900123456'); await p.fill('#o-em', 'jana@test.sk'); await p.fill('#o-fa', 'Hlavná 1, 811 01 Bratislava');
+  await p.fill('#o-firm', 'Salón Test'); await p.fill('#o-ico', '12345678'); await p.fill('#o-os', 'Jana Test'); await p.fill('#o-tel', '0900123456'); await p.fill('#o-em', 'jana@test.sk'); await p.fill('#o-fa', 'Hlavná 1');
   await p.evaluate(() => { S.dlv = 'kurier'; S.pay = 'dobierka'; ckUI(); });
   await p.check('#o-ok'); await p.click('#osend');
-  ok((await p.locator('#oerr').innerText()).includes('ulicu'), 'objednávka bez dodacej adresy sa neodošle');
-  await p.fill('#o-ul', 'Hlavná 1'); await p.fill('#o-psc', '81101'); await p.fill('#o-mes', 'Bratislava');
+  ok((await p.locator('#oerr').innerText()).includes('PSČ'), 'kuriér bez PSČ v adrese salónu sa neodošle');
+  await p.fill('#o-fa', 'Hlavná 1, 811 01 Bratislava');
   await p.click('#osend');
   await p.waitForFunction(() => /VO-1001/.test(document.getElementById('dlg').innerText));
   ok(ordBody && ordBody.shopCode === 'kadernickyvelkoobchod' && ordBody.items[0].sku === 'TEST-SKU-1' && ordBody.items[0].quantity === 2 && ordBody.deliveryMethod === 'home_delivery' && ordBody.paymentProvider === 'cod' && ordBody.customer.companyId === '12345678' && ordBody.customer.zip === '811 01' && ordBody.shippingAddress.zip === '81101', 'objednávka sa odošle do Lovare so správnymi údajmi');
