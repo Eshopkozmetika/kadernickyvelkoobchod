@@ -3013,14 +3013,32 @@ function renderAll(){acctUI();bannerUI();homeUI();chips();redrawProducts();admin
 /* ---------- NAPOJENIE NA LOVARE (sklad podľa čiarového kódu alebo kódu produktu) ---------- */
 var LV={url:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/offer',ok:false,n:0,total:0,t:null,err:''};
 var LVH=/(^|\.)kadernickyvelkoobchod\.sk$/.test(location.hostname); /* automaticky len na našej doméne, inde (náhľad, súbor) ostávajú údaje z Money */
+var LVB={'Tutto':'Tutto Farby','Nevitaly Floressence':'Nevitaly Farby','Nevitaly Niu_Tech':'Nevitaly Farby','Hair Clinic':'Hrebene','Tangle Teezer':'Kefy','Termix':'Kefy','Prístroje':'Elektro'};
+/* značky, ktoré web preberá z Lovare celé: názov, kategória a popis podľa administrácie, produkt mimo ponuky sa nezobrazí */
+var LVD=['Puring','Maria Nila','Joico','Olaplex','Fanola','Nevitaly'];
+var LVC={'Styling a úprava':'Styling','Sady a balíčky':'Darčekové sady'}; /* rovnaká kategória napísaná v Lovare dvoma spôsobmi */
+function lvCat(c){return LVC[c]||c}
+function lvBrand(o){var b=LVB[o.brand]||o.brand||'Ostatné';
+  if(b==='Fanola'&&/farb|oxid|toner|zosvet|korekt/i.test(o.category||''))b='Fanola Farby';
+  return B.indexOf(b)<0?'Ostatné':b}
 function lvApply(d){
-  var pr=(d&&d.products)||{},byEan={};
-  Object.keys(pr).forEach(function(k){var e=pr[k]&&pr[k].ean;if(e)byEan[String(e)]=pr[k]});
+  var pr=(d&&d.products)||{},byEan={},used={};
+  Object.keys(pr).forEach(function(k){var e=pr[k]&&pr[k].ean;if(e)byEan[String(e)]=k});
   var n=0;
-  PALL.forEach(function(x){
+  function foto(x,o){var u=o.images&&o.images[0]&&o.images[0].url;if(u){x.im=/^https?:/.test(u)?u:'https://lovare.sk'+(u.charAt(0)==='/'?'':'/')+u;x.lvim=1}}
+  PALL.slice().forEach(function(x){
     var px=PX[x.id]||{},c=px.code||(/^k\d+$/.test(x.id)?x.id.slice(1):''),e=px.ean?String(px.ean):'';
-    var o=(e&&byEan[e])||(c&&pr[c])||null;
-    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;n++;var u=o.images&&o.images[0]&&o.images[0].url;if(u){x.im=/^https?:/.test(u)?u:'https://lovare.sk'+(u.charAt(0)==='/'?'':'/')+u;x.lvim=1}}
+    var k=(e&&byEan[e])||(c&&pr[c]?c:null),o=k?pr[k]:null;
+    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;n++;used[k]=1;foto(x,o);
+      if(LVD.indexOf(x.b)>=0){if(o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name}
+      if(o.desc||o.short){PX[x.id]=PX[x.id]||{};PX[x.id].desc=o.desc||o.short}}
+    else if(LVD.indexOf(x.b)>=0&&!x.lvnew){x.s=0;x.lvx=1}
+  });
+  /* produkty, ktoré sú v Lovare a web ich ešte nemá */
+  Object.keys(pr).forEach(function(k){
+    if(used[k])return;var o=pr[k];if(!o||typeof o.stock!=='number'||!o.name||typeof o.price!=='number')return;
+    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:o.price,s:o.stock,pm:o.price,lv:1,lvnew:1};
+    PX[id]={code:k,ean:o.ean||'',desc:o.desc||o.short||''};foto(x,o);PALL.push(x);n++;
   });
   LV.ok=true;LV.n=n;LV.total=PALL.length;LV.t=new Date();LV.err='';
   P=PALL.filter(function(x){return x.s==null||x.s>0});

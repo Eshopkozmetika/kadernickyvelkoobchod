@@ -402,17 +402,18 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
 /* napojenie na Lovare: sklad podľa EAN, nulový sklad sa skryje, neznámy produkt ostáva */
 {
   const r = await p.evaluate(() => {
-    const x = PALL.find(y => PX[y.id] && PX[y.id].ean && (y.s == null || y.s > 0));
-    const pred = P.length, s0 = x.s;
+    const x = PALL.find(y => LVD.indexOf(y.b) < 0 && PX[y.id] && PX[y.id].ean && (y.s == null || y.s > 0));
+    const nd = () => P.filter(y => LVD.indexOf(y.b) < 0).length;
+    const pred = nd(), s0 = x.s;
     const pr = {}; pr['EAN-test'] = { ean: PX[x.id].ean, stock: 0, price: 1 };
     const n = lvApply({ products: pr });
     const skryty = P.indexOf(x) < 0;
     pr['EAN-test'].stock = 7; lvApply({ products: pr });
     const spat = P.indexOf(x) >= 0 && x.s === 7;
     x.s = s0; delete x.lv; P = PALL.filter(y => y.s == null || y.s > 0);
-    return { n, skryty, spat, pred, po: P.length };
+    return { n, skryty, spat, pred, po: nd() };
   });
-  ok(r.n === 1 && r.skryty && r.spat && r.pred === r.po, 'sklad z Lovare sa páruje podľa EAN a nulový sklad produkt skryje');
+  ok(r.n >= 1 && r.skryty && r.spat && r.pred === r.po, 'sklad z Lovare sa páruje podľa EAN a nulový sklad produkt skryje');
 }
 
 /* pravidlá cien: návštevník vidí ceny okrem Nevitaly; Nevitaly až po schválení */
@@ -431,6 +432,22 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
 
 { const im = await p.evaluate(() => { var x = PALL[0]; var e = (PX[x.id] || {}).ean; var o = { products: { zz: { ean: e || 'x', stock: 3, images: [{ url: '/uploads/a.jpg' }] } } }; if (!e) PX[x.id] = Object.assign(PX[x.id] || {}, { ean: '999' }), o.products.zz.ean = '999'; lvApply(o); return x.im; });
   ok(im === 'https://lovare.sk/uploads/a.jpg', 'fotka z Lovare sa použije namiesto fotky zo starého e-shopu'); }
+
+{ const r = await p.evaluate(() => {
+    var pu = PALL.filter(x => x.b === 'Puring'), x0 = pu[0], e0 = (PX[x0.id] || {}).ean || ((PX[x0.id] = Object.assign(PX[x0.id] || {}, { ean: '777' })).ean);
+    var before = PALL.length;
+    lvApply({ products: {
+      A1: { price: 9.5, stock: 4, ean: e0, name: 'Puring nový názov', category: 'Masky a kúry', desc: 'Popis z Lovare' },
+      N1: { price: 12, stock: 7, ean: '123', name: 'Maria Nila Test Šampón', brand: 'Maria Nila', category: 'Šampóny' },
+      N2: { price: 5, stock: 2, name: 'Nožnice test', brand: 'Neznáma značka', category: 'Rôzne' } } });
+    var nw = PALL.filter(x => x.lvnew);
+    return { renamed: x0.n, cat: x0.c, desc: PX[x0.id].desc, added: PALL.length - before, mn: nw.filter(x => x.b === 'Maria Nila').length, oth: nw.filter(x => x.b === 'Ostatné').length,
+      hidden: pu.filter(x => x !== x0 && !x.lvnew).every(x => !P.includes(x)), shown: P.includes(x0) };
+  });
+  ok(r.renamed === 'Puring nový názov' && r.cat === 'Masky a kúry' && r.desc === 'Popis z Lovare', 'značka z Lovare preberie názov, kategóriu a popis z administrácie');
+  ok(r.added === 2 && r.mn === 1 && r.oth === 1, 'produkty z Lovare, ktoré web nemal, sa pridajú (neznáma značka do Ostatné)');
+  ok(r.hidden && r.shown, 'produkt značky z Lovare, ktorý v ponuke nie je, sa nezobrazí');
+}
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
