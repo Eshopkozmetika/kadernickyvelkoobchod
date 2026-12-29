@@ -2169,7 +2169,7 @@ function repCartUI(){
   if(RP.tok){var q=$('o-clq'),qv=q.value;q.style.display='block';
     var list=RP.clients.filter(function(c){return c.id===S.repClient||rpMatch(c,qv)});
     s.innerHTML='<option value="">— vyberte klienta ('+list.length+(qv?' z '+RP.clients.length:'')+') —</option>'+list.map(function(c){var m=[c.name!==c.companyName?c.name:'',c.city,c.phone].filter(Boolean).join(' · ');return '<option value="'+esc(c.id)+'"'+(c.id===S.repClient?' selected':'')+'>'+esc(c.companyName||c.name)+(m?' — '+esc(m):'')+(c.approved?'':' (čaká na schválenie)')+'</option>'}).join('');
-    var k=rpClient(),inf=$('o-clinfo');if(k){inf.style.display='block';inf.innerHTML='<strong>'+esc(k.companyName||k.name)+'</strong>'+(k.phone?'<br>Telefón: '+esc(k.phone):'')+(rpAddr(k)?'<br>Adresa: '+esc(rpAddr(k)):'')}else{inf.style.display='none';inf.innerHTML=''}
+    var k=rpClient(),inf=$('o-clinfo');if(k){inf.style.display='block';inf.innerHTML='<strong>'+esc(k.companyName||k.name)+'</strong>'+(k.phone?'<br>Telefón: '+esc(k.phone):'')+(k.email&&!/@bez-emailu\.invalid$/.test(k.email)?'<br>E-mail: '+esc(k.email):'')+(rpAddr(k)?'<br>Adresa: '+esc(rpAddr(k)):'')}else{inf.style.display='none';inf.innerHTML=''}
     q.oninput=function(){var pos=q.value;repCartUI();q.focus()};
     s.onchange=function(){rpPick(s.value)};return}
   s.innerHTML='<option value="">— vyberte klienta —</option>'+cl.map(function(x){return '<option'+(x===S.repClient?' selected':'')+'>'+esc(x)+'</option>'}).join('');
