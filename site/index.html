@@ -3033,6 +3033,11 @@ var LVZ=['Tutto Farby','Fanola Farby','Nevitaly Farby']; /* aj tieto značky zrk
 var LVD=['Puring','Maria Nila','Joico','Olaplex','Fanola','Nevitaly'];
 var LVC={'Styling a úprava':'Styling','Sady a balíčky':'Darčekové sady'}; /* rovnaká kategória napísaná v Lovare dvoma spôsobmi */
 function lvCat(c){return LVC[c]||c}
+/* ceny farieb, ktoré určil majiteľ (s DPH): Tutto 4,99, Tutto FRUITY 5,98, Oro Therapy 7,59; ostatné produkty z Lovare majú cenu až z Lovare */
+function lvColorPrice(o){var n=o.name||'';
+  if(o.brand==='Tutto'&&/farba/i.test(n)&&/TuttoColors/i.test(n))return /FRUITY|FRUTTY/i.test(n)?5.98:4.99;
+  if(o.brand==='Oro Therapy'&&/farba/i.test(n))return 7.59;
+  return null}
 function lvBrand(o){var b=LVB[o.brand]||o.brand||'Ostatné';
   if(/^hrebe/i.test(o.category||''))return 'Hrebene'; if(/^kef/i.test(o.category||''))return 'Kefy'; /* kefy a hrebene podľa kategórie, nie podľa značky */
   if(b==='Fanola'&&/farb|oxid|toner|zosvet|korekt/i.test(o.category||''))b='Fanola Farby';
@@ -3053,7 +3058,7 @@ function lvApply(d){
   /* produkty, ktoré sú v Lovare a web ich ešte nemá */
   Object.keys(pr).forEach(function(k){
     if(used[k])return;var o=pr[k];if(!o||typeof o.stock!=='number'||!o.name||typeof o.price!=='number')return;
-    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:null),s:o.stock,pm:null,lv:1,lvnew:1,lvb:o.brand};
+    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:lvColorPrice(o)),s:o.stock,pm:null,lv:1,lvnew:1,lvb:o.brand};
     PX[id]={code:k,ean:o.ean||'',desc:o.desc||o.short||''};foto(x,o);PALL.push(x);n++;
   });
   LV.ok=true;LV.n=n;LV.total=PALL.length;LV.t=new Date();LV.err='';
