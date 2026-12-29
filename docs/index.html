@@ -239,6 +239,7 @@ tr.gift td{background:#eef5ee}
 .ckf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .ckf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
 .ckf input,.ckx input,.ckx select{width:100%}
+.ckf2{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}.ckf2 label{font:600 12px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b6258;gap:7px}.ckf2 label i{color:#a8742a;font-style:normal}.ckf2 input,.ckf2 select{height:48px;border:1px solid #d9cfbd;border-radius:10px;padding:0 14px;background:#fff;font:400 16px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);transition:border-color .15s,box-shadow .15s}.ckf2 input::placeholder{color:#a79d8d}.ckf2 input:focus,.ckf2 select:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(138,100,48,.16)}@media(max-width:640px){.ckf2{grid-template-columns:1fr}}
 .ckx{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .ckx label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
 .ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
@@ -449,8 +450,8 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <div class="box" id="upsell" hidden><h2 class="ckh">Odporúčame k vašej objednávke</h2><p class="pill" id="upwhy" style="margin:0 0 12px"></p><div class="ups" id="upgrid"></div></div>
 <div class="box"><h2 class="ckh">2. Doručenie</h2><div class="opts" id="dlv"></div><div id="dlvx"></div></div>
 <div class="box"><h2 class="ckh">3. Platba</h2><div class="opts" id="pay"></div></div>
-<div class="box"><h2 class="ckh">4. Údaje salónu</h2>
-<div class="ckf"><label id="repcl" style="display:none;grid-column:1/-1;font-weight:600">Objednávka pre klienta (z vášho adresára)<select id="o-cl" style="width:100%"></select></label><label>Salón / firma<input id="o-firm" value="Salón U Ivany"></label><label>IČO<input id="o-ico" value="[IČO]"></label><label>Kontaktná osoba<input id="o-os" value="[meno]"></label><label>Telefón<input id="o-tel" value="[telefón]"></label><label>E-mail<input id="o-em" value="[e-mail]"></label><label>Fakturačná adresa<input id="o-fa" value="[adresa salónu]"></label></div>
+<div class="box"><h2 class="ckh" style="font-size:28px;margin-bottom:6px">4. Údaje salónu</h2><p class="pill" style="margin:0 0 16px">Údaje použijeme na faktúru a doručenie objednávky.</p>
+<div class="ckf ckf2"><label id="repcl" style="display:none;grid-column:1/-1">Objednávka pre klienta (z vášho adresára)<select id="o-cl"></select></label><label>Salón / firma <i>*</i><input id="o-firm" placeholder="Názov salónu alebo firmy" autocomplete="organization"></label><label>IČO <i>*</i><input id="o-ico" placeholder="napr. 12345678" inputmode="numeric" autocomplete="off"></label><label>Kontaktná osoba <i>*</i><input id="o-os" placeholder="Meno a priezvisko" autocomplete="name"></label><label>Telefón <i>*</i><input id="o-tel" placeholder="0915 123 456" autocomplete="tel"></label><label>E-mail <i>*</i><input id="o-em" type="email" placeholder="vas@email.sk" autocomplete="email"></label><label>Fakturačná adresa <i>*</i><input id="o-fa" placeholder="Ulica a číslo, PSČ, mesto" autocomplete="street-address"></label></div>
 <label style="display:block;margin-top:12px">Poznámka k objednávke<textarea id="o-note" rows="2" style="width:100%"></textarea></label>
 </div>
 </div>
@@ -3121,7 +3122,7 @@ function auCall(act,body,get){
   return fetch(AU.base+act,o).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||('Chyba '+r.status));return j})})}
 function auMe(){
   if(!AU.tok){AU.me=null;return Promise.resolve()}
-  return auCall('me',null,true).then(function(m){AU.me=m;REG.data={salon:m.companyName||m.name,email:m.email};REG.status=m.approved?'approved':'pending';setLevel(m.approved?2:1)})
+  return auCall('me',null,true).then(function(m){AU.me=m;REG.data={salon:m.companyName||m.name,email:m.email};(function(){var f=function(i,v){var e=$(i);if(e&&!e.value&&v)e.value=v};f('o-firm',m.companyName);f('o-os',m.name);f('o-em',m.email)})();REG.status=m.approved?'approved':'pending';setLevel(m.approved?2:1)})
     .catch(function(){auSet(null);AU.me=null})}
 function auLogged(j,msg){auSet(j.token);return auMe().then(function(){return lvLoad()}).then(function(){if(msg)toast(msg)})}
 function auInstall(){
