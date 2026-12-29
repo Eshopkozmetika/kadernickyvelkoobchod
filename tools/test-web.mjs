@@ -498,7 +498,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
 
 /* skutočné prihlásenie a registrácia cez Lovare (odpovede Lovare sú v teste nahradené) */
 {
-  let regBody = null, loginAuth = null;
+  let regBody = null, loginAuth = null, ordBody = null;
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
   const jr = (r, o, st = 200) => r.fulfill({ status: st, headers: cors, contentType: 'application/json', body: JSON.stringify(o) });
   await p.route('https://lovare.sk/**', r => {
@@ -507,6 +507,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
     if (u.endsWith('/account/login')) return jr(r, { ok: true, token: 'a.b.c' });
     if (u.endsWith('/account/me')) { loginAuth = r.request().headers()['authorization']; return jr(r, { name: 'Jana Test', email: 'jana@test.sk', companyName: 'Salón Test', status: 'approved', approved: true }); }
     if (u.endsWith('/account/register')) { regBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, message: 'Poslali sme vám e-mail s odkazom.' }); }
+    if (u.endsWith('/checkout')) { ordBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { url: 'x', orderId: 'abcdefghijklmnopqrstu', orderNumber: 'VO-1001' }); }
     return jr(r, { error: 'x' }, 500);
   });
   await p.evaluate(() => { setLevel(0); LVH = true; auInstall(); });
@@ -523,6 +524,17 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.waitForFunction(() => /Skontrolujte e-mail/.test(document.getElementById('dlg').innerText));
   ok(regBody && regBody.companyId === '12345678' && regBody.terms === true && regBody.firstName === 'Jana', 'registrácia sa odošle do Lovare s údajmi salónu a súhlasom');
   await p.click('#rc');
+  /* skutočná objednávka z košíka */
+  await p.evaluate(() => { setLevel(2); const x = P.find(q => q.p !== null && q.s > 0 && canOrder(q.b, q.c)); x.lvsku = 'TEST-SKU-1'; S.cart = {}; setLine(x.id, x.n, x.p, 2, ''); go('cart'); });
+  await p.fill('#o-firm', 'Salón Test'); await p.fill('#o-ico', '12345678'); await p.fill('#o-os', 'Jana Test'); await p.fill('#o-tel', '0900123456'); await p.fill('#o-em', 'jana@test.sk'); await p.fill('#o-fa', 'Hlavná 1, 811 01 Bratislava');
+  await p.evaluate(() => { S.dlv = 'kurier'; S.pay = 'dobierka'; ckUI(); });
+  await p.check('#o-ok'); await p.click('#osend');
+  ok((await p.locator('#oerr').innerText()).includes('ulicu'), 'objednávka bez dodacej adresy sa neodošle');
+  await p.fill('#o-ul', 'Hlavná 1'); await p.fill('#o-psc', '81101'); await p.fill('#o-mes', 'Bratislava');
+  await p.click('#osend');
+  await p.waitForFunction(() => /VO-1001/.test(document.getElementById('dlg').innerText));
+  ok(ordBody && ordBody.shopCode === 'kadernickyvelkoobchod' && ordBody.items[0].sku === 'TEST-SKU-1' && ordBody.items[0].quantity === 2 && ordBody.deliveryMethod === 'home_delivery' && ordBody.paymentProvider === 'cod' && ordBody.customer.companyId === '12345678' && ordBody.customer.zip === '811 01' && ordBody.shippingAddress.zip === '81101', 'objednávka sa odošle do Lovare so správnymi údajmi');
+  ok(await p.evaluate(() => Object.keys(S.cart).length === 0), 'po objednávke je košík prázdny');
 }
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

@@ -1858,7 +1858,7 @@ function ckUI(){
   var dh='';Object.keys(DLV).forEach(function(k){var o=DLV[k];dh+='<label class="opt'+(S.dlv===k?' on':'')+'"><input type="radio" name="dlv" value="'+k+'"'+(S.dlv===k?' checked':'')+'><span><strong>'+o.n+'</strong><br><span class="pill">'+o.d+'</span></span><span class="pr">'+o.c+'</span></label>'});
   $('dlv').innerHTML=dh;
   var x='';
-  if(S.dlv==='kurier')x='<div class="ckx"><label>Dodacia adresa<input id="o-adr" value="[adresa salónu]"></label><label>Kontakt pre kuriéra (telefón)<input id="o-ktel" value="[telefón]"></label></div>';
+  if(S.dlv==='kurier')x='<div class="ckx"><label>Dodacia adresa – ulica a číslo<input id="o-ul" placeholder="Ulica a číslo domu" autocomplete="address-line1"></label><label>PSČ<input id="o-psc" placeholder="811 01" inputmode="numeric" autocomplete="postal-code"></label><label>Mesto<input id="o-mes" placeholder="Mesto" autocomplete="address-level2"></label><label>Kontakt pre kuriéra (telefón)<input id="o-ktel" placeholder="0915 123 456" autocomplete="tel"></label></div>';
   else if(S.dlv==='packeta')x='<div class="ckx"><label>Mesto alebo PSČ<input id="o-pm" placeholder="napr. mesto alebo PSČ"></label><label>Vybrané výdajné miesto<input id="o-pick" value="'+esc(S.pick)+'" placeholder="[výdajné miesto z Packeta]"></label></div><p class="pill" style="margin:8px 0 0">Na ostrom webe sa tu otvorí mapa výdajných miest Packeta a vybrané miesto sa uloží do objednávky.</p>';
   else x='<div class="ckx"><label>Predajňa na odber<select id="o-shop"><option'+(S.shop==='Sklad Veľkoobchod'?' selected':'')+'>Sklad Veľkoobchod</option><option'+(S.shop==='Hair Clinic'?' selected':'')+'>Hair Clinic</option></select></label><div class="pill" style="align-self:end">Adresa a otváracie hodiny: [doplniť]. Tovar je rezervovaný podľa skladu.</div></div>';
   $('dlvx').innerHTML=x;
@@ -1894,7 +1894,7 @@ function ckUI(){
   
   h+='<div class="nudge">'+nh+'</div>';
   h+='<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13px"><input type="checkbox" id="o-ok" style="width:20px;height:20px;margin-top:2px"'+(S.ok?' checked':'')+'><span>Súhlasím s obchodnými podmienkami a reklamačným poriadkom a beriem na vedomie spracúvanie osobných údajov <span class="pill">(pracovné znenie)</span></span></label>';
-  h+='<button class="btn g" type="button" id="osend" style="width:100%">Objednať s povinnosťou platby (ukážka)</button><div id="oerr" style="margin-top:8px;color:#f3b3b3"></div><div id="odone" hidden style="margin-top:12px;font-weight:600;color:#cfe8c8"></div>';
+  h+='<button class="btn g" type="button" id="osend" style="width:100%">Objednať s povinnosťou platby'+(typeof LVH!=='undefined'&&LVH?'':' (ukážka)')+'</button><div id="oerr" style="margin-top:8px;color:#f3b3b3"></div><div id="odone" hidden style="margin-top:12px;font-weight:600;color:#cfe8c8"></div>';
   $('cksum').innerHTML=h;
   $('osend').onclick=sendOrder;
   $('o-ok').onchange=function(){S.ok=this.checked};
@@ -1907,11 +1907,57 @@ function sendOrder(){
   if(!$('o-ok').checked)er.push('Potvrďte súhlas s obchodnými podmienkami.');
   if(S.rep&&!S.repClient)er.push('Vyberte klienta, pre ktorého objednávku zadávate.');
   if(S.dlv==='packeta'&&!(S.pick||'').trim())er.push('Vyberte výdajné miesto.');
-  if(S.dlv==='kurier'&&$('o-adr')&&!$('o-adr').value.trim())er.push('Vyplňte dodaciu adresu.');
   $('oerr').textContent=er.join(' ');$('odone').hidden=true;
   if(er.length)return;
+  if(typeof LVH!=='undefined'&&LVH)return realOrder(c);
   if(S.coupon&&couponCalc().ok){S.used[S.coupon.code]=true;S.coupon=null}
   $('odone').hidden=false;$('odone').textContent='Objednávka (ukážka) č. UKAZKA-'+(Date.now()%100000)+': '+orderLines().length+' riadkov pre sklad a účtovníctvo, tovar '+fmt(c.t)+' €, doručenie: '+DLV[S.dlv].n+(S.dlv==='osobne'?' ('+S.shop+')':'')+', platba: '+PAY[S.pay].n+'. Do Lovare by sa teraz odoslala'+(S.rep?' v mene klienta '+S.repClient+' a započítala by sa obchodníkovi do provízie'+(REPS[0].rate!=null?' ('+fmt(c.t*REPS[0].rate/100)+' € pri sadzbe '+REPS[0].rate+' %)':' (sadzba provízie nie je nastavená)'):'')+'. Nič sa naozaj neodoslalo.';
+}
+
+/* ---------- SKUTOČNÁ OBJEDNÁVKA do Lovare ---------- */
+var ORD={base:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/checkout',busy:false};
+function ordDelivery(){return S.dlv==='kurier'?'home_delivery':S.dlv==='osobne'?'store_pickup':'pickup_point'}
+function ordPay(){return {karta:'24pay',dobierka:'cod',pri_odbere:'store'}[S.pay]||null}
+function ordKey(){try{var k=sessionStorage.getItem('kvo-ok');if(!k){k=('o'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,40);sessionStorage.setItem('kvo-ok',k)}return k}catch(e){return 'o'+Date.now().toString(36)}}
+function ordBody(){
+  var v=function(i){return $(i)?$(i).value.trim():''},er=[],items=[];
+  Object.keys(S.cart).forEach(function(k){var l=S.cart[k],x=prod(k);
+    if(l.meta||!x||!x.lvsku)er.push('Položku „'+l.name+'“ zatiaľ nie je možné objednať online. Odoberte ju z košíka alebo nás kontaktujte.');
+    else items.push({sku:x.lvsku,quantity:l.qty})});
+  if(S.coupon||S.bonus||S.tgift)er.push('Kupóny, uvítací bonus a darčeky pripravujeme. Pre túto objednávku ich odoberte z košíka.');
+  if(S.rep)er.push('Objednávku za klienta zatiaľ zadáte cez svojho obchodného zástupcu.');
+  if(S.dlv==='packeta')er.push('Výdajné miesta Packeta pripravujeme. Zvoľte kuriéra alebo osobný odber.');
+  var pay=ordPay();if(!pay)er.push('Táto platba bude dostupná čoskoro. Zvoľte platbu kartou alebo dobierku.');
+  [['o-firm','Vyplňte názov salónu alebo firmy.'],['o-ico','Vyplňte IČO.'],['o-os','Vyplňte kontaktnú osobu.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte fakturačnú adresu.']].forEach(function(f){if(!v(f[0]))er.push(f[1])});
+  if(S.dlv==='kurier'){if(!v('o-ul'))er.push('Vyplňte ulicu a číslo dodacej adresy.');if(!/^\d{3} ?\d{2}$/.test(v('o-psc')))er.push('PSČ musí mať päť číslic.');if(!v('o-mes'))er.push('Vyplňte mesto dodacej adresy.')}
+  if(er.length)return{er:er};
+  var fa=v('o-fa'),m=fa.match(/^(.*?),?\s*(\d{3}\s?\d{2})\s+(.+)$/),st=m?m[1]:fa,zip=m?m[2]:'',city=m?m[3]:'';
+  var b={shopCode:'kadernickyvelkoobchod',items:items,deliveryMethod:ordDelivery(),paymentProvider:pay,idempotencyKey:ordKey(),customerNote:v('o-note')+(S.dlv==='osobne'?(v('o-note')?' | ':'')+'Odber: '+S.shop:''),
+    customer:{name:v('o-os'),email:v('o-em'),phone:v('o-tel'),companyName:v('o-firm'),companyId:v('o-ico'),address:fa,street:st,zip:zip,city:city,country:'SK'}};
+  if(S.dlv==='kurier')b.shippingAddress={street:v('o-ul'),houseNumber:'',city:v('o-mes'),zip:v('o-psc'),country:'SK'};
+  if(AU.tok)b.accessToken=AU.tok;
+  return{b:b};
+}
+function realOrder(c){
+  if(ORD.busy)return;
+  var r=ordBody();if(r.er){$('oerr').textContent=r.er.join(' ');return}
+  ORD.busy=true;var btn=$('osend');if(btn){btn.disabled=true;btn.textContent='Odosielam objednávku…'}
+  var done=function(){ORD.busy=false;if(btn){btn.disabled=false;btn.textContent='Objednať s povinnosťou platby'}};
+  fetch(ORD.base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r.b)}).then(function(x){return x.json().catch(function(){return{}}).then(function(j){return{ok:x.ok,j:j}})}).then(function(o){
+    done();
+    if(!o.ok){$('oerr').textContent=(o.j&&o.j.error)||'Objednávku sa nepodarilo odoslať. Skúste to prosím znova.';return}
+    try{sessionStorage.removeItem('kvo-ok')}catch(e){}
+    S.cart={};cartUI();redrawProducts();
+    if(S.pay==='karta'&&o.j.url){location.href=o.j.url;return}
+    ordThanks(o.j.orderId,o.j.orderNumber);
+  }).catch(function(){done();$('oerr').textContent='Spojenie so serverom zlyhalo. Skúste to prosím znova.'});
+}
+function ordThanks(id,num){
+  var show=function(n,msg){openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:8px">Ďakujeme za objednávku</h2><p style="font-size:17px">Číslo objednávky: <strong>'+esc(n||'')+'</strong></p><p>'+esc(msg)+'</p><button class="btn g" type="button" id="ox">Pokračovať v nákupe</button>');$('ox').onclick=closeDlg};
+  if(num)return show(num,'Potvrdenie sme vám poslali e-mailom. O stave objednávky vás budeme informovať.');
+  if(!id)return;
+  fetch('https://lovare.sk/api/site-content/kadernickyvelkoobchod/order?order='+encodeURIComponent(id),{cache:'no-store'}).then(function(x){return x.json()}).then(function(j){
+    if(j&&j.number)show(j.number,j.failed?'Platba kartou sa nepodarila. Objednávku môžeme dokončiť inou platbou, napíšte nám.':'Potvrdenie sme vám poslali e-mailom. O stave objednávky vás budeme informovať.')}).catch(function(){});
 }
 function cartUI(){
   repCartUI();
@@ -3058,7 +3104,7 @@ function lvApply(d){
   PALL.slice().forEach(function(x){
     var px=PX[x.id]||{},c=px.code||(/^k\d+$/.test(x.id)?x.id.slice(1):''),e=px.ean?String(px.ean):'';
     var k=(e&&byEan[e])||(c&&pr[c]?c:null),o=k?pr[k]:null;
-    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;n++;used[k]=1;foto(x,o);x.lvb=o.brand;if(typeof o.wholesale==='number')x.p=o.wholesale;
+    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;if(typeof o.wholesale==='number')x.p=o.wholesale;
       if(LVD.indexOf(x.b)>=0){if(o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name}
       if(o.desc||o.short){PX[x.id]=PX[x.id]||{};PX[x.id].desc=o.desc||o.short}}
     else if(!x.lvnew&&LVK.indexOf(x.b)<0){x.s=0;x.lvx=1} /* web zrkadlí sklad Veľkoobchod: čo v ponuke z Lovare nie je, neukáže sa */
@@ -3156,7 +3202,8 @@ function auStart(){
   if(!LVH)return Promise.resolve();
   auInstall();
   if(!/^test\./.test(location.hostname)){var dm=document.querySelector('.demo');if(dm)dm.hidden=true}
-  var q=new URLSearchParams(location.search),v=q.get('overenie'),r=q.get('nove-heslo');
+  var q=new URLSearchParams(location.search),v=q.get('overenie'),r=q.get('nove-heslo'),od=q.get('objednavka');
+  if(od){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}ordThanks(od)}
   if(v||r){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
   if(v)return auCall('verify',{t:v}).then(function(j){return auLogged(j,'E-mail je overený. Ste prihlásený.')}).catch(function(x){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Overenie sa nepodarilo</h2><p>'+esc(x.message)+'</p><button class="btn o" type="button" id="ox">Zavrieť</button>');$('ox').onclick=closeDlg});
   if(r){auNewPw(r);return Promise.resolve()}
