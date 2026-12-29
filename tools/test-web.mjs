@@ -485,6 +485,16 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await go('shop');
   ok(!(await p.locator('#foot').innerText()).includes('0900 111 222'), 'tlačidlo Vrátiť pôvodné texty funguje');
 }
+
+/* informačné stránky z pätičky */
+{
+  await go('shop');
+  await p.locator('#foot [data-hfgo="stranka:obchodne-podmienky"]').click();
+  ok((await p.locator('#info-c').innerText()).includes('Obchodné podmienky') && (await p.locator('#info-c').innerText()).includes('45 523 941') && !(await p.locator('#info-c').innerText()).includes('lovare'), 'pätička otvorí Obchodné podmienky s údajmi predávajúceho');
+  await go('shop');
+  await p.locator('#foot [data-hfgo="stranka:doprava-a-platba"]').click();
+  ok((await p.locator('#info-c').innerText()).includes('nad 79 €'), 'stránka Doprava a platba sa otvorí');
+}
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
