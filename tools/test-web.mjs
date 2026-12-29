@@ -535,6 +535,25 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.waitForFunction(() => /VO-1001/.test(document.getElementById('dlg').innerText));
   ok(ordBody && ordBody.shopCode === 'kadernickyvelkoobchod' && ordBody.items[0].sku === 'TEST-SKU-1' && ordBody.items[0].quantity === 2 && ordBody.deliveryMethod === 'home_delivery' && ordBody.paymentProvider === 'cod' && ordBody.customer.companyId === '12345678' && ordBody.customer.zip === '811 01' && ordBody.shippingAddress.zip === '81101', 'objednávka sa odošle do Lovare so správnymi údajmi');
   ok(await p.evaluate(() => Object.keys(S.cart).length === 0), 'po objednávke je košík prázdny');
+  /* odkazy v pätičke: Všetky produkty, Farby, Akcie vedú na začiatok stránky a Všetky produkty zruší filtre */
+  await p.evaluate(() => { closeDlg(); S.brand = 'Tutto'; window.scrollTo(0, document.body.scrollHeight); });
+  await p.locator('#foot [data-hfgo="obchod"]').click();
+  ok(await p.evaluate(() => S.brand === 'Všetky' && CUR === 'shop' && window.scrollY < 50), 'pätička: Všetky produkty zruší filter a skočí hore');
+  for (const [k, sec] of [['akcie', 'promo'], ['farby', 'colors']]) {
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await p.locator('#foot [data-hfgo="' + k + '"]').click();
+    ok(await p.evaluate(s => CUR === s && window.scrollY < 50, sec), 'pätička: ' + k + ' otvorí stránku od začiatku');
+  }
+  /* elektronický formulár odstúpenia od zmluvy */
+  let wdBody = null;
+  await p.route('https://lovare.sk/api/site-content/kadernickyvelkoobchod/odstupenie', r => { if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors }); wdBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, cas: '29. 12. 2026 18:30:00', potvrdenie: true }); });
+  await p.evaluate(() => { closeDlg(); openInfo('odstupenie-od-zmluvy'); });
+  await p.click('#wd-go');
+  ok((await p.locator('#wd-err').innerText()).includes('meno'), 'formulár odstúpenia vyžaduje meno');
+  await p.fill('#wd-meno', 'Jana Test'); await p.fill('#wd-email', 'jana@test.sk'); await p.fill('#wd-co', 'VO-1001');
+  await p.click('#wd-go'); await p.click('#wd-send');
+  await p.waitForFunction(() => /Odstúpenie sme prijali/.test(document.getElementById('wd-box').innerText));
+  ok(wdBody && wdBody.meno === 'Jana Test' && wdBody.cisloObjednavky === 'VO-1001' && wdBody.email === 'jana@test.sk', 'odstúpenie sa odošle do Lovare');
 }
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
