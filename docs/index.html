@@ -1683,7 +1683,8 @@ function phHtml(alt){var c=null;PHC.forEach(function(p){if(!c&&p[0].test(alt||''
   return c?'<span class="phb"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="46" r="26" fill="'+c+'" stroke="#fff" stroke-width="4"/><circle cx="50" cy="46" r="29" fill="none" stroke="#d8cfbd"/></svg></span>':'<span class="phb"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="38" y="12" width="24" height="12" rx="3" fill="#d8cfbd"/><rect x="30" y="24" width="40" height="66" rx="10" fill="#efe8da" stroke="#d8cfbd" stroke-width="2"/><rect x="36" y="44" width="28" height="26" rx="3" fill="#fffdf8"/></svg></span>'}
 function imgTag(f,alt){return f?'<img referrerpolicy="no-referrer" src="'+(/^img\//.test(f)?'':IMG)+f+'" alt="'+esc(alt||'')+'" loading="lazy" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:4px" onerror="this.outerHTML=phHtml(this.alt)">':phHtml(alt)}
 var RULES={};
-B.forEach(function(b){RULES[b]={vis:'verejne',price:'schvalenie',ord:'schvalenie'}});
+/* Všetky produkty vidí aj návštevník. Ceny Nevitaly (farby, produkty, styling) až po registrácii, schválení a prihlásení; ostatné značky majú cenu verejne. Objednávať môže schválený salón. */
+B.forEach(function(b){RULES[b]={vis:'verejne',price:/^Nevitaly/.test(b)?'schvalenie':'verejne',ord:'schvalenie'}});
 RULES['HC Laboratory']={vis:'verejne',price:'verejne',ord:'verejne'};
 var VIS={verejne:'Verejne',opravnene:'Iba oprávneným účtom'};
 var PRC={verejne:'Verejne',prihlasenie:'Po prihlásení',schvalenie:'Po schválení kaderníka'};
@@ -1720,8 +1721,8 @@ function prod(id){return P.concat(G).filter(function(x){return x.id===id})[0]}
 
 /* ---------- ACCESS ---------- */
 var CR={};
-function saveRules(){try{localStorage.setItem('kvo-rules-v1',JSON.stringify({R:RULES,C:CR}))}catch(e){}}
-(function(){try{var j=JSON.parse(localStorage.getItem('kvo-rules-v1')||'null');if(!j)return;
+function saveRules(){try{localStorage.setItem('kvo-rules-v2',JSON.stringify({R:RULES,C:CR}))}catch(e){}}
+(function(){try{var j=JSON.parse(localStorage.getItem('kvo-rules-v2')||'null');if(!j)return;
   Object.keys(j.R||{}).forEach(function(b){if(RULES[b])['vis','price','ord'].forEach(function(k){if(j.R[b]&&j.R[b][k])RULES[b][k]=j.R[b][k]})});
   Object.keys(j.C||{}).forEach(function(k){var b=k.split('||')[0];if(RULES[b]&&j.C[k]&&Object.keys(j.C[k]).length)CR[k]=j.C[k]})}catch(e){}})();
 function rule(b,c,k){var o=c&&CR[b+'||'+c];return o&&o[k]?o[k]:RULES[b][k]}

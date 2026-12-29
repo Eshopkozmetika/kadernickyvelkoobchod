@@ -29,7 +29,7 @@ await go('shop');
 ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.filter(x => x.b !== 'Nevitaly').length)), 'produkty značky Nevitaly sú skryté pravidlom značky');
 await level(2);
 ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.length)), 'schválený kaderník vidí aj skryté produkty');
-await p.evaluate(() => localStorage.removeItem('kvo-rules-v1')); // pravidlá sa ukladajú; test ich po sebe vyčistí
+await p.evaluate(() => localStorage.removeItem('kvo-rules-v2')); // pravidlá sa ukladajú; test ich po sebe vyčistí
 // 4) košík a množstvo
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).getByText('Do košíka').click();
 await go('shop');
@@ -413,6 +413,20 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
     return { n, skryty, spat, pred, po: P.length };
   });
   ok(r.n === 1 && r.skryty && r.spat && r.pred === r.po, 'sklad z Lovare sa páruje podľa EAN a nulový sklad produkt skryje');
+}
+
+/* pravidlá cien: návštevník vidí ceny okrem Nevitaly; Nevitaly až po schválení */
+{
+  const r = await p.evaluate(() => { S.level = 0; return {
+    puring: canSeePrice('Puring', ''), fanola: canSeePrice('Fanola Farby', 'Farby'), tutto: canSeePrice('Tutto Farby', 'Farby'),
+    nev: canSeePrice('Nevitaly', 'Styling'), nevf: canSeePrice('Nevitaly Farby', 'Farby'), prod: P.every(canSeeProd),
+    objPuring: canOrder('Puring', '') }; });
+  ok(r.puring && r.fanola && r.tutto && r.prod, 'návštevník vidí všetky produkty a ceny značiek okrem Nevitaly');
+  ok(!r.nev && !r.nevf, 'ceny Nevitaly (farby, produkty, styling) sú pre návštevníka skryté');
+  ok(!r.objPuring, 'objednávať môže až schválený salón');
+  await p.evaluate(() => { S.level = 2; });
+  ok(await p.evaluate(() => canSeePrice('Nevitaly', 'Styling') && canSeePrice('Nevitaly Farby', 'Farby')), 'schválený a prihlásený salón vidí ceny Nevitaly');
+  await p.evaluate(() => { S.level = 0; });
 }
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
