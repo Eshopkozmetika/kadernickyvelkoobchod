@@ -507,6 +507,9 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
     if (u.endsWith('/account/login')) return jr(r, { ok: true, token: 'a.b.c' });
     if (u.endsWith('/account/me')) { loginAuth = r.request().headers()['authorization']; return jr(r, { name: 'Jana Test', email: 'jana@test.sk', companyName: 'Salón Test', status: 'approved', approved: true }); }
     if (u.endsWith('/account/register')) { regBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, message: 'Poslali sme vám e-mail s odkazom.' }); }
+    if (u.endsWith('/rep/login')) return jr(r, { ok: true, token: 'r.e.p' });
+    if (u.endsWith('/rep/me')) return jr(r, { name: 'Peter Obchodník', email: 'peter@test.sk' });
+    if (u.endsWith('/rep/clients')) return jr(r, { clients: [{ id: 'c1', name: 'Jana Test', email: 'jana@test.sk', phone: '0900123456', companyName: 'Salón Jana', companyId: '12345678', street: 'Hlavná 1', zip: '811 01', city: 'Bratislava', approved: true }, { id: 'c2', name: 'Eva Nová', email: 'eva@test.sk', companyName: 'Salón Eva', companyId: '87654321', approved: false }] });
     if (u.endsWith('/checkout')) { ordBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { url: 'x', orderId: 'abcdefghijklmnopqrstu', orderNumber: 'VO-1001' }); }
     return jr(r, { error: 'x' }, 500);
   });
@@ -535,6 +538,25 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.waitForFunction(() => /VO-1001/.test(document.getElementById('dlg').innerText));
   ok(ordBody && ordBody.shopCode === 'kadernickyvelkoobchod' && ordBody.items[0].sku === 'TEST-SKU-1' && ordBody.items[0].quantity === 2 && ordBody.deliveryMethod === 'home_delivery' && ordBody.paymentProvider === 'cod' && ordBody.customer.companyId === '12345678' && ordBody.customer.zip === '811 01' && ordBody.shippingAddress.zip === '81101', 'objednávka sa odošle do Lovare so správnymi údajmi');
   ok(await p.evaluate(() => Object.keys(S.cart).length === 0), 'po objednávke je košík prázdny');
+  /* obchodný zástupca: prihlásenie, výber klienta a objednávka za klienta */
+  ordBody = null;
+  await p.evaluate(() => { closeDlg(); setLevel(0); openLogin(); });
+  await p.click('#lrep');
+  await p.fill('#rl-e', 'peter@test.sk'); await p.fill('#rl-p', 'heslo1234');
+  await p.click('#rlf button[type=submit]');
+  await p.waitForFunction(() => S.rep === true && RP.clients.length === 2);
+  ok((await p.locator('#acct').innerText()).includes('Peter Obchodník'), 'obchodník je prihlásený a vidí svoje meno');
+  await p.evaluate(() => { const x = P.find(q => q.p !== null && q.s > 0 && canOrder(q.b, q.c)); x.lvsku = 'TEST-SKU-2'; S.cart = {}; setLine(x.id, x.n, x.p, 1, ''); go('cart'); });
+  await p.click('#osend');
+  ok((await p.locator('#oerr').innerText()).includes('klienta'), 'bez vybraného klienta sa objednávka za klienta neodošle');
+  await p.selectOption('#o-cl', 'c1');
+  await p.waitForFunction(() => S.repClient === 'c1' && S.level === 2);
+  ok(await p.inputValue('#o-firm') === 'Salón Jana' && await p.inputValue('#o-ico') === '12345678', 'výber klienta vyplní jeho údaje');
+  await p.evaluate(() => { S.dlv = 'osobne'; S.pay = 'pri_odbere'; ckUI(); });
+  await p.check('#o-ok'); await p.click('#osend');
+  await p.waitForFunction(() => /VO-1001/.test(document.getElementById('dlg').innerText));
+  ok(ordBody && ordBody.repToken === 'r.e.p' && ordBody.repCustomerId === 'c1' && !ordBody.accessToken && ordBody.items[0].sku === 'TEST-SKU-2', 'objednávka za klienta ide s tokenom obchodníka a klientom');
+  await p.evaluate(() => { closeDlg(); rpOut(); });
   /* odkazy v pätičke: Všetky produkty, Farby, Akcie vedú na začiatok stránky a Všetky produkty zruší filtre */
   await p.evaluate(() => { closeDlg(); S.brand = 'Tutto'; window.scrollTo(0, document.body.scrollHeight); });
   await p.locator('#foot [data-hfgo="obchod"]').click();

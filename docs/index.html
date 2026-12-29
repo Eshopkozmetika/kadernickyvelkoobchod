@@ -1925,7 +1925,8 @@ function ordBody(){
     if(l.meta||!x||!x.lvsku)er.push('Položku „'+l.name+'“ zatiaľ nie je možné objednať online. Odoberte ju z košíka alebo nás kontaktujte.');
     else items.push({sku:x.lvsku,quantity:l.qty})});
   if(S.coupon||S.bonus||S.tgift)er.push('Kupóny, uvítací bonus a darčeky pripravujeme. Pre túto objednávku ich odoberte z košíka.');
-  if(S.rep)er.push('Objednávku za klienta zatiaľ zadáte cez svojho obchodného zástupcu.');
+  if(S.rep&&!RP.tok)er.push('Objednávku za klienta zatiaľ zadáte cez svojho obchodného zástupcu.');
+  if(RP.tok&&!S.repClient)er.push('Vyberte klienta, pre ktorého objednávku zadávate.');
   if(S.dlv==='packeta')er.push('Výdajné miesta Packeta pripravujeme. Zvoľte kuriéra alebo osobný odber.');
   var pay=ordPay();if(!pay)er.push('Zvoľte spôsob platby.');
   [['o-firm','Vyplňte názov salónu alebo firmy.'],['o-ico','Vyplňte IČO.'],['o-os','Vyplňte kontaktnú osobu.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte fakturačnú adresu.']].forEach(function(f){if(!v(f[0]))er.push(f[1])});
@@ -1935,7 +1936,7 @@ function ordBody(){
   var b={shopCode:'kadernickyvelkoobchod',items:items,deliveryMethod:ordDelivery(),paymentProvider:pay,idempotencyKey:ordKey(),customerNote:v('o-note')+(S.dlv==='osobne'?(v('o-note')?' | ':'')+'Odber: '+S.shop:''),
     customer:{name:v('o-os'),email:v('o-em'),phone:v('o-tel'),companyName:v('o-firm'),companyId:v('o-ico'),address:fa,street:st,zip:zip,city:city,country:'SK'}};
   if(S.dlv==='kurier')b.shippingAddress={street:v('o-ul'),houseNumber:'',city:v('o-mes'),zip:v('o-psc'),country:'SK'};
-  if(AU.tok)b.accessToken=AU.tok;
+  if(RP.tok&&S.repClient){b.repToken=RP.tok;b.repCustomerId=S.repClient}else if(AU.tok)b.accessToken=AU.tok;
   return{b:b};
 }
 function realOrder(c){
@@ -2110,15 +2111,62 @@ function admCatForm(box,lvl){
   $(id+'-save').onclick=function(){$(id+'-m').textContent='Uložené (len ukážka).'}}
 var ADM_PERM=[['Schvaľovať registrácie salónov',[1,1,0]],['Upravovať akcie',[1,1,0]],['Upravovať pravidlá prístupu a cien',[1,0,0]],['Upravovať darčeky a kupóny',[1,1,0]],['Upravovať marketing a odporúčania',[1,1,0]],['Upravovať bloky, menu a kategórie',[1,0,1]],['Písať články a školenia',[1,0,1]],['Upravovať SEO a nastavenia webu',[1,0,0]],['Prideľovať klientov obchodníkom a nastavovať províziu',[1,1,0]],['Spravovať zamestnancov a práva',[1,0,0]]];
 
+/* ---------- OBCHODNÍK NA WEBE (skutočné prihlásenie cez Lovare) ---------- */
+var RP={base:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/rep/',tok:null,me:null,clients:[]};
+try{RP.tok=localStorage.getItem('kvo-rep')}catch(e){}
+function rpSet(t){RP.tok=t;try{if(t)localStorage.setItem('kvo-rep',t);else localStorage.removeItem('kvo-rep')}catch(e){}}
+function rpCall(act,body,get){
+  var o={method:get?'GET':'POST',headers:{'Content-Type':'application/json'}};
+  if(RP.tok)o.headers.Authorization='Bearer '+RP.tok;
+  if(!get)o.body=JSON.stringify(body||{});
+  return fetch(RP.base+act,o).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){if(r.status===401&&RP.tok&&act!=='login'){rpSet(null);RP.me=null;RP.clients=[]}throw new Error(j.error||'Nepodarilo sa spojiť so serverom. Skúste to znova.')}return j})})
+}
+function rpLoad(){
+  return Promise.all([rpCall('me',null,true),rpCall('clients',null,true)]).then(function(r){
+    RP.me=r[0];RP.clients=r[1].clients||[];
+    if(S.repClient&&!RP.clients.some(function(c){return c.id===S.repClient}))S.repClient=null;
+    S.rep=true;S.level=rpLevel();renderAll()}).catch(function(){rpSet(null);RP.me=null;RP.clients=[];S.rep=false;S.level=0;renderAll()})
+}
+function rpClient(){return RP.clients.filter(function(c){return c.id===S.repClient})[0]||null}
+function rpLevel(){var c=rpClient();return c?(c.approved?2:1):0}
+function rpFill(c){
+  var set=function(i,v){var e=$(i);if(e)e.value=v||''};
+  set('o-firm',c?c.companyName:'');set('o-ico',c?c.companyId:'');set('o-os',c?c.name:'');set('o-tel',c?c.phone:'');set('o-em',c?c.email:'');
+  set('o-fa',c?[c.street,[c.zip,c.city].filter(Boolean).join(' ')].filter(Boolean).join(', '):'')}
+function rpPick(id){
+  S.repClient=id||null;S.level=rpLevel();rpFill(rpClient());
+  return lvLoad().then(function(){renderAll();rpFill(rpClient())})
+}
+function rpOut(){rpSet(null);RP.me=null;RP.clients=[];setLevel(0);if(LVH)lvLoad()}
+function rpLoginDlg(){
+  openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Prihlásenie obchodného zástupcu</h2><form id="rlf" novalidate><div class="fld"><label for="rl-e">E-mail</label><input id="rl-e" type="email" autocomplete="email"></div><div class="fld"><label for="rl-p">Heslo</label><input id="rl-p" type="password" autocomplete="current-password"><span class="err" id="rl-err"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Prihlásiť sa</button><button class="btn o" type="button" id="rlx">Zrušiť</button></div></form>');
+  $('rlx').onclick=closeDlg;
+  $('rlf').onsubmit=function(e){e.preventDefault();$('rl-err').textContent='';
+    rpCall('login',{email:$('rl-e').value.trim(),password:$('rl-p').value}).then(function(j){auSet(null);AU.me=null;REG.status='none';REG.data=null;rpSet(j.token);closeDlg();return rpLoad()}).then(function(){return lvLoad()}).then(function(){toast('Ste prihlásený ako obchodný zástupca.')}).catch(function(x){$('rl-err').textContent=x.message})}
+}
+function rpClientsReal(){
+  var rows=RP.clients.map(function(c){return '<tr><td><strong>'+esc(c.companyName||c.name)+'</strong><br><span class="pill">'+esc(c.name)+(c.email?' · '+esc(c.email):'')+'</span></td><td>'+(c.approved?'<span class="ok">Schválený</span>':'<span class="pill">Čaká na schválenie</span>')+'</td></tr>'}).join('');
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Moji klienti</h2><p class="pill" style="margin:0 0 12px">Objednávku pre klienta zadáte v košíku výberom klienta. Objednávať môžete len za klientov, ktorí sú vám pridelení.</p>'+(rows?'<table class="ptab" style="width:100%"><tbody>'+rows+'</tbody></table>':'<p>Zatiaľ vám nebol pridelený žiadny klient.</p>')+'<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="rcn">Nový klient</button><button class="btn" type="button" id="rcx">Zavrieť</button></div>');
+  $('rcx').onclick=closeDlg;$('rcn').onclick=rpNewClient}
+function rpNewClient(){
+  var f=[['firstName','Meno',1],['lastName','Priezvisko',1],['companyName','Salón / firma',1],['companyId','IČO',1],['vatNumber','IČ DPH (nepovinné)',0],['phone','Telefón',0],['email','E-mail',1]];
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Nový klient</h2><p class="pill" style="margin:0 0 12px">Klient bude čakať na schválenie administráciou. Až potom mu uvidíte veľkoobchodné ceny.</p><form id="rnf" class="ckf ckf2" novalidate>'+f.map(function(x){return '<label>'+x[1]+(x[2]?' <i>*</i>':'')+'<input id="rn-'+x[0]+'"'+(x[0]==='email'?' type="email"':'')+'></label>'}).join('')+'</form><div id="rn-err" style="color:#a33;margin:10px 0 0;font-size:14px"></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="rns">Založiť klienta</button><button class="btn o" type="button" id="rnb">Späť</button></div>');
+  $('rnb').onclick=rpClientsReal;
+  $('rns').onclick=function(){var b={};f.forEach(function(x){b[x[0]]=$('rn-'+x[0]).value.trim()});
+    $('rns').disabled=true;
+    rpCall('client',b).then(function(){return rpLoad()}).then(function(){toast('Klient je založený a čaká na schválenie.');rpClientsReal()}).catch(function(x){$('rns').disabled=false;$('rn-err').textContent=x.message})}
+}
 /* ---------- OBCHODNÍCI (ukážka) ---------- */
 var REPS=[{id:'r1',n:'Obchodník (ukážka)',rate:null,clients:['Salón U Ivany','Salón Krása (ukážka)']}];
 function allSalons(){var a=['Salón U Ivany'];SAMPLE_REGS.forEach(function(r){a.push(r.salon)});if(REG.data&&REG.data.salon&&a.indexOf(REG.data.salon)<0)a.push(REG.data.salon);return a}
 function repCartUI(){
   var l=$('repcl');if(!l)return;l.style.display=S.rep?'block':'none';if(!S.rep)return;
   var s=$('o-cl'),cl=REPS[0].clients;
+  if(RP.tok){s.innerHTML='<option value="">— vyberte klienta —</option>'+RP.clients.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===S.repClient?' selected':'')+'>'+esc(c.companyName||c.name)+(c.approved?'':' (čaká na schválenie)')+'</option>'}).join('');s.onchange=function(){rpPick(s.value)};return}
   s.innerHTML='<option value="">— vyberte klienta —</option>'+cl.map(function(x){return '<option'+(x===S.repClient?' selected':'')+'>'+esc(x)+'</option>'}).join('');
   s.onchange=function(){S.repClient=s.value||null;if(s.value)$('o-firm').value=s.value};}
 function repClientsDlg(){
+  if(RP.tok)return rpClientsReal();
   var cl=REPS[0].clients;
   openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Moji klienti</h2><p class="pill" style="margin:0 0 12px">Klientov vám prideľuje zamestnanec v administrácii. Objednávku pre nich zadáte v košíku výberom klienta.</p>'+(cl.length?'<table class="ptab" style="width:100%"><tbody>'+cl.map(function(x){return '<tr><td>'+esc(x)+'</td></tr>'}).join('')+'</tbody></table>':'<p>Zatiaľ vám nebol pridelený žiadny klient.</p>')+'<div style="margin-top:14px"><button class="btn" type="button" id="rcx">Zavrieť</button></div>');$('rcx').onclick=closeDlg}
 function admDrawReps(){
@@ -2171,12 +2219,12 @@ function accountDlg(){
   $('acx').onclick=closeDlg}
 function acctUI(){
   var a=$('acct');var fl=$('firstlbl');fl.style.display=S.level===2?'flex':'none';$('firstchk').checked=S.first;
-  if(S.level===0)a.innerHTML='<button class="btn s" type="button" id="alog">Prihlásiť sa</button>';
-  else{var nm=S.rep?'Obchodník (ukážka)':((REG.data&&REG.data.salon)||'Salón U Ivany');
-    a.innerHTML='<details class="acm"><summary><span>'+esc(nm)+'<br>'+(S.level===1?'<span class="pill">Účet čaká na overenie</span>':'<span class="ok" style="font-size:13px">'+(S.rep?'Obchodný zástupca':'Schválený kaderník')+'</span>')+'</span><i aria-hidden="true">▾</i></summary><div class="acmm">'+(S.rep?'<button type="button" id="amc">Moji klienti</button>':'')+'<button type="button" id="amy">Môj účet</button><button type="button" id="aout">Odhlásiť sa</button></div></details>';
+  if(S.level===0&&!S.rep)a.innerHTML='<button class="btn s" type="button" id="alog">Prihlásiť sa</button>';
+  else{var nm=S.rep?(RP.tok&&RP.me?RP.me.name:'Obchodník (ukážka)'):((REG.data&&REG.data.salon)||'Salón U Ivany');
+    a.innerHTML='<details class="acm"><summary><span>'+esc(nm)+'<br>'+(S.level===1&&!S.rep?'<span class="pill">Účet čaká na overenie</span>':'<span class="ok" style="font-size:13px">'+(S.rep?'Obchodný zástupca':'Schválený kaderník')+'</span>')+'</span><i aria-hidden="true">▾</i></summary><div class="acmm">'+(S.rep?'<button type="button" id="amc">Moji klienti</button>':'')+'<button type="button" id="amy">Môj účet</button><button type="button" id="aout">Odhlásiť sa</button></div></details>';
     $('amy').onclick=function(){a.querySelector('details').open=false;accountDlg()};
     if($('amc'))$('amc').onclick=function(){a.querySelector('details').open=false;repClientsDlg()};
-    $('aout').onclick=function(){if(typeof AU!=='undefined'&&AU.tok)auOut();else setLevel(0);toast('Boli ste odhlásený.')}}
+    $('aout').onclick=function(){if(typeof AU!=='undefined'&&AU.tok)auOut();else if(RP.tok)rpOut();else setLevel(0);toast('Boli ste odhlásený.')}}
   if($('alog'))$('alog').onclick=function(){openLogin()};
 }
 $('firstchk').onchange=function(){S.first=this.checked;S.bonus=null;cartUI();homeUI()};
@@ -3122,7 +3170,7 @@ function lvApply(d){
 function lvUI(){var st=document.getElementById('lv-st');if(!st)return;
   st.textContent=LV.ok?('Napojené. Z Lovare sa prepojilo '+LV.n+' z '+LV.total+' produktov, stav z '+LV.t.toLocaleTimeString('sk-SK')+'.'):('Údaje z Lovare sa nepodarilo načítať'+(LV.err?' ('+LV.err+')':'')+'. Web používa stav z Money.')}
 function lvLoad(){
-  return fetch(LV.url,{cache:'no-store',headers:(typeof AU!=='undefined'&&AU.tok)?{Authorization:'Bearer '+AU.tok}:{}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  return fetch(LV.url,{cache:'no-store',headers:(typeof RP!=='undefined'&&RP.tok)?(S.repClient?{Authorization:'Bearer '+RP.tok,'X-Klient':S.repClient}:{Authorization:'Bearer '+RP.tok}):(typeof AU!=='undefined'&&AU.tok)?{Authorization:'Bearer '+AU.tok}:{}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
     .then(function(d){lvApply(d);renderAll();lvUI()}).catch(function(e){LV.err=String(e&&e.message||e);lvUI()});
 }
 (function(){var b=document.getElementById('lv-go');if(b)b.addEventListener('click',function(){var st=document.getElementById('lv-st');if(st)st.textContent='Načítavam…';lvLoad()})})();
@@ -3208,8 +3256,8 @@ function auMe(){
 function auLogged(j,msg){auSet(j.token);return auMe().then(function(){return lvLoad()}).then(function(){if(msg)toast(msg)})}
 function auInstall(){
   openLogin=function(){
-    openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Prihlásenie</h2><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email" autocomplete="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password" autocomplete="current-password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div></form><p style="margin:14px 0 0;font-size:14px"><button type="button" class="lnkb" id="lforg">Zabudli ste heslo?</button><br><button type="button" class="lnkb" id="lreg">Nemáte účet? Zaregistrovať salón</button></p>');
-    $('lx').onclick=closeDlg;$('lreg').onclick=function(){closeDlg();openReg()};$('lforg').onclick=function(){openPwReset(false)};
+    openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Prihlásenie</h2><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email" autocomplete="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password" autocomplete="current-password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div></form><p style="margin:14px 0 0;font-size:14px"><button type="button" class="lnkb" id="lforg">Zabudli ste heslo?</button><br><button type="button" class="lnkb" id="lreg">Nemáte účet? Zaregistrovať salón</button><br><button type="button" class="lnkb" id="lrep">Som obchodný zástupca</button></p>');
+    $('lx').onclick=closeDlg;$('lreg').onclick=function(){closeDlg();openReg()};$('lforg').onclick=function(){openPwReset(false)};$('lrep').onclick=rpLoginDlg;
     $('lf').onsubmit=function(e){e.preventDefault();$('l-err').textContent='';
       auCall('login',{email:$('l-e').value.trim(),password:$('l-p').value}).then(function(j){closeDlg();return auLogged(j,'Ste prihlásený.')}).catch(function(x){$('l-err').textContent=x.message})}};
   openPwReset=function(first,email){
@@ -3242,7 +3290,7 @@ function auStart(){
   if(v||r){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
   if(v)return auCall('verify',{t:v}).then(function(j){return auLogged(j,'E-mail je overený. Ste prihlásený.')}).catch(function(x){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Overenie sa nepodarilo</h2><p>'+esc(x.message)+'</p><button class="btn o" type="button" id="ox">Zavrieť</button>');$('ox').onclick=closeDlg});
   if(r){auNewPw(r);return Promise.resolve()}
-  return auMe()}
+  return auMe().then(function(){return RP.tok?rpLoad():0})}
 renderAll();go('shop');lvUI();if(LVH){auStart().then(function(){return lvLoad()})}
 
 /* ---------- ADRESY (URL) ---------- */
