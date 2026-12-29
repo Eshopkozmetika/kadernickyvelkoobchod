@@ -1917,7 +1917,7 @@ function sendOrder(){
 /* ---------- SKUTOČNÁ OBJEDNÁVKA do Lovare ---------- */
 var ORD={base:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/checkout',busy:false};
 function ordDelivery(){return S.dlv==='kurier'?'home_delivery':S.dlv==='osobne'?'store_pickup':'pickup_point'}
-function ordPay(){return {karta:'24pay',dobierka:'cod',pri_odbere:'store'}[S.pay]||null}
+function ordPay(){return {karta:'24pay',dobierka:'cod',pri_odbere:'store',prevod:'transfer',faktura:'invoice'}[S.pay]||null}
 function ordKey(){try{var k=sessionStorage.getItem('kvo-ok');if(!k){k=('o'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,40);sessionStorage.setItem('kvo-ok',k)}return k}catch(e){return 'o'+Date.now().toString(36)}}
 function ordBody(){
   var v=function(i){return $(i)?$(i).value.trim():''},er=[],items=[];
@@ -1927,7 +1927,7 @@ function ordBody(){
   if(S.coupon||S.bonus||S.tgift)er.push('Kupóny, uvítací bonus a darčeky pripravujeme. Pre túto objednávku ich odoberte z košíka.');
   if(S.rep)er.push('Objednávku za klienta zatiaľ zadáte cez svojho obchodného zástupcu.');
   if(S.dlv==='packeta')er.push('Výdajné miesta Packeta pripravujeme. Zvoľte kuriéra alebo osobný odber.');
-  var pay=ordPay();if(!pay)er.push('Táto platba bude dostupná čoskoro. Zvoľte platbu kartou alebo dobierku.');
+  var pay=ordPay();if(!pay)er.push('Zvoľte spôsob platby.');
   [['o-firm','Vyplňte názov salónu alebo firmy.'],['o-ico','Vyplňte IČO.'],['o-os','Vyplňte kontaktnú osobu.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte fakturačnú adresu.']].forEach(function(f){if(!v(f[0]))er.push(f[1])});
   if(S.dlv==='kurier'){if(!v('o-ul'))er.push('Vyplňte ulicu a číslo dodacej adresy.');if(!/^\d{3} ?\d{2}$/.test(v('o-psc')))er.push('PSČ musí mať päť číslic.');if(!v('o-mes'))er.push('Vyplňte mesto dodacej adresy.')}
   if(er.length)return{er:er};
