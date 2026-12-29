@@ -498,7 +498,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
 
 /* skutočné prihlásenie a registrácia cez Lovare (odpovede Lovare sú v teste nahradené) */
 {
-  let regBody = null, loginAuth = null, ordBody = null;
+  let regBody = null, loginAuth = null, ordBody = null, staffBody = null;
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
   const jr = (r, o, st = 200) => r.fulfill({ status: st, headers: cors, contentType: 'application/json', body: JSON.stringify(o) });
   await p.route('https://lovare.sk/**', r => {
@@ -507,6 +507,9 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
     if (u.endsWith('/account/login')) return jr(r, { ok: true, token: 'a.b.c' });
     if (u.endsWith('/account/me')) { loginAuth = r.request().headers()['authorization']; return jr(r, { name: 'Jana Test', email: 'jana@test.sk', companyName: 'Salón Test', status: 'approved', approved: true }); }
     if (u.endsWith('/account/register')) { regBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, message: 'Poslali sme vám e-mail s odkazom.' }); }
+    if (u.endsWith('/staff/login')) return jr(r, { ok: true, token: 's.t.f', name: 'Henrich' });
+    if (u.endsWith('/staff/reps') && m === 'GET') return jr(r, { reps: [{ id: 'u1', name: 'Peter Obchodník', commissionRate: 5, clients: 2, webEmail: 'peter@test.sk', active: true, lastLoginAt: null }] });
+    if (u.endsWith('/staff/reps') && m === 'POST') { staffBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, id: 'u2' }); }
     if (u.endsWith('/rep/login')) return jr(r, { ok: true, token: 'r.e.p' });
     if (u.endsWith('/rep/me')) return jr(r, { name: 'Peter Obchodník', email: 'peter@test.sk' });
     if (u.endsWith('/rep/clients')) return jr(r, { clients: [{ id: 'c1', name: 'Jana Test', email: 'jana@test.sk', phone: '0900123456', companyName: 'Salón Jana', companyId: '12345678', street: 'Hlavná 1', zip: '811 01', city: 'Bratislava', approved: true }, { id: 'c2', name: 'Eva Nová', email: 'eva@test.sk', companyName: 'Salón Eva', companyId: '87654321', approved: false }] });
@@ -557,6 +560,16 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.waitForFunction(() => /VO-1001/.test(document.getElementById('dlg').innerText));
   ok(ordBody && ordBody.repToken === 'r.e.p' && ordBody.repCustomerId === 'c1' && !ordBody.accessToken && ordBody.items[0].sku === 'TEST-SKU-2', 'objednávka za klienta ide s tokenom obchodníka a klientom');
   await p.evaluate(() => { closeDlg(); rpOut(); });
+  /* administrácia webu: prihlásenie admina a založenie obchodníka */
+  await p.evaluate(() => { closeDlg(); go('admin'); admTab('reps'); });
+  await p.fill('#stl-e', 'henrich@test.sk'); await p.fill('#stl-p', 'heslo1234'); await p.click('#stl-go');
+  await p.waitForSelector('#rp-new');
+  ok((await p.locator('#ad-reps').innerText()).includes('Peter Obchodník'), 'admin vidí zoznam obchodníkov z Lovare');
+  await p.click('#rp-new');
+  await p.fill('#rn2-name', 'Nový Obchodník'); await p.fill('#rn2-email', 'novy@test.sk'); await p.fill('#rn2-password', 'heslo12345'); await p.fill('#rn2-commissionRate', '4');
+  await p.click('#rn2-go');
+  await p.waitForFunction(() => document.getElementById('rp-new'));
+  ok(staffBody && staffBody.name === 'Nový Obchodník' && staffBody.email === 'novy@test.sk' && staffBody.commissionRate === '4', 'nový obchodník sa založí cez Lovare');
   /* odkazy v pätičke: Všetky produkty, Farby, Akcie vedú na začiatok stránky a Všetky produkty zruší filtre */
   await p.evaluate(() => { closeDlg(); S.brand = 'Tutto'; window.scrollTo(0, document.body.scrollHeight); });
   await p.locator('#foot [data-hfgo="obchod"]').click();
