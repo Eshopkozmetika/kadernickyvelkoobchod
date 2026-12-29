@@ -3259,7 +3259,7 @@ function lvApply(d){
   PALL.slice().forEach(function(x){
     var px=PX[x.id]||{},c=px.code||(/^k\d+$/.test(x.id)?x.id.slice(1):''),e=px.ean?String(px.ean):'';
     var k=(e&&byEan[e])||(c&&pr[c]?c:null),o=k?pr[k]:null;
-    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;if(typeof o.wholesale==='number')x.p=o.wholesale;
+    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;/* cena zo skladu: veľkoobchodná (schválený klient), inak maloobchodná */if(typeof o.wholesale==='number')x.p=o.wholesale;else if(typeof o.price==='number'&&o.price>0)x.p=o.price;
       if(LVD.indexOf(x.b)>=0&&o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name /* názov vždy zo skladu */
       if(o.desc||o.short){PX[x.id]=PX[x.id]||{};PX[x.id].desc=o.desc||o.short}}
     else if(!x.lvnew&&LVK.indexOf(x.b)<0){x.s=0;x.lvx=1} /* web zrkadlí sklad Veľkoobchod: čo v ponuke z Lovare nie je, neukáže sa */
@@ -3267,7 +3267,7 @@ function lvApply(d){
   /* produkty, ktoré sú v Lovare a web ich ešte nemá */
   Object.keys(pr).forEach(function(k){
     if(used[k])return;var o=pr[k];if(!o||typeof o.stock!=='number'||!o.name||typeof o.price!=='number')return;
-    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:lvColorPrice(o)),s:o.stock,pm:null,lv:1,lvnew:1,lvb:o.brand};
+    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:(o.price>0?o.price:lvColorPrice(o))),s:o.stock,pm:null,lv:1,lvnew:1,lvb:o.brand};
     PX[id]={code:k,ean:o.ean||'',desc:o.desc||o.short||''};foto(x,o);PALL.push(x);n++;
   });
   LV.ok=true;LV.n=n;LV.total=PALL.length;LV.t=new Date();LV.err='';
