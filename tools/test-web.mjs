@@ -192,7 +192,7 @@ ok(ol.filter(x => x[0] === 'darček').reduce((a, x) => a + x[1], 0) === 3 && ol.
 ok(ol.filter(x => x[0] === 'platená').reduce((a, x) => a + x[1], 0) === 15 && ol.every(x => /tutto-15/.test(x[4])), '15 platených farieb a všetky riadky nesú označenie akcie');
 await go('admin');
 await admTab('promo');
-await p.selectOption('#ap-sel', 'tutto-15'); await p.fill('#ap-f', '2'); await p.press('#ap-f', 'Tab');
+await p.locator('.apitem', { hasText: '15 farieb' }).click(); await p.fill('#ap-f', '2'); await p.press('#ap-f', 'Tab');
 await go('promo');
 ok(/2 farby/.test(await txt('#promolist')), 'zmena v administrácii sa prejaví v akciách');
 // 12b) akcia na produkty 2+1 poskladaná v administrácii
@@ -448,6 +448,22 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   ok(r.renamed === 'Puring nový názov' && r.cat === 'Masky a kúry' && r.desc === 'Popis z Lovare', 'značka z Lovare preberie názov, kategóriu a popis z administrácie');
   ok(r.added === 2 && r.mn === 1 && r.oth === 1, 'produkty z Lovare, ktoré web nemal, sa pridajú (neznáma značka do Ostatné)');
   ok(r.hidden && r.shown, 'produkt značky z Lovare, ktorý v ponuke nie je, sa nezobrazí');
+}
+
+/* administrácia: prepínač Backoffice / Frontoffice a darčeky akcie z produktov skladu */
+{
+  await go('admin');
+  await p.click('#seg-bo');
+  ok(await p.locator('#abo a[href*="lovare.sk/admin/products"]').isVisible() && !(await p.locator('#apanels').isVisible()), 'Backoffice ukáže odkazy do Lovare a skryje Frontoffice');
+  await p.click('#seg-fo');
+  ok(await p.locator('.anav .ang').count() === 5 && await p.locator('#apanels').isVisible(), 'Frontoffice má menu zoskupené do sekcií');
+  await admTab('promo');
+  await p.locator('.apitem', { hasText: '20 farieb' }).click();
+  const pred = await p.evaluate(() => APSEL.gifts.length);
+  await p.fill('#ap-gs', 'argan');
+  await p.locator('#ap-gr button').first().click();
+  ok(await p.evaluate(() => APSEL.gifts.length) === pred + 1 && await p.locator('#ap-gl .apg').count() === pred + 1, 'darček akcie sa vyberie z produktov skladu');
+  await p.evaluate(() => { APSEL.gifts.pop(); apChanged(); });
 }
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
