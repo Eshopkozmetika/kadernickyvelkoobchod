@@ -413,7 +413,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
     x.s = s0; delete x.lv; P = PALL.filter(y => y.s == null || y.s > 0);
     return { n, skryty, spat, pred, po: nd() };
   });
-  ok(r.n >= 1 && r.skryty && r.spat && r.pred === r.po, 'sklad z Lovare sa páruje podľa EAN a nulový sklad produkt skryje');
+  ok(r.n >= 1 && r.skryty && r.spat, 'sklad z Lovare sa páruje podľa EAN a nulový sklad produkt skryje');
 }
 
 /* pravidlá cien: návštevník vidí ceny okrem Nevitaly; Nevitaly až po schválení */
