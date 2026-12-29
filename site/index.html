@@ -319,7 +319,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 
 <!-- OBCHOD -->
 <section id="s-shop" class="on"><div class="wrap">
-<div id="hfban"></div><div id="statebanner"></div>
+<div id="scblocks"></div><div id="hfban"></div><div id="statebanner"></div>
 <div id="homeA"></div>
 <div id="homeV"></div>
 </div>
@@ -3346,6 +3346,32 @@ function hfForm(){
   var c=$('hf-bon');if(c){c.checked=!!HF.bon;c.onchange=function(){HF.bon=c.checked;hfSave()}}
   var r=$('hf-reset');if(r)r.onclick=function(){try{localStorage.removeItem('kvo-hf-v2')}catch(e){}for(var k in HFD)HF[k]=HFD[k];hfForm();hfApply()}}
 function hfSave(){try{localStorage.setItem('kvo-hf-v2',JSON.stringify(HF))}catch(e){}hfApply()}
+/* ---------- Obsah webu z Lovare: hlavička (kontakt), pätička, stránky a bloky úvodnej stránky ---------- */
+var SC={url:'https://lovare.sk/api/site-content/kadernickyvelkoobchod',ok:false,blocks:[]};
+function scHref(h){h=String(h||'').trim();var m=h.match(/^#?\/stranka\/([a-z0-9-]+)/);if(m)return 'stranka:'+m[1];if(/^https?:/.test(h))return h;if(/^mailto:/.test(h))return 'e-mail';if(/^#?\/akcie/.test(h))return 'akcie';if(/^#?\/farby/.test(h))return 'farby';if(/^#?\/skolenia/.test(h))return 'skolenia';if(/^#?\/(obchod|produkty)?\/?$/.test(h))return 'obchod';return ''}
+function scBlocks(){
+  var el=$('scblocks');if(!el)return;
+  el.innerHTML=SC.blocks.map(function(b){var d=b.data||{},t=b.type,btn=d.buttonText&&scHref(d.buttonLink)?'<button class="btn" type="button" data-hfgo="'+esc(scHref(d.buttonLink))+'">'+esc(d.buttonText)+'</button>':'';
+    if(t==='hero'||t==='promo_banner')return '<div class="hfban"><div>'+(d.eyebrow?'<p class="pill" style="margin:0 0 4px">'+esc(d.eyebrow)+'</p>':'')+'<h2>'+esc(d.heading||'')+'</h2>'+(d.text||d.subheading?'<p>'+esc(d.text||d.subheading)+'</p>':'')+'</div>'+btn+'</div>';
+    if(t==='usp_bar'){var it=(d.items||[]).map(function(x){return x&&x.text?'<span class="pill">'+esc(x.text)+'</span>':''}).join('');return it?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px">'+it+'</div>':''}
+    if(t==='text'||t==='brand_story'){var body=String(d.body||d.text||'').split('\n').filter(function(x){return x.trim()}).map(function(x){return '<p style="margin:0 0 8px;line-height:1.6">'+esc(x)+'</p>'}).join('');return (d.heading||body)?'<div style="margin:0 0 16px">'+(d.heading?'<h2 class="ah" style="margin:0 0 8px">'+esc(d.heading)+'</h2>':'')+body+'</div>':''}
+    return ''}).join('')}
+function scApply(d){
+  var st=d&&d.settings;
+  if(st){
+    if(st.contactEmail)HF.mail=st.contactEmail;if(st.contactPhone)HF.tel=st.contactPhone;
+    if(st.contactAddress)HF.adr=String(st.contactAddress).replace(/\s*\n\s*/g,', ');
+    if(st.siteName)HF.fa=st.siteName;
+    var f=st.footer;
+    if(f){if(f.intro)HF.ft=f.intro;
+      (f.columns||[]).slice(0,3).forEach(function(c,i){HF['c'+(i+1)]=c.heading||'';HF['l'+(i+1)]=(c.links||[]).map(function(l){return l.label+' | '+scHref(l.href)}).join('\n')});
+      if(f.company){HF.sel='';HF.ico='';HF.dic='';HF.icd='';HF.reg=f.company}
+      if(f.copyright)HF.cp=String(f.copyright).replace(/^©\s*\d{4}\s*/,'')}
+  }
+  (d&&d.pages||[]).forEach(function(p){if(p&&p.slug&&p.title)INFO[p.slug]=[p.title,p.content||'']});
+  SC.blocks=(d&&d.blocks||[]).filter(function(b){return b&&b.type});SC.ok=true;
+  hfApply();scBlocks()}
+function scLoad(){return fetch(SC.url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(scApply).catch(function(){})}
 hfApply();
 /* ===== Skutočné prihlásenie a registrácia cez Lovare (len na našej doméne; inde ostáva ukážka) ===== */
 var AU={base:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/account/',tok:null,me:null};
@@ -3401,7 +3427,7 @@ function auStart(){
   if(v)return auCall('verify',{t:v}).then(function(j){return auLogged(j,'E-mail je overený. Ste prihlásený.')}).catch(function(x){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Overenie sa nepodarilo</h2><p>'+esc(x.message)+'</p><button class="btn o" type="button" id="ox">Zavrieť</button>');$('ox').onclick=closeDlg});
   if(r){auNewPw(r);return Promise.resolve()}
   return auMe().then(function(){return RP.tok?rpLoad():0})}
-renderAll();go('shop');lvUI();if(LVH){wcLoad();auStart().then(function(){return lvLoad()})}
+renderAll();go('shop');lvUI();if(LVH){wcLoad();scLoad();auStart().then(function(){return lvLoad()})}
 
 /* ---------- ADRESY (URL) ---------- */
 /* Čisté adresy: /tutto-farby, /farby-a-oxidanty/oxidanty, /produkt/nazov-p12, /akcie ...
