@@ -3030,6 +3030,7 @@ var LV={url:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/offer',ok:
 var LVH=/(^|\.)kadernickyvelkoobchod\.sk$/.test(location.hostname); /* automaticky len na našej doméne, inde (náhľad, súbor) ostávajú údaje z Money */
 var LVB={'Tutto':'Tutto Farby','Nevitaly Floressence':'Nevitaly Farby','Nevitaly Niu_Tech':'Nevitaly Farby','Hair Clinic':'Hrebene','Tangle Teezer':'Kefy','Termix':'Kefy','Prístroje':'Elektro'};
 /* značky, ktoré web preberá z Lovare celé: názov, kategória a popis podľa administrácie, produkt mimo ponuky sa nezobrazí */
+var LVK=['Revox Plex','HC Laboratory']; /* zatiaľ nie sú v sklade Veľkoobchod v Lovare: ostávajú zo starého katalógu, kým ich majiteľ nezaradí */
 var LVZ=['Tutto Farby','Fanola Farby','Nevitaly Farby']; /* aj tieto značky zrkadlia Lovare: čo v ponuke nie je, web neukáže (kategórie farieb ostávajú) */
 var LVD=['Puring','Maria Nila','Joico','Olaplex','Fanola','Nevitaly'];
 var LVC={'Styling a úprava':'Styling','Sady a balíčky':'Darčekové sady'}; /* rovnaká kategória napísaná v Lovare dvoma spôsobmi */
@@ -3054,7 +3055,7 @@ function lvApply(d){
     if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;n++;used[k]=1;foto(x,o);x.lvb=o.brand;if(typeof o.wholesale==='number')x.p=o.wholesale;
       if(LVD.indexOf(x.b)>=0){if(o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name}
       if(o.desc||o.short){PX[x.id]=PX[x.id]||{};PX[x.id].desc=o.desc||o.short}}
-    else if(!x.lvnew){x.s=0;x.lvx=1} /* web zrkadlí sklad Veľkoobchod: čo v ponuke z Lovare nie je, neukáže sa */
+    else if(!x.lvnew&&LVK.indexOf(x.b)<0){x.s=0;x.lvx=1} /* web zrkadlí sklad Veľkoobchod: čo v ponuke z Lovare nie je, neukáže sa */
   });
   /* produkty, ktoré sú v Lovare a web ich ešte nemá */
   Object.keys(pr).forEach(function(k){
