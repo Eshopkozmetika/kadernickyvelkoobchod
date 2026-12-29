@@ -29,7 +29,7 @@ await go('shop');
 ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.filter(x => x.b !== 'Nevitaly').length)), 'produkty značky Nevitaly sú skryté pravidlom značky');
 await level(2);
 ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.length)), 'schválený kaderník vidí aj skryté produkty');
-await p.evaluate(() => localStorage.removeItem('kvo-rules-v2')); // pravidlá sa ukladajú; test ich po sebe vyčistí
+await p.evaluate(() => localStorage.removeItem('kvo-rules-v3')); // pravidlá sa ukladajú; test ich po sebe vyčistí
 // 4) košík a množstvo
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).getByText('Do košíka').click();
 await go('shop');
@@ -269,7 +269,7 @@ ok(await p.evaluate(() => { const z = orderLines().filter(x => x.typ === 'zľava
 // 17) karta produktu a detail
 await p.goto(url); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")'); await p.click('#vc');
 const c0 = p.locator('#grid .card', { hasText: 'revitalizačná' });
-ok(/Kód: 019028/.test(await c0.innerText()) && /Dodáme\s+do \d+\. \d+\./.test(await c0.innerText()) && !/100 ml\s*$/m.test(await c0.locator('.row').innerText()), 'karta ukazuje kód výrobku a dátum dodania (bez ceny za 100 ml)');
+ok(/Kód: 019028/.test(await c0.innerText()) && !/100 ml\s*$/m.test(await c0.locator('.row').innerText()), 'karta ukazuje kód výrobku (bez ceny za 100 ml a bez dátumu dodania)');
 await c0.locator('h3').click();
 ok(/arganová MASKA revitalizačná 300 ml/i.test(await txt('#prodv h1')) && /019028/.test(await txt('#prodv')) && /15,00 €/.test(await txt('#prodv')) && /bez DPH/.test(await txt('#prodv')), 'detail produktu: názov, kód, cena s DPH a bez DPH');
 await p.locator('#pbuy').getByText('Do košíka').click();
@@ -298,6 +298,7 @@ ok(/Košík a objednávka/.test(await txt('#s-cart')) && /1 ks|\(1 ks\)/.test(aw
 ok(await p.evaluate(() => cartTotals().n === 1), 'rýchly nákup: v košíku je 1 kus');
 // 20) filtre vľavo
 await p.goto(url); await level(2);
+await p.click('#vr');
 ok(await p.locator('.facets').isVisible() && await p.locator('#rowsv .prow').count() === await p.evaluate(() => P.length) && (await p.locator('.fgb:visible').allTextContents()).map(t => t.replace(/\d+$/, '').trim()).join('|') === 'Značka|Typ produktu|Účel' && await p.locator('#rescnt').isHidden(), 'filtre sú v lište nad produktmi, bez textu o počte produktov');
 ok(await p.locator('#lq').isVisible(), 'medzi filtrami a zobrazením je riadok na hľadanie v zozname'); await p.fill('#lq', 'argan'); ok(await p.locator('#rowsv .prow').count() > 0 && await p.locator('#rowsv .prow').count() < 80 && await p.inputValue('#q') === 'argan', 'hľadanie v zozname filtruje produkty'); await p.fill('#lq', '');
 ok(await p.locator('.fpan:visible').count() === 0, 'filtre sú predvolene zatvorené');
@@ -424,7 +425,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
     objPuring: canOrder('Puring', '') }; });
   ok(r.puring && r.fanola && r.tutto && r.prod, 'návštevník vidí všetky produkty a ceny značiek okrem Nevitaly');
   ok(!r.nev && !r.nevf, 'ceny Nevitaly (farby, produkty, styling) sú pre návštevníka skryté');
-  ok(!r.objPuring, 'objednávať môže až schválený salón');
+  ok(r.objPuring && !(await p.evaluate(() => canOrder('Nevitaly', 'Styling'))), 'návštevník môže objednať všetko okrem značky Nevitaly');
   await p.evaluate(() => { S.level = 2; });
   ok(await p.evaluate(() => canSeePrice('Nevitaly', 'Styling') && canSeePrice('Nevitaly Farby', 'Farby')), 'schválený a prihlásený salón vidí ceny Nevitaly');
   await p.evaluate(() => { S.level = 0; });
