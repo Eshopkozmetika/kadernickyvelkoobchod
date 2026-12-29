@@ -451,7 +451,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <div class="box"><h2 class="ckh">2. Doručenie</h2><div class="opts" id="dlv"></div><div id="dlvx"></div></div>
 <div class="box"><h2 class="ckh">3. Platba</h2><div class="opts" id="pay"></div></div>
 <div class="box"><h2 class="ckh" style="font-size:28px;margin-bottom:6px">4. Údaje salónu</h2><p class="pill" style="margin:0 0 16px">Údaje použijeme na faktúru a doručenie objednávky.</p>
-<div class="ckf ckf2"><label id="repcl" style="display:none;grid-column:1/-1">Objednávka pre klienta (z vášho adresára)<select id="o-cl"></select></label><label>Salón / firma <i>*</i><input id="o-firm" placeholder="Názov salónu alebo firmy" autocomplete="organization"></label><label>IČO <i>*</i><input id="o-ico" placeholder="napr. 12345678" inputmode="numeric" autocomplete="off"></label><label>Kontaktná osoba <i>*</i><input id="o-os" placeholder="Meno a priezvisko" autocomplete="name"></label><label>Telefón <i>*</i><input id="o-tel" placeholder="0915 123 456" autocomplete="tel"></label><label>E-mail <i>*</i><input id="o-em" type="email" placeholder="vas@email.sk" autocomplete="email"></label><label>Fakturačná adresa <i>*</i><input id="o-fa" placeholder="Ulica a číslo, PSČ, mesto" autocomplete="street-address"></label></div>
+<div class="ckf ckf2"><label id="repcl" style="display:none;grid-column:1/-1">Objednávka pre klienta (z vášho adresára)<input id="o-clq" type="search" placeholder="Hľadať: meno, firma, IČO, mesto, telefón" style="display:none;margin-bottom:6px" autocomplete="off"><select id="o-cl"></select><span id="o-clinfo" class="pill" style="display:none;margin-top:6px;line-height:1.5"></span></label><label>Salón / firma <i>*</i><input id="o-firm" placeholder="Názov salónu alebo firmy" autocomplete="organization"></label><label>IČO <i>*</i><input id="o-ico" placeholder="napr. 12345678" inputmode="numeric" autocomplete="off"></label><label>Kontaktná osoba <i>*</i><input id="o-os" placeholder="Meno a priezvisko" autocomplete="name"></label><label>Telefón <i>*</i><input id="o-tel" placeholder="0915 123 456" autocomplete="tel"></label><label>E-mail <i>*</i><input id="o-em" type="email" placeholder="vas@email.sk" autocomplete="email"></label><label>Fakturačná adresa <i>*</i><input id="o-fa" placeholder="Ulica a číslo, PSČ, mesto" autocomplete="street-address"></label></div>
 <label style="display:block;margin-top:12px">Poznámka k objednávke<textarea id="o-note" rows="2" style="width:100%"></textarea></label>
 </div>
 </div>
@@ -2127,6 +2127,9 @@ function rpLoad(){
     if(S.repClient&&!RP.clients.some(function(c){return c.id===S.repClient}))S.repClient=null;
     S.rep=true;S.level=rpLevel();renderAll()}).catch(function(){rpSet(null);RP.me=null;RP.clients=[];S.rep=false;S.level=0;renderAll()})
 }
+function rpAddr(c){var m=[c.zip,c.city].filter(Boolean).join(' ');return [c.street,m].filter(Boolean).join(', ')}
+function rpHay(c){return [c.companyName,c.name,c.companyId,c.email,c.phone,c.street,c.zip,c.city].join(' ').toLowerCase()}
+function rpMatch(c,q){q=(q||'').toLowerCase().trim();if(!q)return true;return q.split(/\s+/).every(function(w){return rpHay(c).indexOf(w)>=0})}
 function rpClient(){return RP.clients.filter(function(c){return c.id===S.repClient})[0]||null}
 function rpLevel(){var c=rpClient();return c?(c.approved?2:1):0}
 function rpFill(c){
@@ -2145,9 +2148,10 @@ function rpLoginDlg(){
     rpCall('login',{email:$('rl-e').value.trim(),password:$('rl-p').value}).then(function(j){auSet(null);AU.me=null;REG.status='none';REG.data=null;rpSet(j.token);closeDlg();return rpLoad()}).then(function(){return lvLoad()}).then(function(){toast('Ste prihlásený ako obchodný zástupca.')}).catch(function(x){$('rl-err').textContent=x.message})}
 }
 function rpClientsReal(){
-  var rows=RP.clients.map(function(c){return '<tr><td><strong>'+esc(c.companyName||c.name)+'</strong><br><span class="pill">'+esc(c.name)+(c.email?' · '+esc(c.email):'')+'</span></td><td>'+(c.approved?'<span class="ok">Schválený</span>':'<span class="pill">Čaká na schválenie</span>')+'</td></tr>'}).join('');
-  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Moji klienti</h2><p class="pill" style="margin:0 0 12px">Objednávku pre klienta zadáte v košíku výberom klienta. Objednávať môžete len za klientov, ktorí sú vám pridelení.</p>'+(rows?'<table class="ptab" style="width:100%"><tbody>'+rows+'</tbody></table>':'<p>Zatiaľ vám nebol pridelený žiadny klient.</p>')+'<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="rcn">Nový klient</button><button class="btn" type="button" id="rcx">Zavrieť</button></div>');
-  $('rcx').onclick=closeDlg;$('rcn').onclick=rpNewClient}
+  var rows=RP.clients.map(function(c){return '<tr data-h="'+esc(rpHay(c))+'"><td><strong>'+esc(c.companyName||c.name)+'</strong><br><span class="pill">'+esc(c.name)+(c.email&&!/@bez-emailu\.invalid$/.test(c.email)?' · '+esc(c.email):'')+'</span>'+(c.phone||rpAddr(c)?'<br><span class="pill">'+[c.phone?'Tel.: '+esc(c.phone):'',rpAddr(c)?esc(rpAddr(c)):''].filter(Boolean).join(' · ')+'</span>':'')+'</td><td>'+(c.approved?'<span class="ok">Schválený</span>':'<span class="pill">Čaká na schválenie</span>')+'</td></tr>'}).join('');
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Moji klienti</h2><p class="pill" style="margin:0 0 12px">Objednávku pre klienta zadáte v košíku výberom klienta. Objednávať môžete len za klientov, ktorí sú vám pridelení.</p>'+(rows?'<input id="rcq" type="search" placeholder="Hľadať: meno, firma, IČO, mesto, telefón" autocomplete="off" style="width:100%;margin-bottom:8px"><div style="max-height:50vh;overflow:auto"><table class="ptab" style="width:100%"><tbody id="rcb">'+rows+'</tbody></table></div>':'<p>Zatiaľ vám nebol pridelený žiadny klient.</p>')+'<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="rcn">Nový klient</button><button class="btn" type="button" id="rcx">Zavrieť</button></div>');
+  $('rcx').onclick=closeDlg;$('rcn').onclick=rpNewClient;
+  if($('rcq'))$('rcq').oninput=function(){var ws=this.value.toLowerCase().trim().split(/\s+/).filter(Boolean);Array.prototype.forEach.call($('rcb').rows,function(r){var h=r.getAttribute('data-h');r.style.display=ws.every(function(w){return h.indexOf(w)>=0})?'':'none'})}}
 function rpNewClient(){
   var f=[['firstName','Meno',1],['lastName','Priezvisko',1],['companyName','Salón / firma',1],['companyId','IČO',1],['vatNumber','IČ DPH (nepovinné)',0],['phone','Telefón',0],['email','E-mail',1]];
   openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">Nový klient</h2><p class="pill" style="margin:0 0 12px">Klient bude čakať na schválenie administráciou. Až potom mu uvidíte veľkoobchodné ceny.</p><form id="rnf" class="ckf ckf2" novalidate>'+f.map(function(x){return '<label>'+x[1]+(x[2]?' <i>*</i>':'')+'<input id="rn-'+x[0]+'"'+(x[0]==='email'?' type="email"':'')+'></label>'}).join('')+'</form><div id="rn-err" style="color:#a33;margin:10px 0 0;font-size:14px"></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="rns">Založiť klienta</button><button class="btn o" type="button" id="rnb">Späť</button></div>');
@@ -2162,7 +2166,12 @@ function allSalons(){var a=['Salón U Ivany'];SAMPLE_REGS.forEach(function(r){a.
 function repCartUI(){
   var l=$('repcl');if(!l)return;l.style.display=S.rep?'block':'none';if(!S.rep)return;
   var s=$('o-cl'),cl=REPS[0].clients;
-  if(RP.tok){s.innerHTML='<option value="">— vyberte klienta —</option>'+RP.clients.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===S.repClient?' selected':'')+'>'+esc(c.companyName||c.name)+(c.approved?'':' (čaká na schválenie)')+'</option>'}).join('');s.onchange=function(){rpPick(s.value)};return}
+  if(RP.tok){var q=$('o-clq'),qv=q.value;q.style.display='block';
+    var list=RP.clients.filter(function(c){return c.id===S.repClient||rpMatch(c,qv)});
+    s.innerHTML='<option value="">— vyberte klienta ('+list.length+(qv?' z '+RP.clients.length:'')+') —</option>'+list.map(function(c){var m=[c.name!==c.companyName?c.name:'',c.city,c.phone].filter(Boolean).join(' · ');return '<option value="'+esc(c.id)+'"'+(c.id===S.repClient?' selected':'')+'>'+esc(c.companyName||c.name)+(m?' — '+esc(m):'')+(c.approved?'':' (čaká na schválenie)')+'</option>'}).join('');
+    var k=rpClient(),inf=$('o-clinfo');if(k){inf.style.display='block';inf.innerHTML='<strong>'+esc(k.companyName||k.name)+'</strong>'+(k.phone?'<br>Telefón: '+esc(k.phone):'')+(rpAddr(k)?'<br>Adresa: '+esc(rpAddr(k)):'')}else{inf.style.display='none';inf.innerHTML=''}
+    q.oninput=function(){var pos=q.value;repCartUI();q.focus()};
+    s.onchange=function(){rpPick(s.value)};return}
   s.innerHTML='<option value="">— vyberte klienta —</option>'+cl.map(function(x){return '<option'+(x===S.repClient?' selected':'')+'>'+esc(x)+'</option>'}).join('');
   s.onchange=function(){S.repClient=s.value||null;if(s.value)$('o-firm').value=s.value};}
 function repClientsDlg(){
