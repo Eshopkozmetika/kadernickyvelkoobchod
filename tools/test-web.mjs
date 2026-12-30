@@ -531,7 +531,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.evaluate(() => auOut());
   ok(await p.evaluate(() => S.level === 0 && !localStorage.getItem('kvo-tok')), 'odhlásenie zmaže prihlásenie');
   await p.click('#alog'); await p.click('#lreg');
-  for (const [k, v] of Object.entries({ firstName: 'Jana', lastName: 'Test', companyName: 'Salón Test', companyId: '12345678', phone: '0900123456', email: 'jana@test.sk', password: 'heslo1234' })) await p.fill('#r-' + k, v);
+  for (const [k, v] of Object.entries({ firstName: 'Jana', lastName: 'Test', companyName: 'Salón Test', companyId: '12345678', phone: '0900123456', email: 'jana@test.sk', password: 'heslo1234', street: 'Hlavná 1', zip: '811 01', city: 'Bratislava' })) await p.fill('#r-' + k, v);
   await p.check('#r-ok'); await p.click('#rf button[type=submit]');
   await p.waitForFunction(() => /Skontrolujte e-mail/.test(document.getElementById('dlg').innerText));
   ok(regBody && regBody.companyId === '12345678' && regBody.terms === true && regBody.firstName === 'Jana', 'registrácia sa odošle do Lovare s údajmi salónu a súhlasom');

@@ -3654,6 +3654,7 @@ function auInstall(){
       ['companyId','companyName','vatNumber','firstName','lastName','phone','email','password','street','zip','city','deliveryAddress'].forEach(function(k){var el=$('r-'+k);if(el)d[k]=el.value.trim()});$('r-err').textContent='';
       if(d.companyId==='88888888'&&!d.companyName)d.companyName=(d.firstName+' '+d.lastName).trim();
       if(!/^\d{6,10}$/.test(d.companyId.replace(/\s/g,''))){$('r-err').textContent='Zadajte IČO. Ak ho ešte nemáte, napíšte 88888888 a kontaktujte administrátora: 0905 884 942.';return}
+      if(REG_ADR&&(!d.street||!d.zip||!d.city)){$('r-err').textContent='Vyplňte ulicu a číslo, PSČ a mesto sídla kaderníctva.';return}
       if(!d.terms){$('r-err').textContent='Súhlas je potrebný.';return}
       auCall('register',d).then(function(j){openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Skontrolujte e-mail</h2><p style="margin:0 0 16px">'+esc(j.message||'Poslali sme vám e-mail s odkazom na aktiváciu účtu.')+'</p><button class="btn o" type="button" id="rc">Zavrieť</button>');$('rc').onclick=closeDlg}).catch(function(x){$('r-err').textContent=x.message})}};
 }
