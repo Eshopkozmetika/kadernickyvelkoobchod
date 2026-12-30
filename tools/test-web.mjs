@@ -628,6 +628,19 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   ok(r.b2.cur === 'shop' && r.b2.brand === 'HC Laboratory', 'stará adresa značky otvorí značku');
   ok(r.c.cur === 'shop' && r.c.n > 0 && r.c.q === '', 'neznáma stará adresa neskončí prázdnou stránkou');
 }
+
+/* akcie z Lovaré: klikateľný banner so sledovaním a pevný pruh „máte X z N“ */
+await p.evaluate(() => { setLevel(2); LVH = true; });
+const pr = await p.evaluate(() => { const x = P.filter(y => y.lvb && y.p !== null && canOrder(y.b, y.c) && canSeePrice(y.b, y.c))[0]; return x ? { id: x.id, b: x.lvb, c: x.c, brand: x.b } : null; });
+ok(!!pr, 'testovacia značka pre akcie nájdená');
+if (pr) {
+  await p.evaluate((pr) => { PRM = [{ id: 't-prah', name: 'Skúška: od 3 ks produkt zadarmo', brand: pr.b, categories: [], buy: 3, free: 0, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }]; PNAM = { X: 'Darček' }; S.brand = pr.brand; S.mk = null; renderAll(); }, pr);
+  ok(await p.locator('#promostrip .pj').count() === 1, 'banner akcie je aktívny (klikateľný)');
+  ok(/Zatiaľ nemáte vložené/.test(await txt('#promostrip')), 'banner pri prázdnom košíku vyzýva na výber');
+  await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
+  ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#promostrip')) && /Ešte 1 ks/.test(await txt('#promostrip')), 'banner ukáže, koľko už má vložené a koľko chýba');
+  ok(await p.locator('#promotrack:not([hidden])').count() === 1 && /2 \/ 3/.test(await txt('#promotrack')), 'pevný pruh sleduje postup 2 / 3');
+}
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
