@@ -2130,7 +2130,7 @@ function ordThanks(id,num){
     if(j&&j.number)show(j.number,j.failed?'Platba kartou sa nepodarila. Objednávku môžeme dokončiť inou platbou, napíšte nám.':'Potvrdenie sme vám poslali e-mailom. O stave objednávky vás budeme informovať.')}).catch(function(){});
 }
 function cartUI(){
-  {var cs=$('cartstate');if(cs)cs.innerHTML=(typeof LVH!=='undefined'&&LVH&&S.level<2)?(S.level===1?'<div class="banner w"><strong>Váš účet ešte nie je schválený.</strong> Objednávku môžete odoslať až po schválení. Registračné údaje kontrolujeme ručne a po schválení vám pošleme e-mail.</div>':'<div class="banner w"><strong>Na objednanie sa musíte prihlásiť.</strong> Objednávať môžu schválení kaderníci. Ak ešte nemáte účet, zaregistrujte sa a po schválení vám prístup otvoríme.</div>'):''}
+  {var cs=$('cartstate');if(cs)cs.innerHTML=(typeof LVH!=='undefined'&&LVH&&S.level<2)?(S.level===1?'<div class="banner w"><strong>Váš účet ešte nie je schválený.</strong> Objednávku môžete odoslať až po schválení. Registračné údaje kontrolujeme ručne a po schválení vám pošleme e-mail.</div>':'<div class="banner w"><strong>Na objednanie sa musíte prihlásiť.</strong> Objednávať môžu schválení kaderníci. Ak ešte nemáte účet, <a href="#" onclick="openReg();return false" style="font-weight:700;text-decoration:underline;color:inherit">zaregistrujte sa</a> a po schválení vám prístup otvoríme.</div>'):''}
   repCartUI();
   var c=cartTotals();
   $('cn').textContent=c.n;$('ct').textContent=fmt(c.t);$('dn').textContent=c.n+' ks';$('dt').textContent=fmt(c.t)+' €';
@@ -2729,7 +2729,7 @@ function promoHits(){
   if(!LVH||!PRM.length||!(S.mk||CATKEY||S.brand!=='Všetky')||S.q)return[];
   var vis=P.filter(function(x){return canSeeProd(x)&&mpass(x)&&(!CATKEY||FCAT.indexOf(x.c)>-1||!FCAT.length)&&(S.brand==='Všetky'||x.b===S.brand)}),pc0=promoCalc(),out=[];
   var PMK={'fanola':'fan','oro therapy':'oro','tutto':'tut','nevitaly':'nev','puring':'pur','hc laboratory':'hc','olaplex':'ola','joico':'joi'}; /* akcia značky sa ukáže v menu tejto značky (aj keď sa tovar inej značky do menu dostal) */
-  PRM.forEach(function(a,i){var mk0=a.mode!=='kombo'&&S.mk&&PMK[String(a.brand||'').toLowerCase()];if(mk0&&mk0!==S.mk)return;if(a.mode==='kombo'&&S.mk&&!S.ms&&MENU.some(function(m){return m.k===S.mk&&m.subs&&m.subs.length}))return;var hit=a.mode==='kombo'?vis.some(function(x){return a.trigger.concat(a.reward).some(function(t){return t.sku===x.lvsku})}):vis.some(function(x){return pmMatch(a,x)});
+  PRM.forEach(function(a,i){var mk0=a.mode!=='kombo'&&S.mk&&PMK[String(a.brand||'').toLowerCase()];if(mk0&&mk0!==S.mk)return;if(S.mk==='fan'&&/^no yellow/i.test(String(a.name||''))&&S.ms!=='noy')return;if(a.mode==='kombo'&&S.mk&&!S.ms&&MENU.some(function(m){return m.k===S.mk&&m.subs&&m.subs.length}))return;var hit=a.mode==='kombo'?vis.some(function(x){return a.trigger.concat(a.reward).some(function(t){return t.sku===x.lvsku})}):vis.some(function(x){return pmMatch(a,x)});
     if(hit)out.push({a:a,it:pc0.items[i]})});
   return out}
 function drawPromoStrip(){
