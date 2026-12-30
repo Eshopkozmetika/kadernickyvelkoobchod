@@ -306,6 +306,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 #s-cart .box>p.pill,#s-cart .box .pill:not(.pr){font-size:12px;margin:0 0 6px}
 #s-cart .cksum{padding:12px}#s-cart .sr{padding:2px 0;font-size:13px}#s-cart .sr.t{font-size:16px;padding-top:6px}
 }
+@media(max-width:960px){#ckbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;box-shadow:0 -4px 14px rgba(0,0,0,.25)}#s-cart{padding-bottom:64px}}@media(min-width:961px){#ckbar{display:none!important}}
 </style>
 </head>
 <body>
@@ -2034,6 +2035,11 @@ function ckUI(){
   h+='<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13px"><input type="checkbox" id="o-ok" style="width:20px;height:20px;margin-top:2px"'+(S.ok?' checked':'')+'><span>Súhlasím s obchodnými podmienkami a reklamačným poriadkom a beriem na vedomie spracúvanie osobných údajov <span class="pill">(pracovné znenie)</span></span></label>';
   h+='<button class="btn g" type="button" id="osend" style="width:100%">Objednať s povinnosťou platby'+(typeof LVH!=='undefined'&&LVH?'':' (ukážka)')+'</button><div id="oerr" style="margin-top:8px;color:#f3b3b3"></div><div id="odone" hidden style="margin-top:12px;font-weight:600;color:#cfe8c8"></div>';
   $('cksum').innerHTML=h;
+  /* na mobile: pevná lišta so sumou počas vypĺňania objednávky */
+  var kb=$('ckbar');if(!kb){kb=document.createElement('div');kb.id='ckbar';document.body.appendChild(kb)}
+  kb.innerHTML='<span><strong>'+c.n+' ks</strong> · spolu '+fmt(total+shipv)+' €</span><button type="button" class="btn g s" id="ckbarb">K súhrnu ↓</button>';
+  kb.style.display=(CUR==='cart'&&c.n>0)?'':'none';
+  $('ckbarb').onclick=function(){$('cksum').scrollIntoView({behavior:'smooth',block:'start'})};
   $('osend').onclick=sendOrder;
   $('o-ok').onchange=function(){S.ok=this.checked};
   $('cpgo').onclick=function(){var cp=findCoupon($('o-cp').value);if(!cp){S.coupon=null;S.cpbad=$('o-cp').value.trim()?'Kód sa nenašiel alebo už nie je platný.':'Zadajte kód kupónu.';cartUI();return}S.cpbad='';S.coupon=cp;S.tgift=null;cartUI()};
@@ -2459,7 +2465,7 @@ function admInit(){
   var bk=$('aud-back');if(bk)bk.onclick=function(){go('admin')};
   admTab('rules')}
 function go(p){
-  CUR=p;if(!CATGO&&(p==='shop'||CATKEY)){if(p==='shop'||p!=='shop'){CATKEY=null;FCAT=[];S.mk=null;S.ms=null;$('s-shop').classList.remove('catmode');var _c=$('crumb'),_t=$('subtiles');if(_c)_c.hidden=true;if(_t)_t.hidden=true}}
+  CUR=p;var _kb=document.getElementById('ckbar');if(_kb&&p!=='cart')_kb.style.display='none';if(!CATGO&&(p==='shop'||CATKEY)){if(p==='shop'||p!=='shop'){CATKEY=null;FCAT=[];S.mk=null;S.ms=null;$('s-shop').classList.remove('catmode');var _c=$('crumb'),_t=$('subtiles');if(_c)_c.hidden=true;if(_t)_t.hidden=true}}
   var _k=CATGO;  ['shop','colors','promo','admin','audit','cart','prod','train','info'].forEach(function(k){$('s-'+k).className=k===p?'on':''});
   Array.prototype.forEach.call($('menu').querySelectorAll('button'),function(b){b.removeAttribute('aria-current')});
   var m=$('menu').querySelector('[data-go="'+(p==='audit'?'admin':p)+'"]');if(m&&p!=='shop')m.setAttribute('aria-current','true');
