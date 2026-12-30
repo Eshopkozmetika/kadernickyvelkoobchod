@@ -2583,7 +2583,18 @@ function addBox(x){
   var a=document.createElement('button');a.className='btn s';a.type='button';a.textContent='Pridať';a.onclick=function(){setLine(x.id,x.n,x.p,qtyOf(x.id)+q,x.b)};
   var box=document.createElement('span');box.className='addrow';box.appendChild(w);box.appendChild(a);return box}
 function drawPromoStrip(){
-  if(LVH)return;
+  if(LVH){
+    /* skutočné akcie z Lovaré: ukážu sa na stránke značky alebo kategórie, ktorej sa týkajú (tovar zadarmo, N+M, kombo) */
+    var el0=$('promostrip');if(!el0)return;el0.hidden=true;el0.innerHTML='';
+    if(!PRM.length||!(S.mk||CATKEY||S.brand!=='Všetky')||S.q)return;
+    var vis=P.filter(function(x){return canSeeProd(x)&&mpass(x)&&(!CATKEY||FCAT.indexOf(x.c)>-1||!FCAT.length)&&(S.brand==='Všetky'||x.b===S.brand)});
+    var pc0=promoCalc(),h0='';
+    PRM.forEach(function(a,i){
+      var hit=a.mode==='kombo'?vis.some(function(x){return a.trigger.concat(a.reward).some(function(t){return t.sku===x.lvsku})}):vis.some(function(x){return pmMatch(a,x)});
+      if(!hit)return;var it=pc0.items[i];
+      h0+='<div class="banner i" style="margin:0 0 10px"><strong>'+esc(a.name)+'</strong><div style="font-size:14px;margin-top:2px">'+esc(promoDescNovy(a))+'</div>'+(it&&Object.keys(S.cart).length&&it.msg&&it.msg!==promoDescNovy(a)?'<div style="font-size:14px;margin-top:6px;font-weight:600">V košíku: '+esc(it.msg)+'</div>':'')+'</div>'});
+    if(h0){el0.innerHTML=h0;el0.hidden=false}
+    return}
   var el=$('promostrip');if(!el)return;el.hidden=true;el.innerHTML='';
   if(!(S.mk||CATKEY||S.brand!=='Všetky')||S.q)return;
   var br={};P.filter(function(x){return canSeeProd(x)&&mpass(x)&&(!CATKEY||FCAT.indexOf(x.c)>-1||!FCAT.length)&&(S.brand==='Všetky'||x.b===S.brand)}).forEach(function(x){br[x.b]=1});
