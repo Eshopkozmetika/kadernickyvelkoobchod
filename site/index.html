@@ -1767,7 +1767,7 @@ function promoCalc(){
       var Q=ps.length,act=null;grp.forEach(function(g){if(Q>=g.buy&&(!act||g.buy>=act.buy))act=g});
       var nxt=grp.filter(function(g){return g.buy>Q&&(!act||g.buy>act.buy)}).sort(function(x,y){return x.buy-y.buy})[0];
       if(act===a){var ff=Math.min(a.free,Math.max(0,Q-a.buy)),fvv=0;for(var j2=0;j2<ff;j2++)fvv+=ps[j2];
-        st.k=ff;st.fv=Math.round(fvv*100)/100;res.free+=st.fv;st.ok=true;if(a.vyber&&a.reward.length>1)st.vyber=a;
+        st.k=ff;st.fv=Math.round(fvv*100)/100;res.free+=st.fv;st.ok=true;if(a.vyber&&a.reward.length>1)st.vyber=a;st.rew=a.vyber?a.reward.filter(function(t){return S.pvol[a.id]===t.sku}):a.reward;
         st.msg='Máte nárok: '+prWhat(a)+'.'+(a.free>ff?' Pridajte ešte '+(a.free-ff)+' ks a budú tiež zadarmo.':'')+(nxt?' Nakúpte ešte '+(nxt.buy-Q)+' ks a získate: '+prWhat(nxt)+'.':'')}
       else if(act&&act.buy>a.buy)st.msg='';
       else st.msg=Q?'Máte '+Q+' ks. Nakúpte ešte '+(a.buy-Q)+' ks a dostanete '+prWhat(a)+'.':promoDescNovy(a);
@@ -1855,6 +1855,7 @@ function orderLines(){
       out.push({typ:'platená',kod:'TUTTO '+keyName(m.key),nazov:l.name,qty:l.qty,list:l.unit,zlava:0,spolu:r2(l.qty*l.unit),akcia:''});
     } else out.push({typ:'platená',kod:k.toUpperCase(),nazov:l.name,qty:l.qty,list:l.unit,zlava:0,spolu:r2(l.qty*(l.unit||0)),akcia:''});
   });
+  promoCalc().items.forEach(function(i){(i.rew||[]).forEach(function(t){out.push({typ:'akcia',kod:String(t.sku).toUpperCase(),nazov:(PNAM[t.sku]||t.sku)+' (akcia '+i.a.name+' — zadarmo)',qty:t.qty,list:null,zlava:100,spolu:0,akcia:i.a.id})})});
   var bs2=bonusState();
   if(S.bonus&&bs2&&bs2.ok){var o=MKT.welcome.opts.filter(function(x){return x.id===S.bonus})[0];if(o)out.push({typ:'bonus',kod:o.kod,nazov:'Uvítací bonus: '+o.name,qty:1,list:null,zlava:100,spolu:0,akcia:'uvitaci-bonus'})}
   var ts=tierState();if(S.level===2&&ts.open&&S.tgift){var g=gprod(S.tgift);if(g)out.push({typ:'darček',kod:S.tgift.toUpperCase(),nazov:g.n+' (darček k objednávke)',qty:1,list:g.p,zlava:100,spolu:0,akcia:'darcek-k-objednavke'})}
