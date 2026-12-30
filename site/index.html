@@ -1746,7 +1746,11 @@ function pmMatch(a,x){return a.mode!=='kombo'&&!!x&&!!a.brand&&String(a.brand).t
 function pmFreeCount(a,prices){
   if(a.mode==='hodnota'){var s=prices.filter(function(c){return c>0}).sort(function(x,y){return x-y}),v=s.reduce(function(m,c){return m+c},0),f=0,k=0;for(var i=0;i<s.length;i++){var nf=f+s[i];if(nf<=Math.floor((v-nf+1e-9)/a.buy)*a.free+1e-9){f=nf;k++}else break}return k}
   var q=prices.length,b=0;for(var f2=1;f2<=q;f2++)if(f2<=Math.floor((q-f2)/a.buy)*a.free)b=f2;return b}
+function prKey(a){return String(a.brand||'').toLowerCase()+'|'+(a.categories||[]).map(function(c){return String(c).toLowerCase()}).sort().join(',')}
+function prNames(a){return a.reward.map(function(t){return (t.qty>1?t.qty+'× ':'')+(PNAM[t.sku]||t.sku)}).join(' + ')}
+function prWhat(a){var p=[];if(a.free>0)p.push(a.free+' ks zadarmo');if(a.reward.length)p.push(prNames(a)+' zadarmo');return p.join(' a ')}
 function promoDescNovy(a){
+  if(a.mode==='prah')return 'Od '+a.buy+' ks produktov '+a.brand+(a.categories&&a.categories.length?' ('+a.categories.join(', ')+')':'')+' dostanete '+prWhat(a)+'.';
   if(a.mode==='kombo')return 'Keď máte v košíku '+a.trigger.map(function(t){return t.qty+'× '+(PNAM[t.sku]||t.sku)}).join(' + ')+', dostanete zadarmo '+a.reward.map(function(t){return t.qty+'× '+(PNAM[t.sku]||t.sku)}).join(' + ')+'.';
   var kde=a.brand+(a.categories&&a.categories.length?' ('+a.categories.join(', ')+')':'');
   if(a.mode==='hodnota')return 'Za každých '+fmt(a.buy)+' € nákupu produktov '+kde+' dostanete tovar v hodnote '+fmt(a.free)+' € zadarmo. Zadarmo sú vždy najlacnejšie kusy.';
@@ -1756,6 +1760,18 @@ function promoCalc(){
   var lines=Object.keys(S.cart).map(function(k){var l=S.cart[k];return{l:l,x:l.meta?null:prod(k)}});
   PRM.forEach(function(a){
     var st={a:a,fv:0,k:0,msg:'',ok:false};
+    if(a.mode==='prah'){
+      /* prah „od N kusov“: v skupine (značka + kategórie) platí najvyšší dosiahnutý prah */
+      var gk=prKey(a),grp=PRM.filter(function(g){return g.mode==='prah'&&prKey(g)===gk}),
+        ps=[];lines.forEach(function(o){if(pmMatch(a,o.x))for(var q=0;q<o.l.qty;q++)ps.push(o.l.unit||0)});ps.sort(function(x,y){return x-y});
+      var Q=ps.length,act=null;grp.forEach(function(g){if(Q>=g.buy&&(!act||g.buy>=act.buy))act=g});
+      var nxt=grp.filter(function(g){return g.buy>Q&&(!act||g.buy>act.buy)}).sort(function(x,y){return x.buy-y.buy})[0];
+      if(act===a){var ff=Math.min(a.free,Math.max(0,Q-a.buy)),fvv=0;for(var j2=0;j2<ff;j2++)fvv+=ps[j2];
+        st.k=ff;st.fv=Math.round(fvv*100)/100;res.free+=st.fv;st.ok=true;
+        st.msg='Máte nárok: '+prWhat(a)+'.'+(a.free>ff?' Pridajte ešte '+(a.free-ff)+' ks a budú tiež zadarmo.':'')+(nxt?' Nakúpte ešte '+(nxt.buy-Q)+' ks a získate: '+prWhat(nxt)+'.':'')}
+      else if(act&&act.buy>a.buy)st.msg='';
+      else st.msg=Q?'Máte '+Q+' ks. Nakúpte ešte '+(a.buy-Q)+' ks a dostanete '+prWhat(a)+'.':promoDescNovy(a);
+      res.items.push(st);return}
     if(a.mode==='kombo'){
       var m={};lines.forEach(function(o){if(o.x&&o.x.lvsku)m[o.x.lvsku]=(m[o.x.lvsku]||0)+o.l.qty});
       var krat=Math.min.apply(null,a.trigger.map(function(t){return Math.floor((m[t.sku]||0)/t.qty)}));
@@ -1786,7 +1802,7 @@ function promoCalc(){
   res.free=Math.round(res.free*100)/100;return res}
 function promoPanel(){
   if(!PRM.length)return '';var pc=promoCalc();
-  return '<div class="bonus'+(pc.items.some(function(i){return i.ok})?' ok':'')+'"><strong>Akcie</strong>'+pc.items.map(function(i){return '<div style="margin-top:8px;font-size:14px"><strong>'+esc(i.a.name)+'</strong><br>'+esc(i.msg)+'</div>'}).join('')+'</div>'}
+  return '<div class="bonus'+(pc.items.some(function(i){return i.ok})?' ok':'')+'"><strong>Akcie</strong>'+pc.items.filter(function(i){return i.msg}).map(function(i){return '<div style="margin-top:8px;font-size:14px"><strong>'+esc(i.a.name)+'</strong><br>'+esc(i.msg)+'</div>'}).join('')+'</div>'}
 function cartTotals(){var n=0,t=0;Object.keys(S.cart).forEach(function(k){var l=S.cart[k];n+=l.qty;t+=l.qty*(l.unit||0)});var pf=promoCalc().free;return{n:n,t:Math.max(0,Math.round((t-pf)*100)/100),pf:pf}}
 function setLine(id,name,unit,qty,detail,meta){
   if(qty>0)S.cart[id]={name:name,unit:unit,qty:qty,detail:detail||'',meta:meta||(S.cart[id]&&S.cart[id].meta)||null};else delete S.cart[id];
