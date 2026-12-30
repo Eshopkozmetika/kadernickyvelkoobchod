@@ -639,6 +639,13 @@ if (pr) {
   ok(/Zatiaľ nemáte vložené/.test(await txt('#promostrip')), 'banner pri prázdnom košíku vyzýva na výber');
   await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
   ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#promostrip')) && /Ešte 1 ks/.test(await txt('#promostrip')), 'banner ukáže, koľko už má vložené a koľko chýba');
+  await p.locator('#promostrip .pj').first().click();
+  ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#dlg')) && (await p.locator('#dlg [data-p]').count()) > 0, 'klik na akciu otvorí sprievodcu s produktmi a stavom');
+  await p.locator('#dlg [data-p]').first().click();
+  ok(/Akcia uplatnená/.test(await txt('#pgstat')), 'sprievodca po splnení podmienky ohlási „Akcia uplatnená“');
+  await p.locator('#dlg [data-m]').first().click();
+  ok(/Ešte 1 ks/.test(await txt('#pgstat')), 'po ubratí kusu sprievodca opäť hlási, koľko chýba');
+  await p.click('#pgx');
   ok(await p.locator('#promotrack:not([hidden])').count() === 1 && /2 \/ 3/.test(await txt('#promotrack')), 'pevný pruh sleduje postup 2 / 3');
 }
 await b.close();

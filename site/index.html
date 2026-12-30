@@ -2738,6 +2738,34 @@ function promoHits(){
   PRM.forEach(function(a,i){var mk0=a.mode!=='kombo'&&S.mk&&PMK[String(a.brand||'').toLowerCase()];if(mk0&&mk0!==S.mk)return;if(S.mk==='fan'&&/^no yellow/i.test(String(a.name||''))&&S.ms!=='noy')return;if(a.mode==='kombo'&&S.mk&&!S.ms&&MENU.some(function(m){return m.k===S.mk&&m.subs&&m.subs.length}))return;var hit=a.mode==='kombo'?vis.some(function(x){return a.trigger.concat(a.reward).some(function(t){return t.sku===x.lvsku})}):vis.some(function(x){return pmMatch(a,x)});
     if(hit)out.push({a:a,it:pc0.items[i]})});
   return out}
+/* sprievodca akciou: klient klikne na akciu a systém ho vedie krok za krokom a kontroluje, čo ešte musí urobiť */
+function openPromoGuide(a){
+  var idx=PRM.indexOf(a);if(idx<0)return;
+  if(S.level<2){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">'+esc(a.name)+'</h2><p>'+esc(promoDescNovy(a))+'</p><p class="pill">Akcie sú dostupné pre schválených kaderníkov. Prihláste sa, prosím.</p><div style="margin-top:14px"><button class="btn" type="button" id="pgx">Zavrieť</button></div>');$('pgx').onclick=closeDlg;return}
+  var kombo=a.mode==='kombo';
+  var cands=(kombo?P.filter(function(x){return a.trigger.some(function(t){return t.sku===codeOf(x)})}):P.filter(function(x){return pmMatch(a,x)})).filter(function(x){return x.p!==null&&canSeeProd(x)&&canOrder(x.b,x.c)&&canSeePrice(x.b,x.c)});
+  cands.sort(function(x,y){return String(x.n).localeCompare(String(y.n),'sk',{numeric:true})});
+  var rows=cands.map(function(x){return '<div class="pgr" data-h="'+esc(String(x.n).toLowerCase())+'" style="display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #eee4d3"><span style="flex:1;min-width:0;font-size:14px">'+esc(x.n)+'<br><span class="pill">'+fmt(x.p)+' € / ks</span></span><span class="addrow" style="display:flex;align-items:center;gap:6px"><button type="button" class="btn o s" data-m="'+esc(x.id)+'" aria-label="Ubrať">−</button><b data-q="'+esc(x.id)+'" style="min-width:22px;text-align:center">0</b><button type="button" class="btn s" data-p="'+esc(x.id)+'" aria-label="Pridať">+</button></span></div>'}).join('');
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">'+esc(a.name)+'</h2><p style="margin:0 0 10px">'+esc(promoDescNovy(a))+'</p>'
+    +'<div id="pgstat" style="position:sticky;top:0;background:#fffdf8;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:10px"></div>'
+    +'<div id="pgvol"></div>'
+    +'<h3 style="font-size:16px;margin:10px 0 6px">1. Vyberte produkty akcie</h3>'
+    +(cands.length>8?'<input id="pgq" type="search" placeholder="Hľadať odtieň alebo produkt" autocomplete="off" style="width:100%;margin-bottom:6px">':'')
+    +'<div id="pgl" style="max-height:42vh;overflow:auto">'+(rows||'<p class="pill">Produkty tejto akcie teraz nie sú dostupné.</p>')+'</div>'
+    +'<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="pgc">Pokračovať do košíka</button><button class="btn o" type="button" id="pgx">Zavrieť a nakupovať ďalej</button></div>');
+  var upd=function(){
+    var pc=promoCalc(),it=pc.items[idx],pg=promoProg(a,it);
+    var h=pg?promoBar(pg):('<div style="font-weight:600">'+esc(it?it.msg:'')+'</div>');
+    $('pgstat').innerHTML=h;
+    var v=$('pgvol');v.innerHTML=(it&&it.vyber)?'<h3 style="font-size:16px;margin:10px 0 6px">2. Vyberte produkt zadarmo</h3>'+pvolHtml(it.vyber):'';
+    Array.prototype.forEach.call(v.querySelectorAll('input[data-pid]'),function(r){r.onchange=function(){S.pvol[r.getAttribute('data-pid')]=r.value;cartUI();upd()}});
+    Array.prototype.forEach.call($('pgl').querySelectorAll('[data-q]'),function(b){b.textContent=qtyOf(b.getAttribute('data-q'))});
+    var c=$('hdcart');if(c)c.textContent=c.textContent};
+  Array.prototype.forEach.call($('pgl').querySelectorAll('[data-p]'),function(b){b.onclick=function(){var x=prod(b.getAttribute('data-p'));setLine(x.id,x.n,x.p,qtyOf(x.id)+1,x.b);upd()}});
+  Array.prototype.forEach.call($('pgl').querySelectorAll('[data-m]'),function(b){b.onclick=function(){var x=prod(b.getAttribute('data-m')),q=qtyOf(x.id);if(q>0)setLine(x.id,x.n,x.p,q-1,x.b);upd()}});
+  if($('pgq'))$('pgq').oninput=function(){var w=this.value.toLowerCase().trim().split(/\s+/).filter(Boolean);Array.prototype.forEach.call($('pgl').querySelectorAll('.pgr'),function(r){var h=r.getAttribute('data-h');r.style.display=w.every(function(t){return h.indexOf(t)>=0})?'':'none'})};
+  $('pgx').onclick=closeDlg;$('pgc').onclick=function(){closeDlg();go('cart')};
+  upd()}
 /* sledovanie akcie: koľko kusov už má klient v košíku a koľko mu chýba */
 function promoProg(a,it){
   if(a.mode==='prah'){var q=0;Object.keys(S.cart).forEach(function(k){var l=S.cart[k],x=l.meta?null:prod(k);if(pmMatch(a,x))q+=l.qty});
@@ -2762,11 +2790,11 @@ function drawPromoStrip(){
     var el0=$('promostrip');if(!el0)return;el0.hidden=true;el0.innerHTML='';
     if(!PRM.length||!(S.mk||CATKEY||S.brand!=='Všetky')||S.q)return;
     var h0='';
-    var trk=[];
-    promoHits().forEach(function(o){var a=o.a,it=o.it;if(a.banner===false)return;
+    var trk=[],hits=[];
+    promoHits().forEach(function(o){var a=o.a,it=o.it;if(a.banner===false)return;hits.push(a);
       var pg=promoProg(a,it);if(pg&&pg.q>0)trk.push(pg);
       h0+='<div class="bhc hot pj" role="button" tabindex="0" style="margin:0 0 10px;cursor:pointer"><span class="eyebrow">Akcia</span><strong>'+esc(a.name)+'</strong><div style="font-size:14px;margin-top:2px">'+esc(promoDescNovy(a))+'</div>'+(pg?promoBar(pg):'')+(it&&Object.keys(S.cart).length&&!pg&&it.msg&&it.msg!==promoDescNovy(a)?'<div style="font-size:14px;margin-top:6px;font-weight:600">V košíku: '+esc(it.msg)+'</div>':'')+'<span class="btn s" style="margin-top:4px">'+(a.mode==='kombo'?'Zobraziť produkty':'Vybrať farby a produkty')+'</span></div>'});
-    if(h0){el0.innerHTML=h0;el0.hidden=false;Array.prototype.forEach.call(el0.querySelectorAll('.pj'),function(b){var go=function(){var t=document.querySelector('.vzw')||document.querySelector('.shop2');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};b.onclick=go;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
+    if(h0){el0.innerHTML=h0;el0.hidden=false;Array.prototype.forEach.call(el0.querySelectorAll('.pj'),function(b,bi){var go=function(){var a=hits[bi];if(a.mode==='ponuka'){var t=document.querySelector('.vzw')||document.querySelector('.shop2');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}else openPromoGuide(a)};b.onclick=go;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
     drawPromoTrack(trk);
     return}
   var el=$('promostrip');if(!el)return;el.hidden=true;el.innerHTML='';
