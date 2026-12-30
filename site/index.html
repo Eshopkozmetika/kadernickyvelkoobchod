@@ -2610,8 +2610,6 @@ function promoHits(){
   PRM.forEach(function(a,i){var hit=a.mode==='kombo'?vis.some(function(x){return a.trigger.concat(a.reward).some(function(t){return t.sku===x.lvsku})}):vis.some(function(x){return pmMatch(a,x)});
     if(hit)out.push({a:a,it:pc0.items[i]})});
   return out}
-/* akcia ako „produkt“ medzi ostatnými ponukami (karta alebo riadok) */
-function promoItemHtml(o){var a=o.a,it=o.it;return '<span class="eyebrow">Akcia</span><h3>'+esc(a.name)+'</h3><p style="font-size:14px;margin:6px 0 0">'+esc(promoDescNovy(a))+'</p>'+(it&&Object.keys(S.cart).length&&it.msg&&it.msg!==promoDescNovy(a)?'<p style="font-size:14px;margin:6px 0 0;font-weight:600">V košíku: '+esc(it.msg)+'</p>':'')}
 function drawPromoStrip(){
   if(LVH){
     /* skutočné akcie z Lovaré: ukážu sa na stránke značky alebo kategórie, ktorej sa týkajú (tovar zadarmo, N+M, kombo) */
@@ -2665,8 +2663,6 @@ function redrawProducts(){
   $('prod').classList.toggle('qmode',S.view==='table');$('grid').hidden=S.view!=='cards';$('tw').hidden=S.view!=='table'||!l.length;$('rowsv').hidden=S.view!=='rows'&&S.view!=='group';
   [['vc','cards'],['vr','rows'],['vq','table']].forEach(function(v){$(v[0]).setAttribute('aria-pressed',S.view===v[1])});
   var g=$('grid'),tb=$('tb');g.innerHTML='';tb.innerHTML='';
-  var PH=promoHits().filter(function(o){return o.a.karta!==false});
-  if(S.view==='cards')PH.forEach(function(o){var d=document.createElement('article');d.className='card';d.style.cssText='padding:16px;border:1px solid #c9a96a;background:#fbf6ea;display:flex;flex-direction:column;justify-content:center';d.innerHTML=promoItemHtml(o);g.appendChild(d)});
   l.forEach(function(x){
     var d=document.createElement('article');d.className='card';
     var pp=per100(x);
@@ -2688,7 +2684,6 @@ function redrawProducts(){
   var rv=$('rowsv');rv.innerHTML='';
   if(S.view==='rows'||S.view==='group'){
     var lastC=null;
-    PH.forEach(function(o){var d=document.createElement('article');d.className='prow';d.style.cssText='border:1px solid #c9a96a;background:#fbf6ea;padding:12px 16px';d.innerHTML=promoItemHtml(o);rv.appendChild(d)});
     (S.view==='group'?l.slice().sort(function(a,b){return a.c<b.c?-1:a.c>b.c?1:0}):l).forEach(function(x){
       if(S.view==='group'&&x.c!==lastC){lastC=x.c;var h=document.createElement('h3');h.className='gh';h.textContent=x.c+' ('+l.filter(function(y){return y.c===x.c}).length+')';rv.appendChild(h)}
       var d=document.createElement('article');d.className='prow lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
