@@ -1733,7 +1733,7 @@ var G=[{id:'g1',im:'feed/tuttooxid-500x500-product_list.jpg',b:'Tutto Farby',n:'
 
 function volOf(x){var m=x.n.replace(',','.').match(/(\d+(?:\.\d+)?)\s*(ml|l|g|kg)\b/i);if(!m)return null;var v=parseFloat(m[1]),u=m[2].toLowerCase();if(u==='l')return{v:v*1000,u:'ml'};if(u==='kg')return{v:v*1000,u:'g'};return{v:v,u:u}}
 function per100(x){var v=volOf(x);if(!v||x.p==null)return null;return{txt:fmt(x.p/v.v*100)+' € / 100 '+v.u,vol:fmt(v.v).replace(',00','')+' '+v.u}}
-function codeOf(x){return x?((PX[x.id]||{}).code||''):''}
+function codeOf(x){if(!x)return '';var c=(PX[x.id]||{}).code;if(c)return c;if(x.lvsku)return x.lvsku;if(x.lvnew&&/^l./.test(x.id))return x.id.slice(1);if(/^k\d+$/.test(x.id))return x.id.slice(1);return ''} /* kód ma mať každý produkt: z katalógu, zo skladu (SKU) alebo z id */
 function nb(t){return esc(t).replace(/(\d) (ml|l|g|kg)(?![A-Za-zÁ-ž])/g,'$1&nbsp;$2')}
 function codeLbl(x){var c=codeOf(x);return c?'Kód: '+esc(c):''}
 function prod(id){return P.concat(G).filter(function(x){return x.id===id})[0]}
