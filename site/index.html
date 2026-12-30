@@ -3343,7 +3343,7 @@ var REG={status:'none',data:null,list:'Veľkoobchod'};
 var SAMPLE_REGS=[{salon:'Salón Krása (ukážka)',ico:'[IČO]',contact:'info@krasa.example',status:'pending',list:'Veľkoobchod'},{salon:'Kaderníctvo Lucia (ukážka)',ico:'[IČO]',contact:'lucia@example.com',status:'pending',list:'Veľkoobchod'}];
 function openDlg(html){$('dlg').innerHTML=html;$('ov').hidden=false;var f=$('dlg').querySelector('input,button');if(f)f.focus()}
 function closeDlg(){$('ov').hidden=true;$('dlg').innerHTML=''}
-$('ov').onclick=function(e){if(e.target===$('ov'))closeDlg()};
+$('ov').onclick=function(e){if(e.target===$('ov')&&!$('dlg').querySelector('form'))closeDlg()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ov').hidden)closeDlg()});
 function setLevel(n){S.rep=false;S.repClient=null;S.level=n;Array.prototype.forEach.call($('viewseg').querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',+x.getAttribute('data-l')===n)});renderAll()}
 function openReg(){
