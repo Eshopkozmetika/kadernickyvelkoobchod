@@ -1880,7 +1880,7 @@ function tierState(){var t=cartTotals().t,cc=couponCalc(),tr=gtTiers();if(!tr.le
   var cur=null;tr.forEach(function(x){if(t>=x.from&&t>0)cur=x});var next=tr.filter(function(x){return x.from>t})[0]||null;var reached=!!cur;var sh=cur||tr[0];
   return{reached:reached,open:reached||cc.gift,missing:Math.max(0,(next||sh).from-t),pct:reached?100:Math.min(99,Math.floor(t/(next||sh).from*100)),opts:sh.opts,cur:cur,next:next,from:(cur||tr[0]).from}}
 function tierPanel(){
-  if(S.level<2)return '';var ts=tierState();
+  if(S.level<2||!gtTiers().length)return '';var ts=tierState();
   if(!ts.open)return '<div class="bonus"><strong>Darček k objednávke</strong><div class="prog" style="margin:8px 0"><i style="width:'+ts.pct+'%"></i></div><span>Do výberu darčeka vám chýba <strong>'+fmt(ts.missing)+' €</strong> (od '+fmt(ts.from)+' €).</span></div>';
   var h='<div class="bonus ok"><strong>Vyberte si darček k objednávke:</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">';
   ts.opts.forEach(function(id){var x=gprod(id);if(!x)return;h+='<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="tg" value="'+id+'"'+(S.tgift===id?' checked':'')+' style="width:18px;height:18px"> '+esc(x.n)+' <span class="pill">(hodnota '+fmt(x.p)+' €)</span></label>'});

@@ -36,6 +36,10 @@ await go('shop');
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).locator('input[type=number]').fill('5');
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).locator('input[type=number]').press('Tab');
 ok((await txt('#cn')) === '5' && (await txt('#ct')) === '40,00', 'množstvo 5 ks = 40,00 €');
+// 4b) bez darčekových stupňov (v administrácii Lovaré nie je nič nastavené) sa košík musí zobraziť
+const bez = await p.evaluate(() => { const g = GTT, c = S.cart; try { GTT = []; S.cart = {}; setLine('a', 'Test A', 12, 6); setLine('b', 'Test B', 16, 4); go('cart'); return document.querySelectorAll('#cartp .cln').length; } catch (e) { return e.message; } finally { GTT = g; S.cart = c; cartUI(); } });
+ok(bez === 2, 'košík bez darčekových stupňov zobrazí obe položky');
+await go('shop');
 // 5) tabuľka farieb: skutočné odtiene Tutto (37 klasických, 69 FRUITY), odobratie
 await go('colors');
 ok(await p.locator('#fm .sc').count() === 37, 'klasická linia má 37 odtieňov');
