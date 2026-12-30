@@ -1991,7 +1991,7 @@ function upsellItems(){
   Object.keys(S.cart).forEach(function(k){inCart[k]=1;var m=S.cart[k].meta;if(m&&(m.kind==='bundle'||m.kind==='shade'))hasShade=true;var x=prod(k);if(x)brands[x.b]=1});
   if(hasShade)brands['Tutto Farby']=1;
   var c=P.filter(function(x){return x.p!==null&&!inCart[x.id]&&canOrder(x.b,x.c)&&canSeePrice(x.b,x.c)});
-  var sc=function(x){var v=0;if(hasShade&&x.b==='Tutto Farby'&&/Oxidanty|Korektory|Pomôcky/.test(x.c))v=3;else if(brands[x.b])v=2;return v};
+  var sc=function(x){var v=0;if(hasShade&&x.b==='Tutto Farby'&&/Oxidanty|Korektory|Pomôcky/.test(x.c))v=/Oxidanty/.test(x.c)?3.3:/Pomôcky/.test(x.c)?3.2:3;else if(brands[x.b])v=2;return v};
   var l=c.filter(function(x){return sc(x)>0}).sort(function(a,b){return sc(b)-sc(a)}).slice(0,4);
   return{items:l,why:hasShade?'K farbám sa hodia oxidanty, korektory a pomôcky, ktoré kaderníci dokupujú najčastejšie.':'Produkty z rovnakej značky ako máte v košíku.'};
 }
@@ -2120,7 +2120,13 @@ function cartUI(){
   $('cn').textContent=c.n;$('ct').textContent=fmt(c.t);$('dn').textContent=c.n+' ks';$('dt').textContent=fmt(c.t)+' €';
   if(typeof LVH!=='undefined'&&LVH&&$('dukaz'))$('dukaz').style.display='none';
   /* spodná lišta: čo je v košíku a čo ešte chýba do akcie alebo darčeka */
-  (function(){var info=[],pc=promoCalc();pc.items.forEach(function(i){if(i.msg&&(i.ok||i.fv>0||Object.keys(S.cart).length))info.push('<div><strong>'+esc(i.a.name)+':</strong> '+esc(i.msg)+'</div>')});
+  (function(){var info=[],pc=promoCalc();
+    /* v spodnej lište len akcie, ktorých sa košík týka (nie všetky akcie obchodu); zvyšok skryje „+ N ďalších“ */
+    var cl=Object.keys(S.cart).map(function(k){var l=S.cart[k];return{l:l,x:l.meta?null:prod(k)}});
+    function dotyk(a){if(a.mode==='kombo')return cl.some(function(o){return o.x&&o.x.lvsku&&a.trigger.some(function(t){return t.sku===o.x.lvsku})});return cl.some(function(o){return pmMatch(a,o.x)||(a.pool&&pmPool(a,o.x))})}
+    var rel=pc.items.filter(function(i){return i.msg&&(i.ok||i.fv>0||dotyk(i.a))});
+    rel.slice(0,2).forEach(function(i){info.push('<div><strong>'+esc(i.a.name)+':</strong> '+esc(i.msg)+'</div>')});
+    if(rel.length>2)info.push('<div style="opacity:.8">+ '+(rel.length-2)+' ďalších akcií, pozrite v košíku</div>');
     if(S.level===2&&c.n){var ts=tierState();info.push(ts.open?'<div><strong>Darček k objednávke:</strong> máte nárok, vyberiete ho v košíku.</div>':(gtTiers().length?'<div><strong>Darček k objednávke:</strong> pridajte tovar za '+fmt(ts.missing)+' € (od '+fmt(ts.from)+' €).</div>':''))}
     $('dinfo').innerHTML=info.join('');
     var ls=Object.keys(S.cart).map(function(k){var l=S.cart[k];return '<div style="display:flex;justify-content:space-between;gap:12px;padding:2px 0"><span>'+esc(l.name)+(l.detail&&l.meta?' <span style="color:#d9d3ca;font-size:12px">'+esc(l.detail)+'</span>':'')+'</span><span style="white-space:nowrap">'+l.qty+' × '+fmt(l.unit||0)+' € = <strong>'+fmt(l.qty*(l.unit||0))+' €</strong></span></div>'}).join('');
