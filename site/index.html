@@ -2505,7 +2505,7 @@ function acctUI(){
 $('firstchk').onchange=function(){S.first=this.checked;S.bonus=null;cartUI();homeUI()};
 function bannerUI(){
   var b=$('statebanner');
-  if(S.level===1)b.innerHTML='<div class="banner w"><strong>Váš účet čaká na overenie.</strong> Po schválení sa zobrazí váš cenník. Registračné údaje kontrolujeme [doplniť lehotu].</div>';
+  if(S.level===1)b.innerHTML='<div class="banner w"><strong>Váš účet čaká na overenie.</strong> Po schválení sa zobrazí váš cenník. Registračné údaje kontrolujeme ručne, po schválení vám pošleme e-mail.</div>';
   else b.innerHTML='';
 }
 
