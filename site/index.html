@@ -303,6 +303,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 #s-cart .wrap{padding-left:12px;padding-right:12px}
 #s-cart .box{padding:10px}#s-cart .ck{gap:8px}
 #s-cart .ckh{font-size:16px!important;margin:0 0 6px!important}#s-cart .box h2{font-size:17px}
+@media(min-width:900px){#s-cart .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#s-cart .opt{flex-wrap:wrap!important;align-content:center}#s-cart .opt>span:not(.pr){flex:1 1 60%}}
 #s-cart .opts{gap:4px}#s-cart .opt{padding:7px 10px!important;border-radius:6px}#s-cart .opt input{width:18px;height:18px}#s-cart .opt>span:not(.pr){font-size:13px!important}
 #s-cart .ups .up:nth-child(n+3){display:none}
 #s-cart .ckf2{grid-template-columns:1fr 1fr!important}#s-cart .ckf2>label:has(#o-firm),#s-cart .ckf2>label:has(#o-em),#s-cart .ckf2>label:has(#o-fa),#s-cart .ckf2>label:has(#o-os){grid-column:1/-1}#s-cart .ckf2>label:has(#o-firm){order:1}#s-cart .ckf2>label:has(#o-ico){order:2}#s-cart .ckf2>label:has(#o-tel){order:3}#s-cart .ckf2>label:has(#o-os){order:4}#s-cart .ckf2>label:has(#o-em){order:5}#s-cart .ckf2>label:has(#o-fa){order:6}#s-cart .ckf2>label:nth-last-child(n+1):not(:has(#o-firm,#o-ico,#o-tel,#o-os,#o-em,#o-fa)){order:7}#s-cart .ckf2>label{display:block}#s-cart .ckf2>label>input,#s-cart .ckf2>label>textarea,#s-cart .ckf2>label>select{display:block;width:100%;margin-top:3px}#s-cart .ckf{gap:6px}#s-cart .ckf label{font-size:11px;letter-spacing:.02em}#s-cart .ckf input,#s-cart .ckf textarea{height:36px}#s-cart .ckf textarea{height:48px}
@@ -1775,6 +1776,7 @@ function lockMsg(b,c){
 }
 
 /* ---------- CART ---------- */
+var UPS={}; /* odporúčania v košíku podľa značky (SKU) z Lovaré: Frontoffice → Menu a pravidlá */
 var PRM=[],PNAM={},GIFTP={}; /* akcie, názvy produktov kombinácií a darčeky z Lovare (Frontoffice → Darčeky a akcie); cenu a darčeky vždy určuje server */
 function gprod(id){return GIFTP[id]?{n:GIFTP[id].n,p:GIFTP[id].p}:prod(id)}
 function pmMatch(a,x){return a.mode!=='kombo'&&!!x&&!!a.brand&&String(a.brand).toLowerCase()===String(x.lvb||'').toLowerCase()&&(!a.categories||!a.categories.length||a.categories.some(function(c){return String(c).toLowerCase()===String(x.lvc||'').toLowerCase()}))}
@@ -1999,6 +2001,9 @@ function upsellItems(){
   if(hasShade)brands['Tutto Farby']=1;
   var c=P.filter(function(x){return x.p!==null&&!inCart[x.id]&&canOrder(x.b,x.c)&&canSeePrice(x.b,x.c)});
   var sc=function(x){var v=0;if(hasShade&&x.b==='Tutto Farby'&&/Oxidanty|Korektory|Pomôcky/.test(x.c))v=/Oxidanty/.test(x.c)?3.3:/Pomôcky/.test(x.c)?3.2:3;else if(brands[x.b])v=2;return v};
+  var cfg=[],seen={};
+  Object.keys(brands).forEach(function(br){(UPS[br]||[]).forEach(function(sku){if(seen[sku])return;seen[sku]=1;var x=c.filter(function(y){return codeOf(y)===sku})[0];if(x)cfg.push(x)})});
+  if(cfg.length)return{items:cfg.slice(0,4),why:'Odporúčame k tovaru vo vašom košíku.'};
   var l=c.filter(function(x){return sc(x)>0}).sort(function(a,b){return sc(b)-sc(a)}).slice(0,4);
   return{items:l,why:hasShade?'K farbám sa hodia oxidanty, korektory a pomôcky, ktoré kaderníci dokupujú najčastejšie.':'Produkty z rovnakej značky ako máte v košíku.'};
 }
@@ -2442,7 +2447,7 @@ var WC={base:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/web-confi
 function wcApply(c){
   if(!c)return;
   if(LVH){ /* akcie a darčeky z Lovare (Frontoffice → Darčeky a akcie) */
-    PRM=(c.promos||[]).filter(function(a){return a&&a.name});PNAM=c.nazvy||{};GTT=[];GIFTP={};
+    PRM=(c.promos||[]).filter(function(a){return a&&a.name});PNAM=c.nazvy||{};UPS=c.upsell||{};GTT=[];GIFTP={};
     ((c.gifts&&c.gifts.tiers)||[]).forEach(function(t){var ids=[];(t.opts||[]).forEach(function(o){GIFTP[o.sku]={n:o.name,p:o.value};ids.push(o.sku)});if(ids.length)GTT.push({from:t.from,opts:ids})});
     S.tgift=null}
   if(!WC.menu0)WC.menu0=MENU.map(function(m){return m});
