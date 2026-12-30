@@ -247,6 +247,8 @@ tr.gift td{background:#eef5ee}
 .opt.off{opacity:.55;cursor:not-allowed}
 .opt input{width:20px;height:20px;margin-top:2px}
 .opt .pr{margin-left:auto;white-space:nowrap;font-weight:600}
+/* doručenie a platba v košíku: kompaktné riadky na všetkých šírkach (popis sa ukáže len pri nedostupnej voľbe) */
+#s-cart .opts{grid-template-columns:1fr;gap:5px}#s-cart .opt{flex-wrap:nowrap;align-items:center;gap:10px;padding:8px 12px}#s-cart .opt input{margin:0;flex:none;width:18px;height:18px}#s-cart .opt>span:not(.pr){flex:1;min-width:0;font-size:14px}#s-cart .opt:not(.off) .pill,#s-cart .opt:not(.off) br{display:none}#s-cart .opt .pr{font-size:13px}
 .ckf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .ckf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
 .ckf input,.ckx input,.ckx select{width:100%}
@@ -2002,8 +2004,8 @@ function ckUI(){
   $('dlv').innerHTML=dh;
   var x='';
   if(S.dlv==='kurier')x='<p class="pill" style="margin:0">Doručíme na fakturačnú adresu salónu a telefón z údajov nižšie (časť 4).</p>';
-  else if(S.dlv==='packeta')x='<div class="ckx"><label>Mesto alebo PSČ<input id="o-pm" placeholder="napr. mesto alebo PSČ"></label><label>Vybrané výdajné miesto<input id="o-pick" value="'+esc(S.pick)+'" placeholder="[výdajné miesto z Packeta]"></label></div><p class="pill" style="margin:8px 0 0">Na ostrom webe sa tu otvorí mapa výdajných miest Packeta a vybrané miesto sa uloží do objednávky.</p>';
-  else x='<div class="ckx"><label>Predajňa na odber<select id="o-shop"><option'+(S.shop==='Sklad Veľkoobchod'?' selected':'')+'>Sklad Veľkoobchod</option><option'+(S.shop==='Hair Clinic'?' selected':'')+'>Hair Clinic</option></select></label><div class="pill" style="align-self:end">Adresa a otváracie hodiny: [doplniť]. Tovar je rezervovaný podľa skladu.</div></div>';
+  else if(S.dlv==='packeta')x='<div class="ckx"><label>Mesto alebo PSČ<input id="o-pm" placeholder="napr. mesto alebo PSČ"></label><label>Vybrané výdajné miesto<input id="o-pick" value="'+esc(S.pick)+'" placeholder="názov alebo adresa výdajného miesta"></label></div><p class="pill" style="margin:8px 0 0">Napíšte výdajné miesto Packeta (názov alebo adresu), kam má zásielka prísť.</p>';
+  else x='<div class="ckx"><label>Predajňa na odber<select id="o-shop"><option'+(S.shop==='Sklad Veľkoobchod'?' selected':'')+'>Sklad Veľkoobchod</option><option'+(S.shop==='Hair Clinic'?' selected':'')+'>Hair Clinic</option></select></label><div class="pill" style="align-self:end">Jégeho 10, Bratislava, Po–Pi 10:00–16:00. Tovar je rezervovaný podľa skladu.</div></div>';
   $('dlvx').innerHTML=x;
   /* platba */
   if(!payAllowed(S.pay))S.pay=Object.keys(PAY).filter(payAllowed)[0];
