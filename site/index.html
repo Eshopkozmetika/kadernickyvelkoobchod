@@ -3424,7 +3424,7 @@ function renderAll(){acctUI();bannerUI();homeUI();chips();redrawProducts();admin
 /* ---------- NAPOJENIE NA LOVARE (sklad podľa čiarového kódu alebo kódu produktu) ---------- */
 var LV={url:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/offer',ok:false,n:0,total:0,t:null,err:''};
 var LVH=/(^|\.)kadernickyvelkoobchod\.sk$/.test(location.hostname); /* automaticky len na našej doméne, inde (náhľad, súbor) ostávajú údaje z Money */
-var LVP=/^(www\.)?kadernickyvelkoobchod\.sk$/.test(location.hostname); /* ostrá doména: bez ukážkového prepínača */
+var LVP=/^(www\.|test\.)?kadernickyvelkoobchod\.sk$/.test(location.hostname); /* ostrá doména: bez ukážkového prepínača */
 (function(){if(LVH){var n=document.getElementById('ord-note');if(n)n.textContent='Objednávka sa odošle do veľkoobchodu. Ceny dopravy a poplatky sú podľa nastavenia v administrácii.'}if(LVP){var d=document.querySelector('.demo');if(d)d.style.display='none'}})();
 var LVB={'Tutto':'Tutto Farby','Nevitaly Floressence':'Nevitaly Farby','Nevitaly Niu_Tech':'Nevitaly Farby','Nevitaly Color Mask':'Nevitaly','Hair Clinic':'Hrebene','Tangle Teezer':'Kefy','Termix':'Kefy','Prístroje':'Elektro'};
 /* značky, ktoré web preberá z Lovare celé: názov, kategória a popis podľa administrácie, produkt mimo ponuky sa nezobrazí */
@@ -3631,7 +3631,7 @@ function auOut(){auSet(null);AU.me=null;REG.status='none';REG.data=null;setLevel
 function auStart(){
   if(!LVH)return Promise.resolve();
   auInstall();
-  if(!/^test\./.test(location.hostname)){var dm=document.querySelector('.demo');if(dm)dm.hidden=true}
+  {var dm=document.querySelector('.demo');if(dm)dm.hidden=true} /* test.kadernickyvelkoobchod.sk sa správa ako ostrý web: bez ukážkového prepínača rolí */
   var q=new URLSearchParams(location.search),v=q.get('overenie'),r=q.get('nove-heslo'),od=q.get('objednavka');
   if(od){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}ordThanks(od)}
   if(v||r){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
