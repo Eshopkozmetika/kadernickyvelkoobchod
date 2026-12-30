@@ -2130,7 +2130,7 @@ function ordThanks(id,num){
     if(j&&j.number)show(j.number,j.failed?'Platba kartou sa nepodarila. Objednávku môžeme dokončiť inou platbou, napíšte nám.':'Potvrdenie sme vám poslali e-mailom. O stave objednávky vás budeme informovať.')}).catch(function(){});
 }
 function cartUI(){
-  {var cs=$('cartstate');if(cs)cs.innerHTML=(typeof LVH!=='undefined'&&LVH&&S.level<2)?(S.level===1?'<div class="banner w"><strong>Váš účet ešte nie je schválený.</strong> Objednávku môžete odoslať až po schválení. Registračné údaje kontrolujeme ručne a po schválení vám pošleme e-mail.</div>':'<div class="banner w"><strong>Na objednanie sa musíte prihlásiť.</strong> Objednávať môžu schválení kaderníci. Ak ešte nemáte účet, zaregistrujte sa a po schválení vám prístup otvoríme.</div>'):''}
+  {var cs=$('cartstate');if(cs)cs.innerHTML=(typeof LVH!=='undefined'&&LVH&&S.level<2)?(S.level===1?'<div class="banner w"><strong>Váš účet ešte nie je schválený.</strong> Objednávku môžete odoslať až po schválení. Registračné údaje kontrolujeme ručne a po schválení vám pošleme e-mail.</div>':'<div class="banner w"><strong>Na objednanie sa musíte prihlásiť.</strong> Objednávať môžu schválení kaderníci. Ak ešte nemáte účet, <a href="#" onclick="openReg();return false" style="font-weight:700;text-decoration:underline;color:inherit">zaregistrujte sa</a> a po schválení vám prístup otvoríme.</div>'):''}
   repCartUI();
   var c=cartTotals();
   $('cn').textContent=c.n;$('ct').textContent=fmt(c.t);$('dn').textContent=c.n+' ks';$('dt').textContent=fmt(c.t)+' €';
