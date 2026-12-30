@@ -2357,7 +2357,9 @@ function repClientsDlg(){
 /* ---------- Administrácia webu: skutočná správa obchodníkov cez Lovare (prihlásenie admina/manažéra) ---------- */
 var ST={base:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/staff/',tok:null,me:null,reps:[],open:null};
 try{ST.tok=sessionStorage.getItem('kvo-staff')}catch(e){}
-function stSet(t){ST.tok=t;try{if(t)sessionStorage.setItem('kvo-staff',t);else sessionStorage.removeItem('kvo-staff')}catch(e){}}
+/* tlačidlo Administrácia v menu vidí len prihlásený administrátor/manažér (zákazník ho vidieť nemá); samotná stránka sa otvára adresou /#/administracia */
+function admBtn(){try{if(typeof LVH==='undefined'||!LVH)return;var b=document.querySelector('.mc [data-go=admin]');if(b)b.style.display=ST.tok?'':'none'}catch(e){}}
+function stSet(t){ST.tok=t;try{if(t)sessionStorage.setItem('kvo-staff',t);else sessionStorage.removeItem('kvo-staff')}catch(e){}admBtn()}
 function stCall(path,body,get){
   var o={method:get?'GET':'POST',headers:{'Content-Type':'application/json'}};
   if(ST.tok)o.headers.Authorization='Bearer '+ST.tok;
@@ -3645,7 +3647,7 @@ function auNewPw(t){
 function auOut(){auSet(null);AU.me=null;REG.status='none';REG.data=null;setLevel(0);if(LVH)lvLoad()}
 function auStart(){
   if(!LVH)return Promise.resolve();
-  auInstall();
+  auInstall();admBtn();
   {var dm=document.querySelector('.demo');if(dm)dm.hidden=true} /* test.kadernickyvelkoobchod.sk sa správa ako ostrý web: bez ukážkového prepínača rolí */
   var q=new URLSearchParams(location.search),v=q.get('overenie'),r=q.get('nove-heslo'),od=q.get('objednavka');
   if(od){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}ordThanks(od)}
