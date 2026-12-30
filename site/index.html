@@ -2639,7 +2639,7 @@ function cats(){
     fOpt(box,c,n,S.cat===c,function(){S.cat=c;redrawProducts()})
   });
 }
-function nvKind(x){if(x.b!=='Nevitaly Farby')return '';if(x.lvb==='Nevitaly Floressence')return 'flo';if(x.lvb==='Nevitaly Niu_Tech')return 'niu'; /* podľa značky v Lovare */if(x.c!=='Farby')return 'oth';return /FLORESSENCE/i.test(x.n)?'flo':'niu'}
+function nvKind(x){if(x.b!=='Nevitaly Farby')return '';if(/^Farby Flor/i.test(x.lvc||''))return 'flo';if(/^Farby Niu/i.test(x.lvc||''))return 'niu';if(x.lvb==='Nevitaly Floressence')return 'flo';if(x.lvb==='Nevitaly Niu_Tech')return 'niu'; /* podľa značky v Lovare */if(x.c!=='Farby')return 'oth';return /FLORESSENCE/i.test(x.n)?'flo':'niu'}
 function plist(){return P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().indexOf(S.q.toLowerCase().trim())>-1})}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
@@ -3431,7 +3431,7 @@ var LVB={'Tutto':'Tutto Farby','Nevitaly Floressence':'Nevitaly Farby','Nevitaly
 var LVK=['Revox Plex','HC Laboratory']; /* zatiaľ nie sú v sklade Veľkoobchod v Lovare: ostávajú zo starého katalógu, kým ich majiteľ nezaradí */
 var LVZ=['Tutto Farby','Fanola Farby','Nevitaly Farby']; /* aj tieto značky zrkadlia Lovare: čo v ponuke nie je, web neukáže (kategórie farieb ostávajú) */
 var LVD=['Puring','Maria Nila','Joico','Olaplex','Fanola','Nevitaly'];
-var LVC={'Styling a úprava':'Styling','Sady a balíčky':'Darčekové sady'}; /* rovnaká kategória napísaná v Lovare dvoma spôsobmi */
+var LVC={'Styling a úprava':'Styling','Sady a balíčky':'Darčekové sady','Farby Niu_Tech':'Farby','Farby Floressence':'Farby'}; /* rovnaká kategória napísaná v Lovare dvoma spôsobmi */
 function lvCat(c){return LVC[c]||c}
 /* ceny farieb, ktoré určil majiteľ (s DPH): Tutto 4,99, Tutto FRUITY 5,98, Oro Therapy 7,59; ostatné produkty z Lovare majú cenu až z Lovare */
 function lvColorPrice(o){var n=o.name||'';
@@ -3439,6 +3439,7 @@ function lvColorPrice(o){var n=o.name||'';
   if(o.brand==='Oro Therapy'&&/farba/i.test(n))return 7.59;
   return null}
 function lvBrand(o){var b=LVB[o.brand]||o.brand||'Ostatné';
+  if(o.brand==='Nevitaly'&&/^Farby (Niu|Flor)/i.test(o.category||''))return 'Nevitaly Farby'; /* farby Nevitaly: značka Nevitaly, podkategória Farby Niu_Tech / Farby Floressence */
   if(/^hrebe/i.test(o.category||''))return 'Hrebene'; if(/^kef/i.test(o.category||''))return 'Kefy'; /* kefy a hrebene podľa kategórie, nie podľa značky */
   if(b==='Fanola'&&/farb|oxid|toner|zosvet|korekt/i.test(o.category||''))b='Fanola Farby';
   return B.indexOf(b)<0?'Ostatné':b}
