@@ -1818,7 +1818,7 @@ function promoCalc(){
       var nxt=grp.filter(function(g){return g.buy>Q&&(!act||g.buy>act.buy)}).sort(function(x,y){return x.buy-y.buy})[0];
       if(act===a){var ff=Math.min(a.free,Math.max(0,Q-a.buy)),fvv=0;if(a.pool&&a.pool.length){var pp=[];lines.forEach(function(o){if(pmMatch(a,o.x)||pmPool(a,o.x))for(var q=0;q<o.l.qty;q++)pp.push(o.l.unit||0)});pp.sort(function(x,y){return x-y});ff=Math.min(ff,pp.length);for(var j3=0;j3<ff;j3++)fvv+=pp[j3]}else for(var j2=0;j2<ff;j2++)fvv+=ps[j2];
         st.k=ff;st.fv=Math.round(fvv*100)/100;res.free+=st.fv;st.ok=true;if(a.vyber&&a.reward.length>1)st.vyber=a;st.rew=a.vyber?a.reward.filter(function(t){return S.pvol[a.id]===t.sku}):a.reward;
-        st.msg='Máte nárok: '+prWhat(a)+'.'+(a.free>ff?' Pridajte ešte '+(a.free-ff)+' ks a budú tiež zadarmo.':'')+(nxt?' Nakúpte ešte '+(nxt.buy-Q)+' ks a získate: '+prWhat(nxt)+'.':'')}
+        st.msg='Máte nárok: '+prWhat(a)+'.'+(a.free>ff?' Pridajte ešte '+(a.free-ff)+' ks a budú tiež zadarmo.':'')}
       else if(act&&act.buy>a.buy)st.msg='';
       else st.msg=Q?'Máte '+Q+' ks. Nakúpte ešte '+(a.buy-Q)+' ks a dostanete '+prWhat(a)+'.':promoDescNovy(a);
       res.items.push(st);return}
@@ -2739,8 +2739,9 @@ function promoHits(){
     if(hit)out.push({a:a,it:pc0.items[i]})});
   return out}
 /* sprievodca akciou: klient klikne na akciu a systém ho vedie krok za krokom a kontroluje, čo ešte musí urobiť */
+var PJ={}; /* akcie, ktoré klient sám otvoril: len tie ho sledujú, ďalšie akcie ho nenavádzajú */
 function openPromoGuide(a){
-  var idx=PRM.indexOf(a);if(idx<0)return;
+  var idx=PRM.indexOf(a);if(idx<0)return;PJ[a.id]=1;
   if(S.level<2){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">'+esc(a.name)+'</h2><p>'+esc(promoDescNovy(a))+'</p><p class="pill">Akcie sú dostupné pre schválených kaderníkov. Prihláste sa, prosím.</p><div style="margin-top:14px"><button class="btn" type="button" id="pgx">Zavrieť</button></div>');$('pgx').onclick=closeDlg;return}
   var kombo=a.mode==='kombo';
   var cands=(kombo?P.filter(function(x){return a.trigger.some(function(t){return t.sku===codeOf(x)})}):P.filter(function(x){return pmMatch(a,x)})).filter(function(x){return x.p!==null&&canSeeProd(x)&&canOrder(x.b,x.c)&&canSeePrice(x.b,x.c)});
@@ -2792,7 +2793,7 @@ function drawPromoStrip(){
     var h0='';
     var trk=[],hits=[];
     promoHits().forEach(function(o){var a=o.a,it=o.it;if(a.banner===false)return;hits.push(a);
-      var pg=promoProg(a,it);if(pg&&pg.q>0)trk.push(pg);
+      var pg=promoProg(a,it);if(pg&&pg.q>0&&PJ[a.id])trk.push(pg);
       h0+='<div class="bhc hot pj" role="button" tabindex="0" style="margin:0 0 10px;cursor:pointer"><span class="eyebrow">Akcia</span><strong>'+esc(a.name)+'</strong><div style="font-size:14px;margin-top:2px">'+esc(promoDescNovy(a))+'</div>'+(pg?promoBar(pg):'')+(it&&Object.keys(S.cart).length&&!pg&&it.msg&&it.msg!==promoDescNovy(a)?'<div style="font-size:14px;margin-top:6px;font-weight:600">V košíku: '+esc(it.msg)+'</div>':'')+'<span class="btn s" style="margin-top:4px">'+(a.mode==='kombo'?'Zobraziť produkty':'Vybrať farby a produkty')+'</span></div>'});
     if(h0){el0.innerHTML=h0;el0.hidden=false;Array.prototype.forEach.call(el0.querySelectorAll('.pj'),function(b,bi){var go=function(){var a=hits[bi];if(a.mode==='ponuka'){var t=document.querySelector('.vzw')||document.querySelector('.shop2');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}else openPromoGuide(a)};b.onclick=go;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
     drawPromoTrack(trk);
