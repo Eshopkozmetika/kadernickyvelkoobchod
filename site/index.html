@@ -361,7 +361,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <nav id="crumb" class="crumb" aria-label="Drobienková navigácia" hidden></nav>
 <h2 style="font-size:32px" id="prodh">Nakupovať podľa značky</h2>
 <div id="subtiles" class="subtiles" hidden></div>
-<div id="promostrip" hidden></div>
+<div id="promostrip" hidden></div><style>#promostrip:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}#promostrip .bhc{margin:0!important;min-width:0}@media(max-width:700px){#promostrip:not([hidden]){grid-template-columns:1fr}}</style>
 <div class="shop2"><aside class="facets" aria-label="Filtre produktov"><div class="fbar" id="fbar">
 <div class="fg" id="fbg"><button type="button" class="fgb" aria-expanded="false">Značka<b></b></button><div class="fpan" id="fbrands" role="group" aria-label="Značka" hidden></div></div>
 <div class="fg" id="fcg"><button type="button" class="fgb" aria-expanded="false">Typ produktu<b></b></button><div class="fpan" id="cats" role="group" aria-label="Zameranie" hidden></div></div>
@@ -2697,7 +2697,8 @@ function addBox(x){
 function promoHits(){
   if(!LVH||!PRM.length||!(S.mk||CATKEY||S.brand!=='Všetky')||S.q)return[];
   var vis=P.filter(function(x){return canSeeProd(x)&&mpass(x)&&(!CATKEY||FCAT.indexOf(x.c)>-1||!FCAT.length)&&(S.brand==='Všetky'||x.b===S.brand)}),pc0=promoCalc(),out=[];
-  PRM.forEach(function(a,i){var hit=a.mode==='kombo'?vis.some(function(x){return a.trigger.concat(a.reward).some(function(t){return t.sku===x.lvsku})}):vis.some(function(x){return pmMatch(a,x)});
+  var PMK={'fanola':'fan','oro therapy':'oro','tutto':'tut','nevitaly':'nev','puring':'pur','hc laboratory':'hc','olaplex':'ola','joico':'joi'}; /* akcia značky sa ukáže v menu tejto značky (aj keď sa tovar inej značky do menu dostal) */
+  PRM.forEach(function(a,i){var mk0=a.mode!=='kombo'&&S.mk&&PMK[String(a.brand||'').toLowerCase()];if(mk0&&mk0!==S.mk)return;if(a.mode==='kombo'&&S.mk&&!S.ms&&MENU.some(function(m){return m.k===S.mk&&m.subs&&m.subs.length}))return;var hit=a.mode==='kombo'?vis.some(function(x){return a.trigger.concat(a.reward).some(function(t){return t.sku===x.lvsku})}):vis.some(function(x){return pmMatch(a,x)});
     if(hit)out.push({a:a,it:pc0.items[i]})});
   return out}
 function drawPromoStrip(){
