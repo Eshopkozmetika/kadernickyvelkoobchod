@@ -284,6 +284,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 .fld input,.fld textarea{height:44px;padding:0 12px;border:1px solid #cfc5b6;border-radius:4px;font:inherit;background:#fff;width:100%}
 .fld textarea{height:84px;padding:10px 12px;resize:vertical}
 .fld .err{font-size:12px;color:var(--bad);min-height:0}
+#r-err,#l-err{display:block;color:var(--bad);font-size:14px;font-weight:600;margin:4px 0}#r-err:empty,#l-err:empty{display:none}
 .fld input.bad{border-color:var(--bad)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
 @media(max-width:560px){.f1{grid-template-columns:1fr}}
@@ -2660,7 +2661,7 @@ function accessCell(x,td,card){
   if(!seep){
     var s=document.createElement('span');s.className='pill';s.textContent=lockMsg(x.b,x.c);
     td.appendChild(s);
-    if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať salón';b.onclick=function(){openReg()};td.appendChild(b)}
+    if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať kaderníctvo';b.onclick=function(){openReg()};td.appendChild(b)}
     return;
   }
   if(x.p===null){var np=document.createElement('span');np.className='pill';np.textContent='Cena po schválení účtu';td.appendChild(np);return}
@@ -2761,7 +2762,7 @@ function redrawProducts(){
     var tr=document.createElement('tr');tr.innerHTML='<td><span class="lnk" data-open="'+x.id+'"><strong>'+esc(x.n)+'</strong></span><br><span class="pill">'+(codeLbl(x)||esc(x.c))+'</span></td><td>'+esc(x.b)+'</td><td></td><td></td>';tr.querySelector('[data-open]').onclick=function(){openProd(x.id)};
     var priceTd=tr.children[2],actTd=tr.children[3];
     var seep=canSeePrice(x.b,x.c);
-    if(!seep){priceTd.innerHTML='<span class="pill">'+esc(lockMsg(x.b,x.c))+'</span>';if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať salón';b.onclick=function(){openReg()};actTd.appendChild(b)}}
+    if(!seep){priceTd.innerHTML='<span class="pill">'+esc(lockMsg(x.b,x.c))+'</span>';if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať kaderníctvo';b.onclick=function(){openReg()};actTd.appendChild(b)}}
     else{priceTd.innerHTML=x.p===null?'<span class="pill">Cena po schválení účtu</span>':'<strong>'+fmt(x.p)+' €</strong>';
       if(!canOrder(x.b,x.c))actTd.innerHTML='<span class="pill">Objednávanie po schválení</span>';
       else if(x.p!==null)actTd.appendChild(qtyOf(x.id)?stepperEl(x.id,x.n,x.p,x.b):addBox(x))}
@@ -3345,7 +3346,7 @@ function setLevel(n){S.rep=false;S.repClient=null;S.level=n;Array.prototype.forE
 function openReg(){
   if(REG.status==='pending'){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Registrácia už prebehla</h2><p>Váš účet čaká na overenie. Po schválení sa vám zobrazí cenník.</p><button class="btn" type="button" id="dx">Zavrieť</button>');$('dx').onclick=closeDlg;return}
   var fields=[['salon','Názov salónu','text',1],['ico','IČO','text',1],['osoba','Kontaktná osoba','text',1],['email','E-mail','email',1],['tel','Telefón','tel',1],['adr','Adresa prevádzky','text',1]];
-  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Zaregistrovať salón</h2><p class="pill" style="margin:0 0 16px">Profesionálny cenník sa sprístupní po overení. Overenie robíme ručne pred každým schválením.</p><form id="rf" novalidate><div class="two">';
+  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Zaregistrovať kaderníctvo</h2><p class="pill" style="margin:0 0 16px">Profesionálny cenník sa sprístupní po overení. Overenie robíme ručne pred každým schválením.</p><form id="rf" novalidate><div class="two">';
   fields.forEach(function(f){h+='<div class="fld"><label for="r-'+f[0]+'">'+f[1]+'</label><input id="r-'+f[0]+'" type="'+f[2]+'" autocomplete="off"><span class="err" id="e-'+f[0]+'"></span></div>'});
   h+='</div><div class="fld"><label for="r-ref">Kód odporúčania (nepovinné)</label><input id="r-ref" type="text" autocomplete="off" placeholder="ak vás odporučil iný salón"></div><div class="fld"><label for="r-pozn">Poznámka (nepovinné)</label><textarea id="r-pozn"></textarea></div><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:6px"><input type="checkbox" id="r-ok" style="width:20px;height:20px;margin-top:1px"><span>Súhlasím so spracovaním údajov na účely overenia salónu.</span></label><span class="err" id="e-ok" style="font-size:12px;color:var(--bad);display:block;margin-bottom:12px"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Odoslať registráciu</button><button class="btn o" type="button" id="rx">Zrušiť</button></div></form>';
   openDlg(h);
@@ -3360,7 +3361,7 @@ function openReg(){
   };
 }
 function openLogin(){
-  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Prihlásenie</h2><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div></form><p style="margin:14px 0 0;font-size:14px"><button type="button" class="lnkb" id="lforg">Zabudli ste heslo?</button><br><button type="button" class="lnkb" id="lfirst">Prvé prihlásenie na novom webe</button></p><div class="box" style="margin-top:18px;padding:14px 16px;background:var(--bg2,#f1eadd);border-radius:6px"><strong>Ešte nemáte účet?</strong><p style="margin:4px 0 10px;font-size:14px;color:var(--mut)">Najprv sa zaregistrujte. Registrácia je bezplatná a predchádza overeniu: salón ručne overíme a až potom sa sprístupnia profesionálne ceny a objednávanie.</p><button class="btn o s" type="button" id="lreg">Zaregistrovať salón</button></div>';
+  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Prihlásenie</h2><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div></form><p style="margin:14px 0 0;font-size:14px"><button type="button" class="lnkb" id="lforg">Zabudli ste heslo?</button><br><button type="button" class="lnkb" id="lfirst">Prvé prihlásenie na novom webe</button></p><div class="box" style="margin-top:18px;padding:14px 16px;background:var(--bg2,#f1eadd);border-radius:6px"><strong>Ešte nemáte účet?</strong><p style="margin:4px 0 10px;font-size:14px;color:var(--mut)">Najprv sa zaregistrujte. Registrácia je bezplatná a predchádza overeniu: salón ručne overíme a až potom sa sprístupnia profesionálne ceny a objednávanie.</p><button class="btn o s" type="button" id="lreg">Zaregistrovať kaderníctvo</button></div>';
   openDlg(h);$('lx').onclick=closeDlg;$('lreg').onclick=function(){closeDlg();openReg()};$('lforg').onclick=function(){openPwReset(false)};$('lfirst').onclick=function(){openPwReset(true)};
   $('lf').onsubmit=function(e){
     e.preventDefault();
@@ -3582,7 +3583,7 @@ function auLogged(j,msg){auSet(j.token);return auMe().then(function(){return lvL
 function auInstall(){
   var HELP='<div class="helpbox">Potrebujete pomoc s prihlásením alebo registráciou? Zavolajte administrátorovi webu: <a href="tel:+421905884942">0905 884 942</a></div>';
   openLogin=function(){
-    openDlg('<h2 id="dlgt" style="font-size:28px;margin-bottom:4px">Vitajte späť</h2><p style="margin:0 0 18px;color:var(--mut)">Prihláste sa do veľkoobchodu a nakupujte za salónne ceny.</p><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email" autocomplete="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password" autocomplete="current-password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="submit" style="flex:1 1 160px">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div><p style="margin:12px 0 0;font-size:14px"><button type="button" class="lnkb" id="lforg">Zabudli ste heslo?</button></p></form><div class="newbox"><strong>Ešte nemáte účet?</strong><span>Registrácia salóna je bezplatná. Po schválení získate salónne ceny, uvítací bonus a ponuky pre kaderníkov.</span><button class="btn" type="button" id="lreg">Zaregistrovať salón</button></div>'+HELP);
+    openDlg('<h2 id="dlgt" style="font-size:28px;margin-bottom:4px">Vitajte späť</h2><p style="margin:0 0 18px;color:var(--mut)">Prihláste sa do veľkoobchodu a nakupujte za salónne ceny.</p><form id="lf" novalidate><div class="fld"><label for="l-e">E-mail</label><input id="l-e" type="email" autocomplete="email"><span class="err" id="l-err"></span></div><div class="fld"><label for="l-p">Heslo</label><input id="l-p" type="password" autocomplete="current-password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="submit" style="flex:1 1 160px">Prihlásiť sa</button><button class="btn o" type="button" id="lx">Zrušiť</button></div><p style="margin:12px 0 0;font-size:14px"><button type="button" class="lnkb" id="lforg">Zabudli ste heslo?</button></p></form><div class="newbox"><strong>Ešte nemáte účet?</strong><span>Registrácia salóna je bezplatná. Po schválení získate salónne ceny, uvítací bonus a ponuky pre kaderníkov.</span><button class="btn" type="button" id="lreg">Zaregistrovať kaderníctvo</button></div>'+HELP);
     $('lx').onclick=closeDlg;$('lreg').onclick=function(){closeDlg();openReg()};$('lforg').onclick=function(){openPwReset(false)};
     $('lf').onsubmit=function(e){e.preventDefault();$('l-err').textContent='';
       var em=$('l-e').value.trim(),pw=$('l-p').value;
@@ -3598,12 +3599,12 @@ function auInstall(){
   var REG_LOOK=false,REG_ADR=false; /* zapnúť po nasadení Lovaré: hľadanie firmy podľa IČO/názvu a uloženie adries */
   openReg=function(){
     function fld(id,label,type,ac,extra){return '<div class="fld"><label for="r-'+id+'">'+label+'</label><input id="r-'+id+'" type="'+type+'" autocomplete="'+(ac||'off')+'"'+(extra||'')+'></div>'}
-    var h='<h2 id="dlgt" style="font-size:28px;margin-bottom:4px">Zaregistrovať salón</h2><p class="pill" style="margin:0 0 14px">Registrácia je bezplatná. Po overení e-mailu vašu žiadosť posúdime a po schválení uvidíte salónne ceny.</p><form id="rf" novalidate>';
-    h+='<h3 class="regh"><span>1</span> Salón</h3>';
+    var h='<h2 id="dlgt" style="font-size:28px;margin-bottom:4px">Zaregistrovať kaderníctvo</h2><p class="pill" style="margin:0 0 14px">Registrácia je bezplatná. Po overení e-mailu vašu žiadosť posúdime a po schválení uvidíte salónne ceny.</p><form id="rf" novalidate>';
+    h+='<h3 class="regh"><span>1</span> Kaderníctvo</h3>';
     h+=fld('companyId','IČO (osem číslic)','text','off',' inputmode="numeric"');
     h+='<div id="r-look" class="lkres" hidden></div>';
     h+='<p class="regnote">Nemáte ešte IČO? Zadajte <strong>88888888</strong> a vyplňte ostatné údaje. Pomôžeme vám s úpravou údajov, prípadne nám zavolajte: <a href="tel:+421905884942">0905 884 942</a>.</p>';
-    h+=fld('companyName','Názov salónu alebo firmy','text','organization');
+    h+=fld('companyName','Názov kaderníctva alebo firmy','text','organization');
     h+=fld('vatNumber','IČ DPH (nepovinné)','text','off');
     if(REG_ADR)h+=fld('street','Ulica a číslo','text','street-address')+'<div class="rg2">'+fld('zip','PSČ','text','postal-code')+fld('city','Mesto','text','address-level2')+'</div>'+fld('deliveryAddress','Doručovacia adresa (ak je iná)','text','off');
     h+='<h3 class="regh"><span>2</span> Kontaktná osoba</h3><div class="rg2">'+fld('firstName','Meno','text','given-name')+fld('lastName','Priezvisko','text','family-name')+'</div>'+fld('phone','Telefón','tel','tel');
