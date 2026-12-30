@@ -1746,6 +1746,13 @@ function pmMatch(a,x){return a.mode!=='kombo'&&!!x&&!!a.brand&&String(a.brand).t
 function pmFreeCount(a,prices){
   if(a.mode==='hodnota'){var s=prices.filter(function(c){return c>0}).sort(function(x,y){return x-y}),v=s.reduce(function(m,c){return m+c},0),f=0,k=0;for(var i=0;i<s.length;i++){var nf=f+s[i];if(nf<=Math.floor((v-nf+1e-9)/a.buy)*a.free+1e-9){f=nf;k++}else break}return k}
   var q=prices.length,b=0;for(var f2=1;f2<=q;f2++)if(f2<=Math.floor((q-f2)/a.buy)*a.free)b=f2;return b}
+function pmPool(a,x){return !!x&&!!a.pool&&a.pool.some(function(p){return String(p.brand).toLowerCase()===String(x.lvb||'').toLowerCase()&&(!p.categories.length||p.categories.some(function(c){return String(c).toLowerCase()===String(x.lvc||'').toLowerCase()}))})}
+function poolTxt(a){return a.pool.map(function(p){return p.brand+(p.categories&&p.categories.length?' ('+p.categories.join(', ')+')':'')}).join(', ')}
+/* zadarmo z poolu: kusy od najlacnejšieho, kým platí strop (kusy: ⌊zaplatené kusy nákupu / buy⌋·free, hodnota: ⌊zaplatená hodnota / buy⌋·free) */
+function zadPool(a,trig,kusy){var hod=a.mode==='hodnota',Q=trig.length,V=trig.reduce(function(m,c){return m+c},0),F=0,Ft=0,kt=0,n=0,fv=0;
+  kusy.slice().sort(function(x,y){return x.c-y.c}).forEach(function(k){if(hod&&!(k.c>0))return;var nF=F+k.c,nFt=Ft+(k.t?k.c:0),nkt=kt+(k.t?1:0),cap=hod?Math.floor((V-nFt+1e-9)/a.buy)*a.free:Math.floor((Q-nkt)/a.buy)*a.free;
+    if((hod?nF:n+1)<=cap+(hod?1e-9:0)){n++;F=nF;Ft=nFt;kt=nkt;fv+=k.c}});
+  return {n:n,fv:Math.round(fv*100)/100,cap:hod?Math.floor((V-Ft+1e-9)/a.buy)*a.free:Math.floor((Q-kt)/a.buy)*a.free,V:V,Q:Q}}
 function prKey(a){return String(a.brand||'').toLowerCase()+'|'+(a.categories||[]).map(function(c){return String(c).toLowerCase()}).sort().join(',')}
 function prNames(a){return a.reward.map(function(t){return (t.qty>1?t.qty+'× ':'')+(PNAM[t.sku]||t.sku)}).join(' + ')}
 function prWhat(a){var p=[];if(a.free>0)p.push(a.free+' ks zadarmo');if(a.reward.length)p.push(a.vyber?'jeden z produktov na výber ('+a.reward.map(function(t){return (t.qty>1?t.qty+'× ':'')+(PNAM[t.sku]||t.sku)}).join(' / ')+') zadarmo':prNames(a)+' zadarmo');return p.join(' a ')}
@@ -1766,7 +1773,7 @@ function promoCalc(){
         ps=[];lines.forEach(function(o){if(pmMatch(a,o.x))for(var q=0;q<o.l.qty;q++)ps.push(o.l.unit||0)});ps.sort(function(x,y){return x-y});
       var Q=ps.length,act=null;grp.forEach(function(g){if(Q>=g.buy&&(!act||g.buy>=act.buy))act=g});
       var nxt=grp.filter(function(g){return g.buy>Q&&(!act||g.buy>act.buy)}).sort(function(x,y){return x.buy-y.buy})[0];
-      if(act===a){var ff=Math.min(a.free,Math.max(0,Q-a.buy)),fvv=0;for(var j2=0;j2<ff;j2++)fvv+=ps[j2];
+      if(act===a){var ff=Math.min(a.free,Math.max(0,Q-a.buy)),fvv=0;if(a.pool&&a.pool.length){var pp=[];lines.forEach(function(o){if(pmMatch(a,o.x)||pmPool(a,o.x))for(var q=0;q<o.l.qty;q++)pp.push(o.l.unit||0)});pp.sort(function(x,y){return x-y});ff=Math.min(ff,pp.length);for(var j3=0;j3<ff;j3++)fvv+=pp[j3]}else for(var j2=0;j2<ff;j2++)fvv+=ps[j2];
         st.k=ff;st.fv=Math.round(fvv*100)/100;res.free+=st.fv;st.ok=true;if(a.vyber&&a.reward.length>1)st.vyber=a;st.rew=a.vyber?a.reward.filter(function(t){return S.pvol[a.id]===t.sku}):a.reward;
         st.msg='Máte nárok: '+prWhat(a)+'.'+(a.free>ff?' Pridajte ešte '+(a.free-ff)+' ks a budú tiež zadarmo.':'')+(nxt?' Nakúpte ešte '+(nxt.buy-Q)+' ks a získate: '+prWhat(nxt)+'.':'')}
       else if(act&&act.buy>a.buy)st.msg='';
@@ -1778,6 +1785,15 @@ function promoCalc(){
       var chyba=a.trigger.filter(function(t){return (m[t.sku]||0)<t.qty}).map(function(t){return 'ešte '+(t.qty-(m[t.sku]||0))+'× '+(PNAM[t.sku]||t.sku)});
       if(krat>=1){st.ok=true;st.msg='Zadarmo dostanete: '+a.reward.map(function(t){return (t.qty*krat)+'× '+(PNAM[t.sku]||t.sku)}).join(', ')+'.'}
       else st.msg=promoDescNovy(a)+' Chýba vám: '+chyba.join(', ')+'.';
+      res.items.push(st);return}
+    if(a.pool&&a.pool.length&&(a.mode==='kusy'||a.mode==='hodnota')){
+      var trg=[],pk=[];lines.forEach(function(o){var t=pmMatch(a,o.x),pl=t||pmPool(a,o.x);for(var q=0;q<o.l.qty;q++){if(t)trg.push(o.l.unit||0);if(pl)pk.push({c:o.l.unit||0,t:t})}});
+      var zp=zadPool(a,trg,pk);st.k=zp.n;st.fv=zp.fv;res.free+=zp.fv;st.ok=zp.n>0;
+      var hod=a.mode==='hodnota',kde=' Zadarmo si môžete vybrať produkty z: '+poolTxt(a)+'.';
+      if(!trg.length)st.msg=promoDescNovy(a)+kde;
+      else if(zp.cap<=0)st.msg=(hod?'Nakúpte ešte za '+fmt(Math.max(0,a.buy-zp.V))+' €':'Nakúpte ešte '+Math.max(0,a.buy-zp.Q)+' ks')+' a získate tovar zadarmo.'+kde;
+      else if(hod)st.msg='Zadarmo: '+zp.n+' ks za '+fmt(zp.fv)+' €. Môžete si vybrať ešte tovar do '+fmt(Math.max(0,zp.cap-zp.fv))+' €.'+kde;
+      else st.msg='Zadarmo: '+zp.n+' ks. Môžete si vybrať ešte '+Math.max(0,zp.cap-zp.n)+' ks.'+kde;
       res.items.push(st);return}
     var elig=lines.filter(function(o){return pmMatch(a,o.x)}),prices=[];
     elig.forEach(function(o){for(var i=0;i<o.l.qty;i++)prices.push(o.l.unit||0)});
