@@ -1711,8 +1711,8 @@ var PX={"k008005":{"code":"008005","ean":"8033064402253","desc":"HYPERKROM bezox
 var PALL=P; P=P.filter(function(x){return x.s==null||x.s>0});
 var IMG='https://www.kadernickyvelkoobchod.sk/image/cache/catalog/'; /* fotky zatiaľ z pôvodného e-shopu (odkaz), na ostrom webe pôjdu z Lovare */
 function heroPrd(){return PALL.filter(function(y){return y.id==='k019010'&&y.lvim&&y.im})[0]||null}
-function heroIm(){var x=heroPrd();return x?x.im:IM_PROMO}
-function heroAlt(){var x=heroPrd();return x?x.n:'Tutto Color'} /* hlavný obrázok: HC Laboratory INSTANT (fotka z Lovaré), kým nie je dostupná, ostáva pôvodný */
+function heroIm(){var x=heroPrd();return x?x.im:''}
+function heroAlt(){var x=heroPrd();return x?x.n:''} /* hlavný obrázok: HC Laboratory INSTANT (fotka z Lovaré), kým nie je dostupná, ostáva pôvodný */
 var IM_PROMO='feed/tuttocolor-500x500-product_list.jpg',IM_FRUITY='feed/FRUITYcOLORtutto-500x500-product_list.jpg';
 var PHC=[[/zelen|green/i,'#4f9a52'],[/fial|violet|purple/i,'#7b4fa0'],[/žlt|yellow/i,'#e8c53a'],[/červen|red/i,'#c0392b'],[/modr|blue/i,'#3a6fc0'],[/oranž|orange/i,'#e8832a'],[/ružov|pink/i,'#e08ab0'],[/čiern|black/i,'#2b2b2b'],[/bielu|white/i,'#f2f0ea'],[/hnedá|brown|chocolate/i,'#7a4a2b'],[/silver|strieb/i,'#a9aeb4']];
 function phHtml(alt){var c=null;PHC.forEach(function(p){if(!c&&p[0].test(alt||''))c=p[1]});
