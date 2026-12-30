@@ -1824,13 +1824,12 @@ function promoCalc(){
 function promoPanel(){
   if(!PRM.length)return '';var pc=promoCalc();
   return '<div class="bonus'+(pc.items.some(function(i){return i.ok})?' ok':'')+'"><strong>Akcie</strong>'+pc.items.filter(function(i){return i.msg}).map(function(i){return '<div style="margin-top:8px;font-size:14px"><strong>'+esc(i.a.name)+'</strong><br>'+esc(i.msg)+(i.vyber?pvolHtml(i.vyber):'')+(i.ponuka?tixHtml(i.ponuka):'')+'</div>'}).join('')+'</div>'}
-function tixHtml(a){var h='<div style="margin-top:8px">';
-  S.tix.forEach(function(t,ti){if(t.id!==a.id)return;h+='<div style="padding:6px 8px;border:0.5px solid var(--border);border-radius:8px;margin-top:6px">Vložená akcia: '+Object.keys(t.items).map(function(k){return t.items[k]+'× '+esc(t.names[k]||k)}).join(', ')+' — zadarmo <button type="button" class="btn s" data-tixdel="'+ti+'" style="margin-left:6px">Odobrať</button></div>'});
+function tixV(a){var v=0;Object.keys(S.cart).forEach(function(k){var l=S.cart[k],x=l.meta?null:prod(k);if(pmMatch(a,x))v+=l.qty*(l.unit||0)});return v}
+function tixChyba(){var er=[];PRM.forEach(function(a){if(a.mode!=='ponuka')return;var v=tixV(a),k=0;S.tix.forEach(function(t){if(t.id!==a.id)return;k++;if(v+1e-9<a.buy*k)er.push('Akcia „'+a.name+'“ (č. '+k+') nie je splnená: nakúpte ešte za '+fmt(a.buy*k-v)+' € alebo akciu odoberte.')})});return er}
+function tixHtml(a){var h='<div style="margin-top:8px">',v0=tixV(a),k0=0;
+  S.tix.forEach(function(t,ti){if(t.id!==a.id)return;k0++;var chyba=v0+1e-9<a.buy*k0;h+='<div style="padding:6px 8px;border:0.5px solid '+(chyba?'#a32d2d':'var(--border)')+';border-radius:8px;margin-top:6px">'+(chyba?'<strong style="color:#a32d2d">Podmienka nie je splnená — nakúpte ešte za '+fmt(a.buy*k0-v0)+' € ('+esc(a.brand)+') alebo akciu odoberte.</strong><br>':'')+'Vložená akcia: '+Object.keys(t.items).map(function(k){return t.items[k]+'× '+esc(t.names[k]||k)}).join(', ')+' — zadarmo <button type="button" class="btn s" data-tixdel="'+ti+'" style="margin-left:6px">Odobrať</button></div>'});
   return h+'<button type="button" class="btn g s" data-tixadd="'+esc(a.id)+'" style="margin-top:8px">Vložiť akciu do košíka</button></div>'}
-function tixPrune(){var ch=false;PRM.forEach(function(a){if(a.mode!=='ponuka')return;var Vp=0;Object.keys(S.cart).forEach(function(k){var l=S.cart[k],x=l.meta?null:prod(k);if(pmMatch(a,x))Vp+=l.qty*(l.unit||0)});var nar=Math.floor((Vp+1e-9)/a.buy);
-    for(var i=S.tix.length-1;i>=0;i--){if(S.tix[i].id===a.id&&S.tix.filter(function(t){return t.id===a.id}).length>nar){S.tix.splice(i,1);ch=true}}});
-  S.tix=S.tix.filter(function(t){return PRM.some(function(a){return a.id===t.id&&a.mode==='ponuka'})});
-  if(ch)toast('Akcia bola odobraná z košíka — hodnota nákupu už nedosahuje hranicu.')}
+function tixPrune(){S.tix=S.tix.filter(function(t){return PRM.some(function(a){return a.id===t.id&&a.mode==='ponuka'})})}
 function tixPicker(a){var Vp=0;Object.keys(S.cart).forEach(function(k){var l=S.cart[k],x=l.meta?null:prod(k);if(pmMatch(a,x))Vp+=l.qty*(l.unit||0)});
   var nar=Math.floor((Vp+1e-9)/a.buy),pou=S.tix.filter(function(t){return t.id===a.id}).length;
   if(nar<=pou){toast('Akciu je možné vložiť pri nákupe od '+fmt(a.buy*(pou+1))+' € v '+a.brand+'.');return}
@@ -2042,6 +2041,7 @@ function ordBody(){
   var pay=ordPay();if(!pay)er.push('Zvoľte spôsob platby.');
   [['o-firm','Vyplňte názov salónu alebo firmy.'],['o-ico','Vyplňte IČO.'],['o-os','Vyplňte kontaktnú osobu.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte fakturačnú adresu.']].forEach(function(f){if(!v(f[0]))er.push(f[1])});
   promoCalc().items.forEach(function(i){if(i.vyber&&!S.pvol[i.vyber.id])er.push('Vyberte produkt zadarmo k akcii „'+i.vyber.name+'“.')});
+  tixChyba().forEach(function(m){er.push(m)});
   if(S.tgift&&!tierState().reached)er.push('Vybraný darček zatiaľ nie je možné pridať — hodnota tovaru nedosahuje hranicu. Odoberte darček.');
   if(S.dlv==='kurier'&&v('o-fa')&&!/,?\s*\d{3}\s?\d{2}\s+\S/.test(v('o-fa')))er.push('Fakturačnú adresu zadajte vo tvare: ulica a číslo, PSČ mesto (kuriér doručuje na ňu).');
   if(er.length)return{er:er};
