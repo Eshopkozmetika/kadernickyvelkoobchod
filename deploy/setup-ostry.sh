@@ -17,10 +17,26 @@ docker inspect "$PROXY_CONTAINER" >/dev/null 2>&1 || { echo "Caddy kontajner $PR
 docker network inspect "$NETWORK" >/dev/null 2>&1 || { echo "Docker sieť $NETWORK neexistuje." >&2; exit 1; }
 if grep -Eq "(^|[ ,])($DOMAIN|$WWW)([ ,{]|$)" "$CADDYFILE"; then echo "$DOMAIN alebo $WWW už má Caddy konfiguráciu; nič nemením." >&2; exit 1; fi
 if docker inspect "$WEB_CONTAINER" >/dev/null 2>&1; then echo "Kontajner $WEB_CONTAINER už existuje; nič nemením." >&2; exit 1; fi
-mkdir -p "$WEB_ROOT"
+mkdir -p "$WEB_ROOT" /opt/kvo
+# Staré adresy (napr. /olaplex-no-3-hair-perfector-kura-pre-starost-100ml) sa trvalo (301) presmerujú na nový web: /#/stary/<adresa>.
+# Web podľa nich nájde produkt alebo značku. Existujúce súbory (index.html, obrázky, robots.txt, sitemap.xml) sa podávajú normálne.
+cat > /opt/kvo/nginx-kvo.conf <<'NGINX'
+server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+  absolute_redirect off;
+  location = / { try_files /index.html =404; }
+  location ~* \.(png|jpe?g|webp|gif|svg|ico|css|js|map|txt|xml|woff2?|json)$ { try_files $uri =404; }
+  location / { try_files $uri $uri/ @stare; }
+  location @stare { return 301 /#/stary$uri; }
+}
+NGINX
 echo '<!doctype html><meta charset="utf-8"><title>Kadernícky veľkoobchod</title>Čoskoro.' > "$WEB_ROOT/index.html"
 docker run -d --name "$WEB_CONTAINER" --restart unless-stopped --network "$NETWORK" \
-  --mount "type=bind,src=$WEB_ROOT,dst=/usr/share/nginx/html,readonly" nginx:1.27-alpine >/dev/null
+  --mount "type=bind,src=$WEB_ROOT,dst=/usr/share/nginx/html,readonly" \
+  --mount "type=bind,src=/opt/kvo/nginx-kvo.conf,dst=/etc/nginx/conf.d/default.conf,readonly" nginx:1.27-alpine >/dev/null
 BACKUP="${CADDYFILE}.bak.kvo-ostry.$(date +%Y%m%d%H%M%S)"
 cp -a "$CADDYFILE" "$BACKUP"
 cat >> "$CADDYFILE" <<CADDY

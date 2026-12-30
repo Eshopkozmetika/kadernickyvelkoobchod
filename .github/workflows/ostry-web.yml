@@ -64,6 +64,8 @@ jobs:
           cmp zivy.html site/index.html || { echo 'Na ostrom webe beží iná verzia než nasadená.'; exit 1; }
           curl -fsSI --max-time 30 https://kadernickyvelkoobchod.sk/ | grep -qi '^location: https://www.kadernickyvelkoobchod.sk' || { echo 'Adresa bez www sa nepresmerúva na www.'; exit 1; }
           echo "Ostrý web zodpovedá nasadenej verzii."
+          # presmerovanie starých adries (nginx v kontajneri kvo-live); ak chýba, len upozornenie
+          curl -sI --max-time 30 https://www.kadernickyvelkoobchod.sk/olaplex-test-stara-adresa | grep -qi '^location: /#/stary/' && echo "Presmerovanie starých adries funguje." || echo "::warning::Stará adresa sa nepresmerúva na /#/stary/ — na serveri spusti deploy/server/pridat-presmerovanie.sh"
       - name: Zhrnutie
         if: always()
         run: |
