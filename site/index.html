@@ -475,7 +475,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 <section id="s-prod"><div class="wrap" id="prodv" style="padding-bottom:48px"></div></section>
 <section id="s-cart"><div class="wrap" style="padding-bottom:48px">
 <h2 class="h1" style="margin:24px 0 4px">Košík a objednávka</h2><p class="pill" style="margin:0 0 16px"><span id="ord-note">Ukážka – nič sa naozaj neodošle. Ceny dopravy a poplatkov doplní administrácia.</span></p>
-<div id="cartempty" hidden><p>Košík je prázdny.</p><button class="btn" type="button" id="cartback">Pokračovať v nákupe</button></div>
+<div id="cartstate"></div><div id="cartempty" hidden><p>Košík je prázdny.</p><button class="btn" type="button" id="cartback">Pokračovať v nákupe</button></div>
 <div id="cartwrap" class="ck"><div class="ckmain">
 <div class="box"><h2 class="ckh">1. Váš košík</h2><div class="cartp" id="cartp" style="max-height:none;padding:0"></div><button class="btn o s" type="button" id="cartback2" style="margin-top:12px">← Pokračovať v nákupe</button></div>
 <div class="box" id="upsell" hidden><h2 class="ckh">Odporúčame k vašej objednávke</h2><p class="pill" id="upwhy" style="margin:0 0 12px"></p><div class="ups" id="upgrid"></div></div>
@@ -2081,6 +2081,7 @@ function ordBody(){
     else if(l.meta||!x||!x.lvsku)er.push('Položku „'+l.name+'“ zatiaľ nie je možné objednať online. Odoberte ju z košíka alebo nás kontaktujte.');
     else items.push({sku:x.lvsku,quantity:l.qty})});
   {var mg={};items=items.filter(function(i){if(mg[i.sku]){mg[i.sku].quantity+=i.quantity;return false}mg[i.sku]=i;return true})} /* rovnaký produkt z karty aj z tabuľky odtieňov sa spojí */
+  if(typeof LVH!=='undefined'&&LVH&&S.level<2)er.unshift(S.level===1?'Váš účet ešte nie je schválený. Objednávku môžete odoslať až po schválení, ozveme sa vám e-mailom.':'Na odoslanie objednávky sa najprv prihláste. Objednávať môžu len schválení kaderníci.');
   if(S.coupon||S.bonus)er.push('Kupóny, uvítací bonus a darčeky pripravujeme. Pre túto objednávku ich odoberte z košíka.');
   if(S.rep&&!RP.tok)er.push('Objednávku za klienta zatiaľ zadáte cez svojho obchodného zástupcu.');
   if(RP.tok&&!S.repClient)er.push('Vyberte klienta, pre ktorého objednávku zadávate.');
@@ -2117,13 +2118,14 @@ function realOrder(c){
   }).catch(function(){done();$('oerr').textContent='Spojenie so serverom zlyhalo. Skúste to prosím znova.'});
 }
 function ordThanks(id,num){
-  var show=function(n,msg){openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:8px">Ďakujeme za objednávku</h2><p style="font-size:17px">Číslo objednávky: <strong>'+esc(n||'')+'</strong></p><p>'+esc(msg)+'</p><button class="btn g" type="button" id="ox">Pokračovať v nákupe</button>');$('ox').onclick=closeDlg};
+  var show=function(n,msg){if(typeof CUR!=='undefined'&&CUR==='cart')go('shop'); /* po objednávke nezostane za oknom prázdny košík */openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:8px">Ďakujeme za objednávku</h2><p style="font-size:17px">Číslo objednávky: <strong>'+esc(n||'')+'</strong></p><p>'+esc(msg)+'</p><button class="btn g" type="button" id="ox">Zavrieť</button>');$('ox').onclick=closeDlg};
   if(num)return show(num,'Potvrdenie sme vám poslali e-mailom. O stave objednávky vás budeme informovať.');
   if(!id)return;
   fetch('https://lovare.sk/api/site-content/kadernickyvelkoobchod/order?order='+encodeURIComponent(id),{cache:'no-store'}).then(function(x){return x.json()}).then(function(j){
     if(j&&j.number)show(j.number,j.failed?'Platba kartou sa nepodarila. Objednávku môžeme dokončiť inou platbou, napíšte nám.':'Potvrdenie sme vám poslali e-mailom. O stave objednávky vás budeme informovať.')}).catch(function(){});
 }
 function cartUI(){
+  {var cs=$('cartstate');if(cs)cs.innerHTML=(typeof LVH!=='undefined'&&LVH&&S.level<2)?(S.level===1?'<div class="banner w"><strong>Váš účet ešte nie je schválený.</strong> Objednávku môžete odoslať až po schválení. Registračné údaje kontrolujeme ručne a po schválení vám pošleme e-mail.</div>':'<div class="banner w"><strong>Na objednanie sa musíte prihlásiť.</strong> Objednávať môžu schválení kaderníci. Ak ešte nemáte účet, zaregistrujte sa a po schválení vám prístup otvoríme.</div>'):''}
   repCartUI();
   var c=cartTotals();
   $('cn').textContent=c.n;$('ct').textContent=fmt(c.t);$('dn').textContent=c.n+' ks';$('dt').textContent=fmt(c.t)+' €';
