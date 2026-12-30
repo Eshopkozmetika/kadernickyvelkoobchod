@@ -1748,7 +1748,7 @@ function pmFreeCount(a,prices){
   var q=prices.length,b=0;for(var f2=1;f2<=q;f2++)if(f2<=Math.floor((q-f2)/a.buy)*a.free)b=f2;return b}
 function prKey(a){return String(a.brand||'').toLowerCase()+'|'+(a.categories||[]).map(function(c){return String(c).toLowerCase()}).sort().join(',')}
 function prNames(a){return a.reward.map(function(t){return (t.qty>1?t.qty+'× ':'')+(PNAM[t.sku]||t.sku)}).join(' + ')}
-function prWhat(a){var p=[];if(a.free>0)p.push(a.free+' ks zadarmo');if(a.reward.length)p.push(prNames(a)+' zadarmo');return p.join(' a ')}
+function prWhat(a){var p=[];if(a.free>0)p.push(a.free+' ks zadarmo');if(a.reward.length)p.push(a.vyber?'jeden z produktov na výber ('+a.reward.map(function(t){return (t.qty>1?t.qty+'× ':'')+(PNAM[t.sku]||t.sku)}).join(' / ')+') zadarmo':prNames(a)+' zadarmo');return p.join(' a ')}
 function promoDescNovy(a){
   if(a.mode==='prah')return 'Od '+a.buy+' ks produktov '+a.brand+(a.categories&&a.categories.length?' ('+a.categories.join(', ')+')':'')+' dostanete '+prWhat(a)+'.';
   if(a.mode==='kombo')return 'Keď máte v košíku '+a.trigger.map(function(t){return t.qty+'× '+(PNAM[t.sku]||t.sku)}).join(' + ')+', dostanete zadarmo '+a.reward.map(function(t){return t.qty+'× '+(PNAM[t.sku]||t.sku)}).join(' + ')+'.';
@@ -1767,7 +1767,7 @@ function promoCalc(){
       var Q=ps.length,act=null;grp.forEach(function(g){if(Q>=g.buy&&(!act||g.buy>=act.buy))act=g});
       var nxt=grp.filter(function(g){return g.buy>Q&&(!act||g.buy>act.buy)}).sort(function(x,y){return x.buy-y.buy})[0];
       if(act===a){var ff=Math.min(a.free,Math.max(0,Q-a.buy)),fvv=0;for(var j2=0;j2<ff;j2++)fvv+=ps[j2];
-        st.k=ff;st.fv=Math.round(fvv*100)/100;res.free+=st.fv;st.ok=true;
+        st.k=ff;st.fv=Math.round(fvv*100)/100;res.free+=st.fv;st.ok=true;if(a.vyber&&a.reward.length>1)st.vyber=a;
         st.msg='Máte nárok: '+prWhat(a)+'.'+(a.free>ff?' Pridajte ešte '+(a.free-ff)+' ks a budú tiež zadarmo.':'')+(nxt?' Nakúpte ešte '+(nxt.buy-Q)+' ks a získate: '+prWhat(nxt)+'.':'')}
       else if(act&&act.buy>a.buy)st.msg='';
       else st.msg=Q?'Máte '+Q+' ks. Nakúpte ešte '+(a.buy-Q)+' ks a dostanete '+prWhat(a)+'.':promoDescNovy(a);
@@ -1802,7 +1802,8 @@ function promoCalc(){
   res.free=Math.round(res.free*100)/100;return res}
 function promoPanel(){
   if(!PRM.length)return '';var pc=promoCalc();
-  return '<div class="bonus'+(pc.items.some(function(i){return i.ok})?' ok':'')+'"><strong>Akcie</strong>'+pc.items.filter(function(i){return i.msg}).map(function(i){return '<div style="margin-top:8px;font-size:14px"><strong>'+esc(i.a.name)+'</strong><br>'+esc(i.msg)+'</div>'}).join('')+'</div>'}
+  return '<div class="bonus'+(pc.items.some(function(i){return i.ok})?' ok':'')+'"><strong>Akcie</strong>'+pc.items.filter(function(i){return i.msg}).map(function(i){return '<div style="margin-top:8px;font-size:14px"><strong>'+esc(i.a.name)+'</strong><br>'+esc(i.msg)+(i.vyber?pvolHtml(i.vyber):'')+'</div>'}).join('')+'</div>'}
+function pvolHtml(a){return '<div style="margin-top:6px">'+a.reward.map(function(t){var sel=S.pvol[a.id]===t.sku;return '<label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="radio" name="pv-'+esc(a.id)+'" data-pid="'+esc(a.id)+'" value="'+esc(t.sku)+'"'+(sel?' checked':'')+'> <span>'+(t.qty>1?t.qty+'× ':'')+esc(PNAM[t.sku]||t.sku)+' — zadarmo</span></label>'}).join('')+(S.pvol[a.id]?'':'<div class="bad" style="margin-top:6px;font-size:13px">Vyberte jeden produkt zadarmo.</div>')+'</div>'}
 function cartTotals(){var n=0,t=0;Object.keys(S.cart).forEach(function(k){var l=S.cart[k];n+=l.qty;t+=l.qty*(l.unit||0)});var pf=promoCalc().free;return{n:n,t:Math.max(0,Math.round((t-pf)*100)/100),pf:pf}}
 function setLine(id,name,unit,qty,detail,meta){
   if(qty>0)S.cart[id]={name:name,unit:unit,qty:qty,detail:detail||'',meta:meta||(S.cart[id]&&S.cart[id].meta)||null};else delete S.cart[id];
@@ -1870,7 +1871,7 @@ function orderPreview(){
 }
 var GTT=/(^|\.)kadernickyvelkoobchod\.sk$/.test(location.hostname)?[]:[{from:100,opts:['k031102','k031029','k010094']}],GT={name:'Darček k objednávke'}; /* hranica 100 € je ukážka, nastavuje admin */
 var COUPONS=[{code:'UKAZKA10',type:'pct',val:10,min:100,combo:false,on:true},{code:'DOPRAVA0',type:'ship',val:0,min:0,combo:true,on:true}]; /* kupóny a hodnoty sú ukážka */
-S.coupon=null;S.tgift=null;S.ok=false;S.used={};S.cpbad='';var FREESHIP=79,SHIPFEE=4.99; /* doprava zdarma od 79 €, inak 4,99 €; hodnoty upravuje administrácia */
+S.coupon=null;S.tgift=null;S.pvol={};S.ok=false;S.used={};S.cpbad='';var FREESHIP=79,SHIPFEE=4.99; /* doprava zdarma od 79 €, inak 4,99 €; hodnoty upravuje administrácia */
 function shipCost(goods,cc){if(S.dlv==='osobne'||(cc&&cc.ship))return 0;if(FREESHIP!=null&&goods>=FREESHIP)return 0;return SHIPFEE||0}
 function syncFree(){[].forEach.call(document.querySelectorAll('.fsv'),function(e){e.textContent=FREESHIP==null?'—':fmt(FREESHIP).replace(/,00$/,'')})}
 function shipTxt(v){return v>0?fmt(v)+' €':'zadarmo'}
@@ -1993,6 +1994,7 @@ function ordBody(){
   if(S.dlv==='packeta')er.push('Výdajné miesta Packeta pripravujeme. Zvoľte kuriéra alebo osobný odber.');
   var pay=ordPay();if(!pay)er.push('Zvoľte spôsob platby.');
   [['o-firm','Vyplňte názov salónu alebo firmy.'],['o-ico','Vyplňte IČO.'],['o-os','Vyplňte kontaktnú osobu.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte fakturačnú adresu.']].forEach(function(f){if(!v(f[0]))er.push(f[1])});
+  promoCalc().items.forEach(function(i){if(i.vyber&&!S.pvol[i.vyber.id])er.push('Vyberte produkt zadarmo k akcii „'+i.vyber.name+'“.')});
   if(S.tgift&&!tierState().reached)er.push('Vybraný darček zatiaľ nie je možné pridať — hodnota tovaru nedosahuje hranicu. Odoberte darček.');
   if(S.dlv==='kurier'&&v('o-fa')&&!/,?\s*\d{3}\s?\d{2}\s+\S/.test(v('o-fa')))er.push('Fakturačnú adresu zadajte vo tvare: ulica a číslo, PSČ mesto (kuriér doručuje na ňu).');
   if(er.length)return{er:er};
@@ -2001,6 +2003,7 @@ function ordBody(){
     customer:{name:v('o-os'),email:v('o-em'),phone:v('o-tel'),companyName:v('o-firm'),companyId:v('o-ico'),address:fa,street:st,zip:zip,city:city,country:'SK'}};
   if(S.dlv==='kurier')b.shippingAddress={street:st,houseNumber:'',city:city,zip:zip.replace(/\s/g,''),country:'SK'};
   if(S.tgift&&tierState().reached)b.giftSku=S.tgift;
+  var pvb={};promoCalc().items.forEach(function(i){if(i.vyber&&S.pvol[i.vyber.id])pvb[i.vyber.id]=S.pvol[i.vyber.id]});if(Object.keys(pvb).length)b.promoVolby=pvb;
   if(RP.tok&&S.repClient){b.repToken=RP.tok;b.repCustomerId=S.repClient}else if(AU.tok)b.accessToken=AU.tok;
   return{b:b};
 }
@@ -2045,6 +2048,8 @@ function cartUI(){
     h+='<div class="cln"><div class="thumb">'+(bun?imgTag(IM_PROMO,'Akcia'):imgTag((prod(k)||{}).im,l.name))+'</div><div><strong>'+esc(l.name)+'</strong>'+(l.detail?'<span class="pill">'+esc(l.detail)+'</span>':'')+(!bun&&l.unit?'<span class="pill">'+fmt(l.unit)+' € / ks s DPH'+(codeOf(prod(k))?' · kód '+esc(codeOf(prod(k))):'')+'</span>':'')+'</div><div class="qc" data-q="'+esc(k)+'">'+(bun?'1 balík':'')+'</div><div style="white-space:nowrap"><strong>'+fmt(l.qty*(l.unit||0))+' €</strong></div><button type="button" class="btn o s" data-rm="'+esc(k)+'" style="height:32px;padding:0 10px">Odobrať</button></div>'});
   $('cartp').innerHTML=h+(bs?bonusPanel(bs):'')+promoPanel()+tierPanel()+'<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">'+orderPreview()+'</div>';
   var _ts=tierState();if(!_ts.open||(S.tgift&&_ts.opts.indexOf(S.tgift)<0))S.tgift=null;
+  var _pc=promoCalc(),_akt={};_pc.items.forEach(function(i){if(i.vyber)_akt[i.vyber.id]=1});Object.keys(S.pvol).forEach(function(k){if(!_akt[k])delete S.pvol[k]});
+  Array.prototype.forEach.call($('cartp').querySelectorAll('input[data-pid]'),function(r){r.onchange=function(){S.pvol[r.getAttribute('data-pid')]=r.value;cartUI()}});
   Array.prototype.forEach.call($('cartp').querySelectorAll('input[name=tg]'),function(r){r.onchange=function(){S.tgift=r.value;cartUI()}});
   Array.prototype.forEach.call($('cartp').querySelectorAll('[data-q]'),function(d){var k=d.getAttribute('data-q'),l=S.cart[k];if(!(l.meta&&l.meta.kind==='bundle'))d.appendChild(stepperEl(k,l.name,l.unit,l.detail,true))});
   Array.prototype.forEach.call($('cartp').querySelectorAll('input[name=wb]'),function(r){r.onchange=function(){S.bonus=r.value;cartUI()}});
