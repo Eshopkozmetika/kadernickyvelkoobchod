@@ -2606,7 +2606,7 @@ function drawPromoStrip(){
 function redrawProducts(){
   cats();facets();drawCathead();drawMenu();drawPromoStrip();
   var bh=$('brandhint');bh.innerHTML='';
-  if(S.brand==='Tutto Farby'&&canOrder('Tutto Farby')){
+  if(!LVH&&S.brand==='Tutto Farby'&&canOrder('Tutto Farby')){ /* ukážkové balíky len v ukážke; na veľkoobchode ide skutočná akcia z Lovaré (pás nad produktmi) */
     var bhh='<div class="bhs">';
     PROMOS.filter(function(p){return p.on}).forEach(function(p){bhh+='<div class="bhc hot"><span class="eyebrow">Akcia</span><strong>'+esc(p.name.replace(/^Akcia: /,''))+'</strong><button type="button" class="btn g s" data-bhp="'+p.id+'">'+(p.type==='products'?'Vybrať produkty':'Zostaviť balík')+'</button></div>'});
     bhh+='</div>';
