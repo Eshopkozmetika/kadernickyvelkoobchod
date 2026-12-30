@@ -509,8 +509,9 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
     const u = r.request().url(), m = r.request().method();
     if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
     if (u.endsWith('/account/login')) { if (/peter@test\.sk/.test(r.request().postData() || '')) return jr(r, { error: 'Nesprávny e-mail alebo heslo.' }, 401); return jr(r, { ok: true, token: 'a.b.c' }); }
-    if (u.endsWith('/account/me')) { loginAuth = r.request().headers()['authorization']; return jr(r, { name: 'Jana Test', email: 'jana@test.sk', companyName: 'Salón Test', status: 'approved', approved: true }); }
+    if (u.endsWith('/account/me')) { loginAuth = r.request().headers()['authorization']; return jr(r, { name: 'Jana Test', email: 'jana@test.sk', companyName: 'Salón Test', status: 'approved', approved: true, companyId: '12345678', phone: '0900123456', address: 'Hlavná 1, 811 01 Bratislava' }); }
     if (u.endsWith('/account/register')) { regBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, message: 'Poslali sme vám e-mail s odkazom.' }); }
+    if (u.includes('/account/lookup')) return jr(r, [{ name: 'HAIR CLINIC, s. r. o.', companyId: '45523941', vatId: 'SK2023033496', street: 'Jégeho 10', zip: '821 08', city: 'Bratislava' }]);
     if (u.endsWith('/staff/login')) return jr(r, { ok: true, token: 's.t.f', name: 'Henrich' });
     if (u.endsWith('/staff/reps') && m === 'GET') return jr(r, { reps: [{ id: 'u1', name: 'Peter Obchodník', commissionRate: 5, clients: 2, webEmail: 'peter@test.sk', active: true, lastLoginAt: null }] });
     if (u.endsWith('/staff/reps') && m === 'POST') { staffBody = JSON.parse(r.request().postData() || '{}'); return jr(r, { ok: true, id: 'u2' }); }
@@ -526,6 +527,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.click('#lf button[type=submit]');
   await p.waitForFunction(() => S.level === 2);
   ok(loginAuth === 'Bearer a.b.c' && (await p.locator('#acct').innerText()).includes('Salón Test') && await p.evaluate(() => localStorage.getItem('kvo-tok')) === 'a.b.c', 'prihlásenie cez Lovare nastaví schváleného zákazníka a uloží prihlásenie');
+  ok(await p.inputValue('#o-ico') === '12345678' && await p.inputValue('#o-tel') === '0900123456' && await p.inputValue('#o-fa') === 'Hlavná 1, 811 01 Bratislava' , 'schválený kaderník má v košíku predvyplnené údaje salónu (IČO, telefón, adresa)');
   await p.evaluate(() => auOut());
   ok(await p.evaluate(() => S.level === 0 && !localStorage.getItem('kvo-tok')), 'odhlásenie zmaže prihlásenie');
   await p.click('#alog'); await p.click('#lreg');
@@ -534,6 +536,11 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.waitForFunction(() => /Skontrolujte e-mail/.test(document.getElementById('dlg').innerText));
   ok(regBody && regBody.companyId === '12345678' && regBody.terms === true && regBody.firstName === 'Jana', 'registrácia sa odošle do Lovare s údajmi salónu a súhlasom');
   await p.click('#rc');
+  await p.evaluate(() => closeDlg()); await p.click('#alog'); await p.click('#lreg');
+  await p.fill('#r-companyId', '45523941');
+  await p.waitForFunction(() => document.getElementById('r-companyName').value === 'HAIR CLINIC, s. r. o.', null, { timeout: 4000 });
+  ok(await p.inputValue('#r-street') === 'Jégeho 10' && await p.inputValue('#r-zip') === '821 08' && await p.inputValue('#r-vatNumber') === 'SK2023033496', 'registrácia po zadaní IČO sama vyplní názov, IČ DPH a adresu');
+  await p.evaluate(() => closeDlg());
   /* skutočná objednávka z košíka */
   await p.evaluate(() => { setLevel(2); const x = P.find(q => q.p !== null && q.s > 0 && canOrder(q.b, q.c)); x.lvsku = 'TEST-SKU-1'; S.cart = {}; setLine(x.id, x.n, x.p, 2, ''); go('cart'); });
   await p.fill('#o-firm', 'Salón Test'); await p.fill('#o-ico', '12345678'); await p.fill('#o-os', 'Jana Test'); await p.fill('#o-tel', '0900123456'); await p.fill('#o-em', 'jana@test.sk'); await p.fill('#o-fa', 'Hlavná 1');
@@ -593,6 +600,33 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   await p.click('#wd-go'); await p.click('#wd-send');
   await p.waitForFunction(() => /Odstúpenie sme prijali/.test(document.getElementById('wd-box').innerText));
   ok(wdBody && wdBody.meno === 'Jana Test' && wdBody.cisloObjednavky === 'VO-1001' && wdBody.email === 'jana@test.sk', 'odstúpenie sa odošle do Lovare');
+}
+// farby sa radia podľa čísla odtieňa, ostatné produkty ostávajú na svojom mieste
+{
+  const r = await p.evaluate(() => shadeSort([{ n: '10-7 farba X', b: 'T' }, { n: 'Oxidant', b: 'T' }, { n: '7-003 farba X', b: 'T' }, { n: '2-1 farba X', b: 'T' }, { n: '7-7 farba X', b: 'T' }, { n: '2-0 farba X FRUITY', b: 'T' }, { n: '2-0 farba X', b: 'T' }]).map(x => x.n));
+  ok(r.join('|') === '2-0 farba X|Oxidant|2-1 farba X|7-7 farba X|7-003 farba X|10-7 farba X|2-0 farba X FRUITY', 'farby sú zoradené podľa čísla odtieňa (TuttoColors pred FRUITY), oxidant ostal na mieste: ' + r.join('|'));
+}
+// odtieň z tabuľky farieb (napr. 4-4) sa pri objednávke premení na produkt zo skladu Lovare
+{
+  const r = await p.evaluate(() => {
+    PALL.push({ id: 'ltest44', n: '4-4 farba TuttoColors', b: 'Tutto Farby', c: 'Farby', p: 4.99, s: 5, lvnew: 1, lv: 1 }); PX['ltest44'] = { code: 'MXCLE00369' };
+    PALL.push({ id: 'ltest44f', n: '4-4 farba TuttoColors FRUITY', b: 'Tutto Farby', c: 'Farby', p: 5.98, s: 5, lvnew: 1, lv: 1 }); PX['ltest44f'] = { code: '1027754' };
+    return [shadeSku('4-4'), shadeSku('4-4|F'), shadeSku('99-99')];
+  });
+  ok(r[0] === 'MXCLE00369' && r[1] === '1027754' && r[2] === null, 'odtieň 4-4 sa objedná ako produkt zo skladu (TuttoColors aj FRUITY), neznámy odtieň nie');
+}
+// stará adresa zo starého webu (server ju presmeruje na /#/stary/…): produkt podľa názvu, inak značka, inak hľadanie
+{
+  const r = await p.evaluate(() => {
+    const x = P.find(y => y.b === 'HC Laboratory') || P[0], sl = slug(x.n);
+    applyPath('/stary/' + sl + '-stary-dopln'); const a = { cur: CUR, pid: S.pid, id: x.id };
+    applyPath('/stary/hc-laboratory'); const b2 = { cur: CUR, brand: S.brand };
+    applyPath('/stary/zzz-neexistuje-vobec'); const c = { cur: CUR, q: S.q, n: document.querySelectorAll('#grid .card').length };
+    return { a, b2, c, x: x.n };
+  });
+  ok(r.a.cur === 'prod' && r.a.pid === r.a.id, 'stará adresa produktu otvorí zodpovedajúci produkt (' + r.x + ')');
+  ok(r.b2.cur === 'shop' && r.b2.brand === 'HC Laboratory', 'stará adresa značky otvorí značku');
+  ok(r.c.cur === 'shop' && r.c.n > 0 && r.c.q === '', 'neznáma stará adresa neskončí prázdnou stránkou');
 }
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

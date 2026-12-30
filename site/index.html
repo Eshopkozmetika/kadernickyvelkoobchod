@@ -2069,11 +2069,18 @@ var ORD={base:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/checkout
 function ordDelivery(){return S.dlv==='kurier'?'home_delivery':S.dlv==='osobne'?'store_pickup':'pickup_point'}
 function ordPay(){return {karta:'24pay',dobierka:'cod',pri_odbere:'store',prevod:'transfer',faktura:'invoice'}[S.pay]||null}
 function ordKey(){try{var k=sessionStorage.getItem('kvo-ok');if(!k){k=('o'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,40);sessionStorage.setItem('kvo-ok',k)}return k}catch(e){return 'o'+Date.now().toString(36)}}
+function shadeSku(key){
+  var nm=function(t){return String(t).toLowerCase().replace(/[-\/,]/g,'.').replace(/\s+/g,' ').trim()},want=nm(keyCode(key)+' farba TuttoColors'+(keyLine(key)==='F'?' FRUITY':'')),r=null;
+  PALL.forEach(function(x){if(!r&&nm(x.n)===want){var c=x.lvsku||(x.lvnew&&PX[x.id]&&PX[x.id].code);if(c)r=c}});
+  return r}
 function ordBody(){
   var v=function(i){return $(i)?$(i).value.trim():''},er=[],items=[];
   Object.keys(S.cart).forEach(function(k){var l=S.cart[k],x=prod(k);
-    if(l.meta||!x||!x.lvsku)er.push('Položku „'+l.name+'“ zatiaľ nie je možné objednať online. Odoberte ju z košíka alebo nás kontaktujte.');
+    var shs=l.meta&&l.meta.kind==='shade'?shadeSku(l.meta.key):null; /* odtieň z tabuľky farieb sa objedná ako produkt „<odtieň> farba TuttoColors“ zo skladu Lovare */
+    if(shs)items.push({sku:shs,quantity:l.qty});
+    else if(l.meta||!x||!x.lvsku)er.push('Položku „'+l.name+'“ zatiaľ nie je možné objednať online. Odoberte ju z košíka alebo nás kontaktujte.');
     else items.push({sku:x.lvsku,quantity:l.qty})});
+  {var mg={};items=items.filter(function(i){if(mg[i.sku]){mg[i.sku].quantity+=i.quantity;return false}mg[i.sku]=i;return true})} /* rovnaký produkt z karty aj z tabuľky odtieňov sa spojí */
   if(S.coupon||S.bonus)er.push('Kupóny, uvítací bonus a darčeky pripravujeme. Pre túto objednávku ich odoberte z košíka.');
   if(S.rep&&!RP.tok)er.push('Objednávku za klienta zatiaľ zadáte cez svojho obchodného zástupcu.');
   if(RP.tok&&!S.repClient)er.push('Vyberte klienta, pre ktorého objednávku zadávate.');
@@ -2655,7 +2662,15 @@ function cats(){
   });
 }
 function nvKind(x){if(x.b!=='Nevitaly Farby')return '';if(/^Farby Flor/i.test(x.lvc||''))return 'flo';if(/^Farby Niu/i.test(x.lvc||''))return 'niu';if(x.lvb==='Nevitaly Floressence')return 'flo';if(x.lvb==='Nevitaly Niu_Tech')return 'niu'; /* podľa značky v Lovare */if(x.c!=='Farby')return 'oth';return /FLORESSENCE/i.test(x.n)?'flo':'niu'}
-function plist(){return P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1})}
+/* farby podľa čísla odtieňa (1-0, 1-1 … 10-7, potom tóny 00x; TuttoColors pred FRUITY); ostatné produkty ostávajú v poradí zo skladu */
+function shadeSort(arr){
+  var re=/^(\d{1,2})[-.](\d+)/,slots=[],sh=[];
+  arr.forEach(function(x,i){if(re.test(String(x.n))){slots.push(i);sh.push(x)}});
+  if(sh.length<2)return arr;
+  var key=function(x){var m=re.exec(String(x.n));return [x.b,/FRUITY/i.test(x.n)?1:0,+m[1],/^0\d/.test(m[2])?1000+parseInt(m[2],10):parseInt(m[2],10)]};
+  sh.sort(function(a,b){var ka=key(a),kb=key(b);for(var i=0;i<4;i++){if(ka[i]<kb[i])return -1;if(ka[i]>kb[i])return 1}return 0});
+  var out=arr.slice();slots.forEach(function(i,j){out[i]=sh[j]});return out}
+function plist(){return shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}))}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
   var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+name);
@@ -3594,7 +3609,7 @@ function auCall(act,body,get){
   return fetch(AU.base+act,o).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||('Chyba '+r.status));return j})})}
 function auMe(){
   if(!AU.tok){AU.me=null;return Promise.resolve()}
-  return auCall('me',null,true).then(function(m){AU.me=m;REG.data={salon:m.companyName||m.name,email:m.email};(function(){var f=function(i,v){var e=$(i);if(e&&!e.value&&v)e.value=v};f('o-firm',m.companyName);f('o-os',m.name);f('o-em',m.email)})();REG.status=m.approved?'approved':'pending';setLevel(m.approved?2:1)})
+  return auCall('me',null,true).then(function(m){AU.me=m;REG.data={salon:m.companyName||m.name,email:m.email};(function(){var f=function(i,v){var e=$(i);if(e&&!e.value&&v)e.value=v};f('o-firm',m.companyName);f('o-os',m.name);f('o-em',m.email);f('o-ico',m.companyId);f('o-tel',m.phone);f('o-fa',m.address)})();REG.status=m.approved?'approved':'pending';setLevel(m.approved?2:1)})
     .catch(function(){auSet(null);AU.me=null})}
 function auLogged(j,msg){auSet(j.token);return auMe().then(function(){return lvLoad()}).then(function(){if(msg)toast(msg)})}
 function auInstall(){
@@ -3613,7 +3628,7 @@ function auInstall(){
     $('rpf').onsubmit=function(e){e.preventDefault();var v=$('pw-e').value.trim();
       if(!/^\S+@\S+\.\S+$/.test(v)){$('pw-err').textContent=v?'Zadajte platný e-mail.':'Vyplňte e-mail.';return}
       auCall('forgot',{email:v}).then(function(j){openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Skontrolujte e-mail</h2><p style="margin:0 0 12px">'+esc(j.message||'Poslali sme vám odkaz na nastavenie hesla.')+'</p><p style="margin:0 0 16px;color:var(--mut);font-size:14px">Správa nemusí prísť hneď. Pozrite aj priečinok so spamom.</p><button class="btn o" type="button" id="pw-close">Zavrieť</button>');$('pw-close').onclick=closeDlg}).catch(function(x){$('pw-err').textContent=x.message})}};
-  var REG_LOOK=false,REG_ADR=false; /* zapnúť po nasadení Lovaré: hľadanie firmy podľa IČO/názvu a uloženie adries */
+  var REG_LOOK=true,REG_ADR=true; /* zapnúť po nasadení Lovaré: hľadanie firmy podľa IČO/názvu a uloženie adries */
   openReg=function(){
     function fld(id,label,type,ac,extra){return '<div class="fld"><label for="r-'+id+'">'+label+'</label><input id="r-'+id+'" type="'+type+'" autocomplete="'+(ac||'off')+'"'+(extra||'')+'></div>'}
     var h='<h2 id="dlgt" style="font-size:28px;margin-bottom:4px">Zaregistrovať kaderníctvo</h2><p class="pill" style="margin:0 0 14px">Registrácia je bezplatná. Po overení e-mailu vašu žiadosť posúdime a po schválení uvidíte salónne ceny.</p><form id="rf" novalidate>';
@@ -3630,6 +3645,7 @@ function auInstall(){
     openDlg(h);$('rx').onclick=closeDlg;
     if(REG_LOOK){var lt=null;function doLook(q){if(q.length<3){$('r-look').hidden=true;return}
         auCall('lookup?q='+encodeURIComponent(q),null,true).then(function(rows){var L=$('r-look');if(!rows.length){L.hidden=true;return}
+          var qd=String(q).replace(/\s/g,'');if(/^\d{8}$/.test(qd)){var ex=rows.filter(function(r){return String(r.companyId).replace(/\s/g,'')===qd});if(ex.length===1){var r0=ex[0];$('r-companyName').value=r0.name;if(r0.vatId&&$('r-vatNumber')&&/^[A-Za-z]{2}\d/.test(r0.vatId))$('r-vatNumber').value=r0.vatId;if($('r-street')){$('r-street').value=r0.street||'';$('r-zip').value=r0.zip||'';$('r-city').value=r0.city||''}L.hidden=true;return}}
           L.innerHTML=rows.map(function(r,i){return '<button type="button" data-i="'+i+'"><strong>'+esc(r.name)+'</strong><span>IČO '+esc(r.companyId)+(r.city?' · '+esc(r.city):'')+'</span></button>'}).join('');L.hidden=false;
           Array.prototype.forEach.call(L.querySelectorAll('button'),function(b){b.onclick=function(){var r=rows[+b.getAttribute('data-i')];$('r-companyId').value=r.companyId;$('r-companyName').value=r.name;if(r.vatId&&$('r-vatNumber')&&/^[A-Za-z]{2}\d/.test(r.vatId))$('r-vatNumber').value=r.vatId;if($('r-street')){$('r-street').value=r.street||'';$('r-zip').value=r.zip||'';$('r-city').value=r.city||''}L.hidden=true}})}).catch(function(){})}
       $('r-companyId').oninput=function(){clearTimeout(lt);var v=this.value.trim();lt=setTimeout(function(){doLook(v)},350)};
@@ -3703,6 +3719,16 @@ function syncUrl(){
   var url=RT.mode==='path'?RT.base+path.slice(1):location.pathname+location.search+'#'+path;
   try{history.pushState({p:path},'',url)}catch(e){}
 }
+/* Stará adresa (napr. /olaplex-no-3-hair-perfector-kura-pre-starost-100ml): nájde zodpovedajúci produkt podľa slov v názve; inak značku; inak vyhľadá slová z adresy. */
+function oldUrl(seg){
+  var last=String(seg[seg.length-1]||'').toLowerCase().replace(/\.html?$/,''),tk=last.split('-').filter(Boolean),best=null,bs=0;
+  if(tk.length){P.forEach(function(x){var nt=slug(x.n).split('-').filter(Boolean),c=0;tk.forEach(function(t){if(nt.indexOf(t)>-1)c++});var sc=c/Math.max(tk.length,nt.length);if(sc>bs){bs=sc;best=x}})}
+  if(best&&bs>=0.6){S.pid=best.id;go('prod');return}
+  var hit=null;B.forEach(function(b){if(!hit&&(slug(b)===last||slug(b)===String(seg[0]||'').toLowerCase()))hit=b});
+  if(hit){openCat('brands',hit);return}
+  go('shop');S.q=tk.slice(0,5).join(' ');if($('q'))$('q').value=S.q;chips();redrawProducts();
+  if(!plist().length){S.q='';if($('q'))$('q').value='';redrawProducts()}
+}
 function applyPath(path){
   RT.busy=true;
   try{
@@ -3722,13 +3748,14 @@ function applyPath(path){
       done=true}})}
     if(!done&&s0==='kategoria'){MENU.forEach(function(g){if(!done&&slug(g.n)===seg[1]){var sb=null;(g.subs||[]).forEach(function(y){if(slug(y[1])===seg[2])sb=y[0]});openMenu(g.k,sb||undefined);done=true}})}
     if(!done&&s0==='znacky'){openCat('brands');done=true}
+    if(!done&&s0==='stary'){oldUrl(seg.slice(1));done=true} /* adresy zo starého webu (presmeruje ich server na /#/stary/…) */
     if(!done){go('shop');chips();redrawProducts()}
   }finally{RT.busy=false}
   document.title=titleFor(pathFromState());
 }
 admInit();
 window.addEventListener('popstate',function(){applyPath(readPath())});
-(function(){var p0=readPath();if(p0&&p0!=='/'){applyPath(p0);try{history.replaceState({p:p0},'',RT.mode==='path'?RT.base+p0.slice(1):location.pathname+location.search+'#'+p0)}catch(e){}}})();
+(function(){var p0=readPath();if(p0&&p0!=='/'){applyPath(p0);if(/^\/stary(\/|$)/.test(p0))p0=pathFromState()||'/';try{history.replaceState({p:p0},'',RT.mode==='path'?RT.base+p0.slice(1):location.pathname+location.search+'#'+p0)}catch(e){}}})();
 </script>
 </body>
 </html>
