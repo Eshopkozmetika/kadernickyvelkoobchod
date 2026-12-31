@@ -375,6 +375,14 @@ ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Y
   });
   ok(r.f === 'oro/color' && r.q === 'oro/prod' && r.subs === 'Farby,Produkty', 'Oro Therapy má podkategórie Farby a Produkty: ' + JSON.stringify(r));
 }
+{ // Oxidant Nevitaly s ďalšou kategóriou sa ukáže v Niu_Tech aj Floressence
+  const r = await p.evaluate(() => {
+    const x = { id: 'ox-1', n: 'Oxidant NEW 6% 1000ml, Nevita', b: 'Nevitaly Farby', c: 'Farby', lvb: 'Nevitaly', lvc: 'Farby Niu_Tech', lvx: ['Farby Floressence'], p: 7, s: 5 };
+    const y = { id: 'ox-2', n: '5-0 NIU_TECH Color crema', b: 'Nevitaly Farby', c: 'Farby', lvb: 'Nevitaly', lvc: 'Farby Niu_Tech', lvx: [], p: 7, s: 5 };
+    return { a: nvIn(x, 'niu'), b: nvIn(x, 'flo'), c: nvIn(y, 'niu'), d: nvIn(y, 'flo') };
+  });
+  ok(r.a && r.b && r.c && !r.d, 'oxidant je v Niu_Tech aj Floressence, farba len vo svojej sekcii: ' + JSON.stringify(r));
+}
 { // No Yellow: zosvetľovač s „NY“ v názve patrí do No Yellow a akcia na farby Fanola sa tam neukazuje
   const r = await p.evaluate(() => {
     const z = { id: 'ny-z', n: 'Zosvetľovač NY Zelený prášok', b: 'Fanola Farby', c: 'Zosvetľovače', lvb: 'Fanola', lvc: 'Farby', lvsku: 'NYZ', p: 9, s: 3 };

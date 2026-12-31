@@ -2254,8 +2254,8 @@ function mcat(x){
 function mmob(){return window.matchMedia&&window.matchMedia('(max-width:700px)').matches}
 function mpass(x){if(!S.mk||S.q)return true;var m=mcat(x),k=m[0];
   if(S.mk==='ost'){if(k==='ost')return true;return mmob()&&(k==='noz'||k==='kef'||k==='hre')}
-  if(m[0]!==S.mk)return false;return !S.ms||m[1]===S.ms}
-function mcount(k,sub){return P.filter(function(x){if(!canSeeProd(x))return false;var m=mcat(x);if(k==='ost')return m[0]==='ost'||(mmob()&&(m[0]==='noz'||m[0]==='kef'||m[0]==='hre'));return m[0]===k&&(!sub||m[1]===sub)}).length}
+  if(m[0]!==S.mk)return false;return !S.ms||m[1]===S.ms||(S.mk==='nev'&&nvAlt(x)===S.ms)}
+function mcount(k,sub){return P.filter(function(x){if(!canSeeProd(x))return false;var m=mcat(x);if(k==='ost')return m[0]==='ost'||(mmob()&&(m[0]==='noz'||m[0]==='kef'||m[0]==='hre'));return m[0]===k&&(!sub||m[1]===sub||(k==='nev'&&nvAlt(x)===sub))}).length}
 function mobclose(){var t=$('mtop');if(t)t.classList.remove('open');var g=$('mmtog');if(g)g.setAttribute('aria-expanded','false')}
 function drawMenu(){
   var t=$('mtop'),sb=$('msub'),tg=$('mmtog');if(!t)return;t.innerHTML='';
@@ -2710,6 +2710,9 @@ function cats(){
     fOpt(box,c,n,S.cat===c,function(){S.cat=c;redrawProducts()})
   });
 }
+/* druhá sekcia Nevitaly (napr. oxidant patrí do Niu_Tech aj Floressence): z ďalších kategórií v Lovare */
+function nvAlt(x){var l=x.lvx||[];for(var i=0;i<l.length;i++){if(/^Farby Flor/i.test(l[i]))return 'flo';if(/^Farby Niu/i.test(l[i]))return 'niu'}return ''}
+function nvIn(x,t){return nvKind(x)===t||nvAlt(x)===t}
 function nvKind(x){if(x.b!=='Nevitaly Farby')return '';if(/^Farby Flor/i.test(x.lvc||''))return 'flo';if(/^Farby Niu/i.test(x.lvc||''))return 'niu';if(x.lvb==='Nevitaly Floressence')return 'flo';if(x.lvb==='Nevitaly Niu_Tech')return 'niu'; /* podľa značky v Lovare */if(x.c!=='Farby')return 'oth';return /FLORESSENCE/i.test(x.n)?'flo':'niu'}
 /* farby podľa čísla odtieňa (1-0, 1-1 … 10-7, potom tóny 00x; TuttoColors pred FRUITY); ostatné produkty ostávajú v poradí zo skladu */
 function shadeSort(arr){
@@ -2745,7 +2748,7 @@ function secHead(prev,x,kind){
   if(!colOn())return null;var s0=secOf(x);if(s0===prev.s)return null;prev.s=s0;var d=SECN[s0];
   if(kind==='tr'){var tr=document.createElement('tr');tr.innerHTML='<td colspan="4" class="gsec" style="background:'+d[2]+'">'+esc(d[1])+'</td>';return tr}
   var h=document.createElement(kind==='rows'?'h3':'div');h.className='gsec';h.style.background=d[2];h.textContent=d[1];return h}
-function plist(){var r=shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}));if(colOn())return colSort(r);if(S.brand!=='Všetky'&&!S.q&&r.some(function(x){return x.so!=null}))return r.slice().sort(function(a,b){return (a.so==null?1:0)-(b.so==null?1:0)||(a.so==null?0:a.so-b.so)});return r}
+function plist(){var r=shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvIn(x,S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}));if(colOn())return colSort(r);if(S.brand!=='Všetky'&&!S.q&&r.some(function(x){return x.so!=null}))return r.slice().sort(function(a,b){return (a.so==null?1:0)-(b.so==null?1:0)||(a.so==null?0:a.so-b.so)});return r}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
   var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+name);
@@ -2907,7 +2910,7 @@ function redrawProducts(){
     th+='</div></div><button type="button" class="btn s" id="tgoc" style="margin-top:10px">Otvoriť tabuľku odtieňov</button>';tw.innerHTML=th;bh.appendChild(tw);
     Array.prototype.forEach.call(tw.querySelectorAll('.vzc'),function(b){var sh0=b.getAttribute('data-sh'),sh=sh0?shKey(sh0):null;if(sh0&&!sh){b.classList.add('vz-off');b.title='Očakávame';b.onclick=function(){toast('Tento odtieň očakávame.')};return}if(sh)shChipBadge(b,sh);b.onclick=function(){var ko=b.getAttribute('data-ko');if(ko){chipAdd(b,ko);return}if(!sh){go('colors');return}var br='Tutto Farby';if(!canOrder(br)||!canSeePrice(br)){go('colors');return}var lid='c-'+br+'-'+sh,q=qtyOf(lid)+1;setLine(lid,br+' – odtieň '+keyName(sh),shadePrice(sh),q,'Farba',{kind:'shade',key:sh});shChipBadge(b,sh);toast('Pridané do košíka: odtieň '+keyName(sh)+' ('+q+' ks)')};b.oncontextmenu=function(ev){var lid='c-Tutto Farby-'+sh;if(sh&&qtyOf(lid)){ev.preventDefault();var q=qtyOf(lid)-1;setLine(lid,'Tutto Farby – odtieň '+keyName(sh),shadePrice(sh),q,'Farba',{kind:'shade',key:sh});shChipBadge(b,sh);toast('Ubrané z košíka: odtieň '+keyName(sh))}}});$('tgoc').onclick=function(){go('colors')}}
   if(S.brand==='Nevitaly Farby'&&!S.mk){var nt=document.createElement('div');nt.className='nvtabs';nt.setAttribute('role','tablist');
-    [['niu','Niu_Tech – amoniakové (bývalé BB)'],['flo','Floressence – bezamoniakové (bývalé CC)'],['oth','Oxidanty a ostatné']].forEach(function(t){var cnt=P.filter(function(x){return x.b==='Nevitaly Farby'&&nvKind(x)===t[0]}).length;if(!cnt)return;var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='nvtab'+((S.nvt||'niu')===t[0]?' on':'');b.setAttribute('aria-selected',(S.nvt||'niu')===t[0]);b.textContent=t[1]+' ('+cnt+')';b.onclick=function(){S.nvt=t[0];redrawProducts()};nt.appendChild(b)});bh.appendChild(nt)}
+    [['niu','Niu_Tech – amoniakové (bývalé BB)'],['flo','Floressence – bezamoniakové (bývalé CC)'],['oth','Oxidanty a ostatné']].forEach(function(t){var cnt=P.filter(function(x){return x.b==='Nevitaly Farby'&&nvIn(x,t[0])}).length;if(!cnt)return;var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='nvtab'+((S.nvt||'niu')===t[0]?' on':'');b.setAttribute('aria-selected',(S.nvt||'niu')===t[0]);b.textContent=t[1]+' ('+cnt+')';b.onclick=function(){S.nvt=t[0];redrawProducts()};nt.appendChild(b)});bh.appendChild(nt)}
   if(BINTRO[S.brand]){var bi=document.createElement('div');bi.className='vzw';bi.innerHTML='<h3>'+esc(S.brand==='Nevitaly Farby'?'Nevitaly – farby':S.brand)+'</h3><p style="margin:0;font-size:14px;color:#3a352f">'+esc(BINTRO[S.brand])+' <em style="color:#8a8176">(ukážka textu)</em></p>';bh.appendChild(bi)}
   vzDraw(bh);
   var l=plist();$('rescnt').textContent='';$('rescnt').hidden=true;var hidden=P.filter(function(x){return !canSeeProd(x)}).length;
@@ -3625,7 +3628,7 @@ function lvApply(d){
   PALL.slice().forEach(function(x){
     var px=PX[x.id]||{},c=px.code||(/^k\d+$/.test(x.id)?x.id.slice(1):''),e=px.ean?String(px.ean):'';
     var k=(e&&byEan[e])||(c&&pr[c]?c:null),o=k?pr[k]:null;
-    if(o&&typeof o.stock==='number'){x.s=o.stock;x.so=typeof o.sortOrder==='number'?o.sortOrder:null;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;x.lvc=o.category;{var nb=lvBrand(o);if(nb!=='Ostatné'&&!(x.b==='Fanola Farby'&&nb==='Fanola'))x.b=nb}/* značka podľa skladu Lovare (Trvalá Gold je Oro Therapy, nie Fanola) *//* cena zo skladu: veľkoobchodná (schválený klient), inak maloobchodná */if(typeof o.wholesale==='number')x.p=o.wholesale;else if(typeof o.price==='number'&&o.price>0)x.p=o.price;
+    if(o&&typeof o.stock==='number'){x.s=o.stock;x.so=typeof o.sortOrder==='number'?o.sortOrder:null;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;x.lvc=o.category;x.lvx=o.extraCategories||[];{var nb=lvBrand(o);if(nb!=='Ostatné'&&!(x.b==='Fanola Farby'&&nb==='Fanola'))x.b=nb}/* značka podľa skladu Lovare (Trvalá Gold je Oro Therapy, nie Fanola) *//* cena zo skladu: veľkoobchodná (schválený klient), inak maloobchodná */if(typeof o.wholesale==='number')x.p=o.wholesale;else if(typeof o.price==='number'&&o.price>0)x.p=o.price;
       if(LVD.indexOf(x.b)>=0&&o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name /* názov vždy zo skladu */
       if(o.desc||o.short){PX[x.id]=PX[x.id]||{};PX[x.id].desc=o.desc||o.short}}
     else if(!x.lvnew&&LVK.indexOf(x.b)<0){x.s=0;x.lvx=1} /* web zrkadlí sklad Veľkoobchod: čo v ponuke z Lovare nie je, neukáže sa */
