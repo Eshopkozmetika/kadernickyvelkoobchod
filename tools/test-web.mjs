@@ -164,7 +164,7 @@ await p.check('input[name=wb][value=ship]');
 await p.evaluate(() => { document.getElementById('opv').open = true; });
 ok(/Uvítací bonus: Doprava zdarma/.test(await txt('#opv')), 'bonus ide do objednávky ako riadok za 0 €');
 ok(await p.locator('#opv tr.gift').count() === 1, 'bonus je riadok s darčekovým štýlom');
-ok(/chýba|vyberte|bonus/i.test(await txt('#dbonus')) || (await txt('#dbonus')) !== '', 'ukazovateľ bonusu v košíku');
+ok((await p.locator('#dbonus').count()) === 0 && (await p.locator('#dock #dshow').count()) === 1, 'spodná lišta má jediné tlačidlo „Do košíka“');
 await p.check('#firstchk'); await p.uncheck('#firstchk');
 ok(!/uvítací bonus/i.test(await txt('#cartp')), 'bez prvej objednávky sa bonus neponúka');
 // odporúčanie: registrácia s kódom, schválenie, zaplatenie => odmena
@@ -636,18 +636,82 @@ ok(!!pr, 'testovacia značka pre akcie nájdená');
 if (pr) {
   await p.evaluate((pr) => { PRM = [{ id: 't-prah', name: 'Skúška: od 3 ks produkt zadarmo', brand: pr.b, categories: [], buy: 3, free: 0, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }]; PNAM = { X: 'Darček' }; S.brand = pr.brand; S.mk = null; renderAll(); }, pr);
   ok(await p.locator('#promostrip .pj').count() === 1, 'banner akcie je aktívny (klikateľný)');
-  ok(/Zatiaľ nemáte vložené/.test(await txt('#promostrip')), 'banner pri prázdnom košíku vyzýva na výber');
+  ok(!/%|Máte už vložené|Zatiaľ nemáte|Ešte \d+ ks/.test(await txt('#promostrip')), 'banner je len reklama: bez percent a postupu');
+  ok(/Vybrať akciu/.test(await txt('#promostrip .pj')), 'tlačidlo banneru je „Vybrať akciu“');
   await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
-  ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#promostrip')) && /Ešte 1 ks/.test(await txt('#promostrip')), 'banner ukáže, koľko už má vložené a koľko chýba');
+  ok(!/Máte už vložené/.test(await txt('#promostrip')), 'banner nehlási postup ani po vložení tovaru');
   await p.locator('#promostrip .pj').first().click();
-  ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#dlg')) && (await p.locator('#dlg [data-p]').count()) > 0, 'klik na akciu otvorí sprievodcu s produktmi a stavom');
-  await p.locator('#dlg [data-p]').first().click();
-  ok(/Akcia uplatnená/.test(await txt('#pgstat')), 'sprievodca po splnení podmienky ohlási „Akcia uplatnená“');
-  await p.locator('#dlg [data-m]').first().click();
-  ok(/Ešte 1 ks/.test(await txt('#pgstat')), 'po ubratí kusu sprievodca opäť hlási, koľko chýba');
-  await p.click('#pgx');
-  ok(await p.locator('#promotrack:not([hidden])').count() === 1 && /2 \/ 3/.test(await txt('#promotrack')), 'pevný pruh sleduje postup 2 / 3');
+  ok(await p.locator('#promostrip .pj').count() === 0 && await p.locator('#promostrip .ppn').count() === 1, 'klik na akciu nahradí bannery panelom akcie');
+  ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#promostrip')) && /Ešte 1 ks/.test(await txt('#promostrip')) && /67 %/.test(await txt('#promostrip')), 'panel ukáže vložené kusy, percentá a čo chýba');
+  await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 3, x.b); }, pr);
+  ok(/Akcia uplatnená/.test(await txt('#promostrip .ppn')) && /Podmienka je splnená/.test(await txt('#promostrip .ppn')), 'po splnení panel ohlási „Akcia uplatnená“');
+  await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
+  ok(/Ešte 1 ks/.test(await txt('#promostrip .ppn')), 'po ubratí kusu panel opäť hlási, koľko chýba');
+  ok((await p.locator('#ppc').count()) === 1 && (await p.locator('#ppx').count()) === 1, 'panel má tlačidlá Pokračovať do košíka a Nakupovať ďalej');
+  ok((await p.locator('#ppz').count()) === 1, 'panel má tlačidlo Zrušiť akciu');
+  await p.click('#ppz'); await p.waitForSelector('#za-ok');
+  await p.click('#za-x');
+  ok(await p.evaluate(() => Object.keys(S.cart).length) > 0, 'Zrušiť akciu: odpoveď Nie nič neodstráni');
+  await p.click('#ppz'); await p.click('#za-ok');
+  ok(await p.evaluate(() => Object.keys(S.cart).length) === 0 && await p.locator('#promostrip .ppn').count() === 0, 'Zrušiť akciu odoberie produkty akcie a zatvorí panel');
+  await p.click('#promostrip .pj'); await p.click('#ppx');
+  ok(await p.locator('#promostrip .pj').count() === 1 && await p.locator('#promostrip .ppn').count() === 0, 'Nakupovať ďalej vráti bannery');
 }
+
+/* odtieň kliknutý na vzorkovníku sa do akcie počíta ako produkt TuttoColors */
+{
+  const q = await p.evaluate(() => {
+    PALL.push({ id: 't-shade', n: '3.0 farba TuttoColors', b: 'Tutto Farby', c: 'Farby', lvb: 'Tutto', lvc: 'Farby', p: 3 });
+    PRM = [{ id: 't-sh', name: 'Skúška', brand: 'Tutto', categories: [], buy: 3, free: 0, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }];
+    S.cart = { 'c-Tutto Farby-3-0': { name: 'x', unit: 3, qty: 2, detail: 'Farba', meta: { kind: 'shade', key: '3-0' } } };
+    const r = promoProg(PRM[0], null).q; S.cart = {}; PRM = []; return r;
+  });
+  ok(q === 2, 'postup akcie počíta aj odtiene kliknuté na vzorkovníku (' + q + ' z 2)');
+}
+
+/* odhad dodania na karte */
+await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
+ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \d+\. \d+\./.test(await txt('#grid .card .dlv')), 'karta ukáže „Produkt vám dodáme do“ s dátumom');
+
+/* staršia rada TuttoColors ide do výpredajných sekcií za zodpovedajúcou sekciou */
+{
+  const r = await p.evaluate(() => ({ nf: secOf({ n: '5-0 farba TuttoColors FRUITY', c: 'Farbenie a tónovanie' }), nc: secOf({ n: '5-0 farba TuttoColors', c: 'Farbenie a tónovanie' }), sc: secOf({ n: '33-0 farba TuttoColors', c: 'Farbenie a tónovanie' }), sf: secOf({ n: '33-0 farba TuttoColors FRUITY', c: 'Farbenie a tónovanie' }), fc: secOf({ n: '6-66 farba TuttoColors', c: 'Farbenie a tónovanie' }), z: secOf({ n: 'Zosvetľovač WHITE TuttoColors', c: 'Zosvetľovače' }) }));
+  ok(r.nf === 0 && r.nc === 1 && r.sf === 2 && r.sc === 3 && r.fc === 5 && r.z === 6, 'výpredajné sekcie: ' + JSON.stringify(r));
+}
+
+/* odtieň bez produktu v ponuke je sivý a hlási Očakávame */
+{
+  const r = await p.evaluate(() => { LVH = true; const had = PALL.some(x => x.n === '6-0 farba TuttoColors FRUITY'); if (!had) PALL.push({ id: 't-f60', n: '6-0 farba TuttoColors FRUITY', b: 'Tutto Farby', c: 'Farby', lvb: 'Tutto', lvc: 'Farbenie a tónovanie', p: 5.99, lvsku: 'T60' }); const a = shKey('6-0'), b = shKey('99-99'); LVH = false; return { a, b }; });
+  ok(r.a === '6-0|F' && r.b === null, 'odtieň s FRUITY produktom sa viaže na FRUITY, bez produktu je null (' + r.a + ', ' + r.b + ')');
+}
+
+/* náhľad košíka pri ikone vpravo hore */
+await p.goto(url); await level(2);
+await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 2, x.b); });
+await p.hover('#cartb');
+ok(await p.locator('#mini:not([hidden])').count() === 1 && /V košíku/.test(await txt('#mini')) && /2/.test(await txt('#mini .mn')), 'prejdenie myšou nad košík ukáže jeho obsah');
+await p.click('#mini [data-mq][data-d="1"]');
+ok(/3/.test(await txt('#mini .mn')), 'náhľad košíka: + pridá kus');
+await p.click('#mini [data-mq][data-d="-1"]');
+ok(/2/.test(await txt('#mini .mn')), 'náhľad košíka: − ubere kus');
+await p.click('#mini [data-mrm]');
+ok(/prázdny/.test(await txt('#mini')), 'krížik v náhľade odstráni položku');
+await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 1, x.b); go('cart'); });
+await p.click('#cartclr');
+ok(/Vyprázdniť košík\?/.test(await txt('#dlg')) && (await p.evaluate(() => Object.keys(S.cart).length)) === 1, 'vyprázdnenie košíka sa najprv pýta');
+await p.click('#cc-ok');
+ok((await p.evaluate(() => Object.keys(S.cart).length)) === 0, 'po potvrdení je košík prázdny');
+/* farby: sekcie a poradie */
+await p.goto(url); await level(2);
+const sec = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; redrawProducts(); return Array.prototype.map.call(document.querySelectorAll('#grid .gsec'), e => e.textContent); });
+ok(sec.join('|').startsWith('Prírodné – Naturálne odtiene|Odtiene na šediny|Fashion odtiene|Zosvetľovače'), 'farby sú v sekciách: prirodzené, šediny, fashion, zosvetľovače');
+ok(sec.indexOf('Korektory a tonery') > sec.indexOf('Zosvetľovače a superzosvetľovače'), 'korektory a tonery sú až za zosvetľovačmi');
+const firstNames = await p.evaluate(() => Array.prototype.slice.call(document.querySelectorAll('#grid .card h3'), 0, 3).map(e => e.textContent));
+ok(firstNames.every(n => /^\d{1,2}-0 /.test(n)), 'na začiatku sú prirodzené odtiene x-0 (nie korektory)');
+
+/* ručné poradie z administrácie („Poradie na webe“) */
+const man = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; const ns = P.filter(x => x.b === 'Fanola Farby' && secOf(x) === 4); const last = ns[ns.length - 1]; last.so = 1; redrawProducts(); const first = document.querySelector('#grid .gsec:nth-of-type(1)'); const secs = Array.prototype.slice.call(document.querySelectorAll('#grid > *')); let i = secs.findIndex(e => e.classList.contains('gsec') && /Fashion/.test(e.textContent)); const t = secs[i + 1].querySelector('h3').textContent; const r = { t, n: last.n }; last.so = null; return r; });
+ok(man.t === man.n.replace(/\s+/g, ' ') || man.t.indexOf(man.n.slice(0, 6)) === 0, 'produkt s ručným poradím 1 je prvý v svojej sekcii');
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
