@@ -677,7 +677,11 @@ ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \
 await p.goto(url); await level(2);
 await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 2, x.b); });
 await p.hover('#cartb');
-ok(await p.locator('#mini:not([hidden])').count() === 1 && /V košíku/.test(await txt('#mini')) && /2 ks/.test(await txt('#mini')), 'prejdenie myšou nad košík ukáže jeho obsah');
+ok(await p.locator('#mini:not([hidden])').count() === 1 && /V košíku/.test(await txt('#mini')) && /2/.test(await txt('#mini .mn')), 'prejdenie myšou nad košík ukáže jeho obsah');
+await p.click('#mini [data-mq][data-d="1"]');
+ok(/3/.test(await txt('#mini .mn')), 'náhľad košíka: + pridá kus');
+await p.click('#mini [data-mq][data-d="-1"]');
+ok(/2/.test(await txt('#mini .mn')), 'náhľad košíka: − ubere kus');
 await p.click('#mini [data-mrm]');
 ok(/prázdny/.test(await txt('#mini')), 'krížik v náhľade odstráni položku');
 await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 1, x.b); go('cart'); });

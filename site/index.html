@@ -265,7 +265,7 @@ tr.gift td{background:#eef5ee}
 .cln .pill{display:block;font-size:12px}
 .sr{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
 .sr.t{font-size:18px;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
-.mcw{position:relative;display:inline-block}.mini{position:absolute;right:0;top:calc(100% + 6px);width:min(380px,92vw);background:#fff;color:var(--ink);border:1px solid #e0d6c4;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px;z-index:60}.mini[hidden]{display:none}.mini .mh{display:flex;justify-content:space-between;font-size:18px;margin-bottom:8px}.mini .ml{max-height:46vh;overflow:auto}.mini .mr{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #eee4d3;font-size:14px}.mini .mr>div{flex:1;min-width:0}.mini .mp{white-space:nowrap;font-weight:600}.mini .mx{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--mut)}.mini .mf{color:#3d6b2f}
+.mcw{position:relative;display:inline-block}.mini{position:absolute;right:0;top:calc(100% + 6px);width:min(380px,92vw);background:#fff;color:var(--ink);border:1px solid #e0d6c4;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px;z-index:60}.mini[hidden]{display:none}.mini .mh{display:flex;justify-content:space-between;font-size:18px;margin-bottom:8px}.mini .ml{max-height:46vh;overflow:auto}.mini .mr{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid #eee4d3;font-size:14px}.mini .mr>div{flex:1;min-width:0}.mini .mq{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}.mini .mb{width:26px;height:26px;border:1px solid #d8cfbd;border-radius:6px;background:#fff;font-size:16px;line-height:1;cursor:pointer;padding:0}.mini .mb:hover{background:#f5f0e6}.mini .mn{min-width:22px;text-align:center;font-weight:600}.mini .mp{white-space:nowrap;font-weight:600}.mini .mx{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--mut)}.mini .mf{color:#3d6b2f}
 .dock{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:12px 0;z-index:5}
 .dock .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .cartp{background:var(--card);color:var(--ink);border-radius:6px;padding:16px;margin-bottom:12px;max-height:50vh;overflow:auto}
@@ -2168,12 +2168,14 @@ function miniUI(c){
   if(!c.n){m.innerHTML='<p style="margin:0;color:var(--mut)">Košík je zatiaľ prázdny.</p>';return}
   var pc=promoCalc(),h='<div class="mh"><strong>V košíku</strong><strong>'+fmt(c.t)+' €</strong></div><div class="ml">';
   Object.keys(S.cart).forEach(function(k){var l=S.cart[k];
-    h+='<div class="mr"><div><strong>'+esc(l.name)+'</strong>'+(l.detail&&l.meta?'<span class="pill">'+esc(l.detail)+'</span>':'')+'<span class="pill">'+l.qty+' ks'+(l.unit?' · '+fmt(l.unit)+' € / ks':'')+'</span></div><span class="mp">'+fmt(l.qty*(l.unit||0))+' €</span><button type="button" class="mx" data-mrm="'+esc(k)+'" aria-label="Odstrániť z košíka">×</button></div>'});
+    var bun=l.meta&&l.meta.kind==='bundle';
+    h+='<div class="mr"><div><strong style="display:block">'+esc(l.name)+'</strong><span class="mq">'+(bun?'<span class="pill">'+l.qty+' ks</span>':'<button type="button" class="mb" data-mq="'+esc(k)+'" data-d="-1" aria-label="Ubrať 1 ks">−</button><span class="mn">'+l.qty+'</span><button type="button" class="mb" data-mq="'+esc(k)+'" data-d="1" aria-label="Pridať 1 ks">+</button>')+(l.unit?'<span class="pill">'+fmt(l.unit)+' € / ks</span>':'')+'</span></div><span class="mp">'+fmt(l.qty*(l.unit||0))+' €</span><button type="button" class="mx" data-mrm="'+esc(k)+'" aria-label="Odstrániť z košíka">×</button></div>'});
   var fk=pc.items.reduce(function(n,i){return n+(i.k||0)},0);
   if(pc.free>0)h+='<div class="mr mf"><div><strong>Akcie: tovar zadarmo</strong>'+(fk?'<span class="pill">'+fk+' ks</span>':'')+'</div><span class="mp">−'+fmt(pc.free)+' €</span></div>';
   h+='</div><button class="btn g" type="button" id="mgo" style="width:100%;margin-top:10px">Zobraziť košík</button>';
   m.innerHTML=h;
   Array.prototype.forEach.call(m.querySelectorAll('[data-mrm]'),function(b){b.onclick=function(e){e.stopPropagation();delete S.cart[b.getAttribute('data-mrm')];cartUI();redrawProducts()}});
+  Array.prototype.forEach.call(m.querySelectorAll('[data-mq]'),function(b){b.onclick=function(e){e.stopPropagation();var k=b.getAttribute('data-mq'),l=S.cart[k];if(!l)return;setLine(k,l.name,l.unit,Math.max(0,l.qty+parseInt(b.getAttribute('data-d'),10)),l.detail,l.meta)}});
   $('mgo').onclick=function(){miniShow(false);go('cart')}}
 function miniShow(v){var m=$('mini'),b=$('cartb');if(!m)return;m.hidden=!v;b.setAttribute('aria-expanded',v)}
 (function(){
