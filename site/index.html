@@ -2235,7 +2235,7 @@ var MENU=[
  {k:'pur',n:'Puring',subs:[['prod','Produkty'],['styl','Styling']]},
  {k:'hc',n:'HC Lab'},
  {k:'fan',n:'Fanola',subs:[['color','Farby'],['noy','No Yellow'],['prod','Produkty'],['pig','Pigmenty'],['styl','Styling']]},
- {k:'ola',n:'Olaplex'},{k:'joi',n:'Joico'},{k:'oro',n:'Oro Therapy'},{k:'rev',n:'Revox'},{k:'mar',n:'Maria Nila'},{k:'ele',n:'Elektro'},
+ {k:'ola',n:'Olaplex'},{k:'joi',n:'Joico'},{k:'oro',n:'Oro Therapy',subs:[['color','Farby'],['prod','Produkty']]},{k:'rev',n:'Revox'},{k:'mar',n:'Maria Nila'},{k:'ele',n:'Elektro'},
  {k:'noz',n:'Nožnice',pc:1},{k:'kef',n:'Kefy',pc:1},{k:'hre',n:'Hrebene',pc:1},
  {k:'ost',n:'Ostatné'}];
 function mcat(x){
@@ -2248,7 +2248,7 @@ function mcat(x){
   else if(x.b==='Puring')r=['pur',x.c==='Styling'?'styl':'prod'];
   else if(x.b==='HC Laboratory')r=['hc'];
   else if(x.b==='Fanola'||x.b==='Fanola Farby'){r=['fan',/no yellow|antigiallo|\bNY\b/i.test(n)?'noy':/pigment/i.test(n)?'pig':x.b==='Fanola Farby'?'color':x.c==='Styling'?'styl':'prod']}
-  else if(x.b==='Olaplex')r=['ola'];else if(x.b==='Joico')r=['joi'];else if(x.b==='Oro Therapy')r=['oro'];else if(x.b==='Revox Plex')r=['rev'];else if(x.b==='Maria Nila')r=['mar'];
+  else if(x.b==='Olaplex')r=['ola'];else if(x.b==='Joico')r=['joi'];else if(x.b==='Oro Therapy')r=['oro',(x.lvc||x.c)==='Farby'?'color':'prod'];else if(x.b==='Revox Plex')r=['rev'];else if(x.b==='Maria Nila')r=['mar'];
   else r=['ost'];
   return x._m=r}
 function mmob(){return window.matchMedia&&window.matchMedia('(max-width:700px)').matches}
@@ -2678,7 +2678,7 @@ function fgroup(boxId,grpId,vals,arr,skip,cnt){
   var box=$(boxId);box.innerHTML='';
   vals.forEach(function(v){var n=P.filter(function(x){return fpass(x,skip)&&cnt(x,v[0])}).length;var on=arr.indexOf(v[0])>-1;if(!n&&!on)return;fOpt(box,v[1],n,on,function(){ftog(arr,v[0])})});
   $(grpId).hidden=!box.children.length}
-function colorView(){return ['Tutto Farby','Fanola Farby','Nevitaly Farby','Oro Therapy'].indexOf(S.brand)>=0||S.mk==='tut'||S.mk==='oro'||(S.mk==='nev'&&(S.ms==='niu'||S.ms==='flo'))||(S.mk==='fan'&&S.ms==='color')}
+function colorView(){if(S.mk==='oro'&&S.ms==='prod')return false;return ['Tutto Farby','Fanola Farby','Nevitaly Farby','Oro Therapy'].indexOf(S.brand)>=0||S.mk==='tut'||S.mk==='oro'||(S.mk==='nev'&&(S.ms==='niu'||S.ms==='flo'))||(S.mk==='fan'&&S.ms==='color')}
 function facets(){
   var bb=$('fbrands');bb.innerHTML='';
   B.forEach(function(b){var n=P.filter(function(x){return x.b===b&&fpass(x,'b')}).length;

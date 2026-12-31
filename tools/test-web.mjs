@@ -366,6 +366,15 @@ await p.click('#mtop .mi:has([data-mk="fan"]) [data-ms="noy"]');
 ok(/#\/kategoria\/fanola\/no-yellow$/.test(await p.evaluate(() => location.href)), 'adresa podkategórie menu');
 const nny = await p.evaluate(() => P.filter(x => /no yellow|antigiallo/i.test(x.n) && (x.b === 'Fanola' || x.b === 'Fanola Farby')).length);
 ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Yellow produkty');
+{ // Oro Therapy: podkategórie Farby a Produkty
+  const r = await p.evaluate(() => {
+    const f = { id: 'oro-f', n: '5-0 Farba Oro Therapy', b: 'Oro Therapy', c: 'Farby', lvb: 'Oro Therapy', lvc: 'Farby', p: 7 };
+    const q = { id: 'oro-p', n: 'OroTherapy Argan Maska 1l', b: 'Oro Therapy', c: 'Produkty', lvb: 'Oro Therapy', lvc: 'Produkty', p: 9 };
+    const o = MENU.find(m => m.k === 'oro');
+    return { f: mcat(f).join('/'), q: mcat(q).join('/'), subs: o && o.subs ? o.subs.map(x => x[1]).join() : '' };
+  });
+  ok(r.f === 'oro/color' && r.q === 'oro/prod' && r.subs === 'Farby,Produkty', 'Oro Therapy má podkategórie Farby a Produkty: ' + JSON.stringify(r));
+}
 { // No Yellow: zosvetľovač s „NY“ v názve patrí do No Yellow a akcia na farby Fanola sa tam neukazuje
   const r = await p.evaluate(() => {
     const z = { id: 'ny-z', n: 'Zosvetľovač NY Zelený prášok', b: 'Fanola Farby', c: 'Zosvetľovače', lvb: 'Fanola', lvc: 'Farby', lvsku: 'NYZ', p: 9, s: 3 };
