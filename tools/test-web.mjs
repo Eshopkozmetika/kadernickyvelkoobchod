@@ -366,6 +366,24 @@ await p.click('#mtop .mi:has([data-mk="fan"]) [data-ms="noy"]');
 ok(/#\/kategoria\/fanola\/no-yellow$/.test(await p.evaluate(() => location.href)), 'adresa podkategórie menu');
 const nny = await p.evaluate(() => P.filter(x => /no yellow|antigiallo/i.test(x.n) && (x.b === 'Fanola' || x.b === 'Fanola Farby')).length);
 ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Yellow produkty');
+{ // No Yellow: zosvetľovač s „NY“ v názve patrí do No Yellow a akcia na farby Fanola sa tam neukazuje
+  const r = await p.evaluate(() => {
+    const z = { id: 'ny-z', n: 'Zosvetľovač NY Zelený prášok', b: 'Fanola Farby', c: 'Zosvetľovače', lvb: 'Fanola', lvc: 'Farby', lvsku: 'NYZ', p: 9, s: 3 };
+    const f = { id: 'ny-f', n: '8 ICE farba No Yellow', b: 'Fanola Farby', c: 'Farby', lvb: 'Fanola', lvc: 'Farby', lvsku: 'NYF', p: 3, s: 3 };
+    const g = { id: 'ny-g', n: '6.0 Fanola farba', b: 'Fanola Farby', c: 'Farby', lvb: 'Fanola', lvc: 'Farby', lvsku: 'NYG', p: 3, s: 3 };
+    PALL.push(z, f, g); P.push(z, f, g); LVH = true;
+    const old = PRM; PRM = [{ id: 'fp', name: 'Fanola: od 15 farieb', mode: 'prah', brand: 'Fanola', categories: ['Farby'], buy: 15, free: 1, trigger: [], reward: [] }, { id: 'nk', name: 'No Yellow zelený: dar', mode: 'kombo', brand: '', categories: [], buy: 0, free: 0, trigger: [{ sku: 'NYZ', qty: 1 }], reward: [{ sku: 'NYF', qty: 1 }] }];
+    const sec = mcat(z)[1];
+    S.mk = 'fan'; S.ms = 'noy';
+    const hn = promoHits().map(o => o.a.id);
+    S.ms = 'color'; const hc = promoHits().map(o => o.a.id);
+    S.mk = null; S.ms = null; PRM = old; PALL.splice(PALL.indexOf(z), 1); PALL.splice(PALL.indexOf(f), 1); PALL.splice(PALL.indexOf(g), 1); P.splice(P.indexOf(g), 1); P.splice(P.indexOf(z), 1); P.splice(P.indexOf(f), 1);
+    return { sec, hn, hc };
+  });
+  ok(r.sec === 'noy', 'Zosvetľovač NY patrí do No Yellow: ' + r.sec);
+  ok(r.hn.join() === 'nk', 'V No Yellow je len akcia No Yellow, nie akcia na farby Fanola: ' + r.hn);
+  ok(r.hc.includes('fp'), 'V Color ostáva akcia na farby Fanola: ' + r.hc);
+}
 await p.hover('#mtop [data-mk="nev"]');
 ok(await p.locator('#mtop .mi:has([data-mk="nev"]) .dd button:visible').count() === 4, 'Nevitaly: Farby Niu_Tech, Farby Floressence, Produkty, Styling');
 await p.click('#mtop .mi:has([data-mk="nev"]) [data-ms="flo"]');
