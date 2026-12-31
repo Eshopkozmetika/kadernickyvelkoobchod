@@ -2719,13 +2719,13 @@ function secOf(x){
 function colOn(){return !!COLB[S.brand]&&!S.q}
 function colSort(arr){
   var re=/^(\d{1,2})[-.](\d+)/,tn=function(t){return /^0\d/.test(t)?1000+parseInt(t,10):parseInt(t,10)};
-  var key=function(x){var m=re.exec(String(x.n));return [secOf(x),/FRUITY/i.test(x.n)?1:0,m?+m[1]:0,m?tn(m[2]):0]};
-  return arr.slice().sort(function(a,b){var ka=key(a),kb=key(b);for(var i=0;i<4;i++){if(ka[i]<kb[i])return -1;if(ka[i]>kb[i])return 1}return String(a.n).localeCompare(String(b.n),'sk',{numeric:true})})}
+  var key=function(x){var m=re.exec(String(x.n));return [secOf(x),x.so==null?1:0,x.so==null?0:x.so,/FRUITY/i.test(x.n)?1:0,m?+m[1]:0,m?tn(m[2]):0]};
+  return arr.slice().sort(function(a,b){var ka=key(a),kb=key(b);for(var i=0;i<6;i++){if(ka[i]<kb[i])return -1;if(ka[i]>kb[i])return 1}return String(a.n).localeCompare(String(b.n),'sk',{numeric:true})})}
 function secHead(prev,x,kind){
   if(!colOn())return null;var s0=secOf(x);if(s0===prev.s)return null;prev.s=s0;var d=SECN[s0];
   if(kind==='tr'){var tr=document.createElement('tr');tr.innerHTML='<td colspan="4" class="gsec" style="background:'+d[2]+'">'+esc(d[1])+'</td>';return tr}
   var h=document.createElement(kind==='rows'?'h3':'div');h.className='gsec';h.style.background=d[2];h.textContent=d[1];return h}
-function plist(){var r=shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}));return colOn()?colSort(r):r}
+function plist(){var r=shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}));if(colOn())return colSort(r);if(S.brand!=='Všetky'&&!S.q&&r.some(function(x){return x.so!=null}))return r.slice().sort(function(a,b){return (a.so==null?1:0)-(b.so==null?1:0)||(a.so==null?0:a.so-b.so)});return r}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
   var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+name);
@@ -3592,7 +3592,7 @@ function lvApply(d){
   PALL.slice().forEach(function(x){
     var px=PX[x.id]||{},c=px.code||(/^k\d+$/.test(x.id)?x.id.slice(1):''),e=px.ean?String(px.ean):'';
     var k=(e&&byEan[e])||(c&&pr[c]?c:null),o=k?pr[k]:null;
-    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;x.lvc=o.category;{var nb=lvBrand(o);if(nb!=='Ostatné'&&!(x.b==='Fanola Farby'&&nb==='Fanola'))x.b=nb}/* značka podľa skladu Lovare (Trvalá Gold je Oro Therapy, nie Fanola) *//* cena zo skladu: veľkoobchodná (schválený klient), inak maloobchodná */if(typeof o.wholesale==='number')x.p=o.wholesale;else if(typeof o.price==='number'&&o.price>0)x.p=o.price;
+    if(o&&typeof o.stock==='number'){x.s=o.stock;x.so=typeof o.sortOrder==='number'?o.sortOrder:null;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;x.lvc=o.category;{var nb=lvBrand(o);if(nb!=='Ostatné'&&!(x.b==='Fanola Farby'&&nb==='Fanola'))x.b=nb}/* značka podľa skladu Lovare (Trvalá Gold je Oro Therapy, nie Fanola) *//* cena zo skladu: veľkoobchodná (schválený klient), inak maloobchodná */if(typeof o.wholesale==='number')x.p=o.wholesale;else if(typeof o.price==='number'&&o.price>0)x.p=o.price;
       if(LVD.indexOf(x.b)>=0&&o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name /* názov vždy zo skladu */
       if(o.desc||o.short){PX[x.id]=PX[x.id]||{};PX[x.id].desc=o.desc||o.short}}
     else if(!x.lvnew&&LVK.indexOf(x.b)<0){x.s=0;x.lvx=1} /* web zrkadlí sklad Veľkoobchod: čo v ponuke z Lovare nie je, neukáže sa */
@@ -3600,7 +3600,7 @@ function lvApply(d){
   /* produkty, ktoré sú v Lovare a web ich ešte nemá */
   Object.keys(pr).forEach(function(k){
     if(used[k])return;var o=pr[k];if(!o||typeof o.stock!=='number'||!o.name||typeof o.price!=='number')return;
-    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:(o.price>0?o.price:lvColorPrice(o))),s:o.stock,pm:null,lv:1,lvnew:1,lvb:o.brand,lvc:o.category};
+    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:(o.price>0?o.price:lvColorPrice(o))),s:o.stock,so:typeof o.sortOrder==='number'?o.sortOrder:null,pm:null,lv:1,lvnew:1,lvb:o.brand,lvc:o.category};
     PX[id]={code:k,ean:o.ean||'',desc:o.desc||o.short||''};foto(x,o);PALL.push(x);n++;
   });
   LV.ok=true;LV.n=n;LV.total=PALL.length;LV.t=new Date();LV.err='';
