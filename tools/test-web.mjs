@@ -664,6 +664,17 @@ await p.click('#cartclr');
 ok(/Vyprázdniť košík\?/.test(await txt('#dlg')) && (await p.evaluate(() => Object.keys(S.cart).length)) === 1, 'vyprázdnenie košíka sa najprv pýta');
 await p.click('#cc-ok');
 ok((await p.evaluate(() => Object.keys(S.cart).length)) === 0, 'po potvrdení je košík prázdny');
+/* farby: sekcie a poradie */
+await p.goto(url); await level(2);
+const sec = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; redrawProducts(); return Array.prototype.map.call(document.querySelectorAll('#grid .gsec'), e => e.textContent); });
+ok(sec.join('|').startsWith('Prirodzené odtiene|Odtiene na šediny|Fashion odtiene|Zosvetľovače'), 'farby sú v sekciách: prirodzené, šediny, fashion, zosvetľovače');
+ok(sec.indexOf('Korektory a tonery') > sec.indexOf('Zosvetľovače a superzosvetľovače'), 'korektory a tonery sú až za zosvetľovačmi');
+const firstNames = await p.evaluate(() => Array.prototype.slice.call(document.querySelectorAll('#grid .card h3'), 0, 3).map(e => e.textContent));
+ok(firstNames.every(n => /^\d{1,2}-0 /.test(n)), 'na začiatku sú prirodzené odtiene x-0 (nie korektory)');
+
+/* ručné poradie z administrácie („Poradie na webe“) */
+const man = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; const ns = P.filter(x => x.b === 'Fanola Farby' && secOf(x) === 2); const last = ns[ns.length - 1]; last.so = 1; redrawProducts(); const first = document.querySelector('#grid .gsec:nth-of-type(1)'); const secs = Array.prototype.slice.call(document.querySelectorAll('#grid > *')); let i = secs.findIndex(e => e.classList.contains('gsec') && /Fashion/.test(e.textContent)); const t = secs[i + 1].querySelector('h3').textContent; const r = { t, n: last.n }; last.so = null; return r; });
+ok(man.t === man.n.replace(/\s+/g, ' ') || man.t.indexOf(man.n.slice(0, 6)) === 0, 'produkt s ručným poradím 1 je prvý v svojej sekcii');
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 

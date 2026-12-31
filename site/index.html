@@ -213,6 +213,7 @@ tr.gift td{background:#eef5ee}
 .prow h3{font-size:16px;margin:0 0 3px}.prow .brand{font-size:12.5px;letter-spacing:.02em}.prow .per100{font-size:13px;color:var(--mut)}
 .prow .row{margin:0;flex-wrap:nowrap;justify-content:flex-end;gap:12px}.prow .row>strong:first-child{font-size:19px;min-width:84px;text-align:right}
 .prow .row .btn.s{flex:0 0 auto;min-width:120px}
+.gsec{grid-column:1/-1;margin:14px 0 4px;padding:10px 14px;border-radius:10px;font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5b4a30}td.gsec{border-radius:0;margin:0}h3.gsec{margin:14px 0 4px}
 .gh{margin:0;padding:12px 14px;font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#efe6d6;color:#5b4a30;position:sticky;top:0}
 @media(max-width:760px){.prow{grid-template-columns:56px 1fr}.prow .row{grid-column:1/-1;justify-content:space-between}.prow .im{width:56px;height:56px}}
 .card.lnk{cursor:pointer}.card.lnk:hover{box-shadow:0 4px 18px rgba(0,0,0,.1);text-decoration:none}
@@ -2708,7 +2709,31 @@ function shadeSort(arr){
   var key=function(x){var m=re.exec(String(x.n));return [x.b,/FRUITY/i.test(x.n)?1:0,+m[1],/^0\d/.test(m[2])?1000+parseInt(m[2],10):parseInt(m[2],10)]};
   sh.sort(function(a,b){var ka=key(a),kb=key(b);for(var i=0;i<4;i++){if(ka[i]<kb[i])return -1;if(ka[i]>kb[i])return 1}return 0});
   var out=arr.slice();slots.forEach(function(i,j){out[i]=sh[j]});return out}
-function plist(){return shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}))}
+/* farby: sekcie podľa použitia a v nich zoradenie podľa úrovne a tónu; zosvetľovače, korektory a tonery až na konci */
+var COLB={'Tutto Farby':1,'Fanola Farby':1,'Oro Therapy':1,'Nevitaly Farby':1};
+var SECN=[['nat','Prirodzené odtiene','#f3ebdc'],['sed','Odtiene na šediny','#e9e6ee'],['fas','Fashion odtiene','#f6e3e3'],['zos','Zosvetľovače a superzosvetľovače','#e4eef3'],['kor','Korektory a tonery','#e8f0e0'],['ost','Oxidanty a ostatné','#efe9dc']];
+function secOf(x){
+  var c=String(x.c||'')+' '+String(x.n||'');
+  if(/zosvetľ/i.test(x.c))return 3;
+  if(/korekt|toner/i.test(x.c)||/^korektor/i.test(x.n))return 4;
+  if(/oxidant|aktiv|activ/i.test(x.c))return 5;
+  if(/\bICE\b|no yellow/i.test(x.n)&&!/oxidant|aktivát/i.test(x.n))return 4;
+  var m=/^(\d{1,2})[-.](\d+)/.exec(String(x.n));
+  if(!m)return /zosvetľovač|bleach|blond/i.test(x.n)?3:/korektor|toner/i.test(x.n)?4:5;
+  var L=m[1],T=m[2];
+  if(T==='00'||(T==='0'&&/^(11|22|33|44|55|66|77|88|99)$/.test(L)))return 1;
+  if(T==='0')return 0;
+  return 2}
+function colOn(){return !!COLB[S.brand]&&!S.q}
+function colSort(arr){
+  var re=/^(\d{1,2})[-.](\d+)/,tn=function(t){return /^0\d/.test(t)?1000+parseInt(t,10):parseInt(t,10)};
+  var key=function(x){var m=re.exec(String(x.n));return [secOf(x),x.so==null?1:0,x.so==null?0:x.so,/FRUITY/i.test(x.n)?1:0,m?+m[1]:0,m?tn(m[2]):0]};
+  return arr.slice().sort(function(a,b){var ka=key(a),kb=key(b);for(var i=0;i<6;i++){if(ka[i]<kb[i])return -1;if(ka[i]>kb[i])return 1}return String(a.n).localeCompare(String(b.n),'sk',{numeric:true})})}
+function secHead(prev,x,kind){
+  if(!colOn())return null;var s0=secOf(x);if(s0===prev.s)return null;prev.s=s0;var d=SECN[s0];
+  if(kind==='tr'){var tr=document.createElement('tr');tr.innerHTML='<td colspan="4" class="gsec" style="background:'+d[2]+'">'+esc(d[1])+'</td>';return tr}
+  var h=document.createElement(kind==='rows'?'h3':'div');h.className='gsec';h.style.background=d[2];h.textContent=d[1];return h}
+function plist(){var r=shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvKind(x)===(S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}));if(colOn())return colSort(r);if(S.brand!=='Všetky'&&!S.q&&r.some(function(x){return x.so!=null}))return r.slice().sort(function(a,b){return (a.so==null?1:0)-(b.so==null?1:0)||(a.so==null?0:a.so-b.so)});return r}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
   var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+name);
@@ -2849,7 +2874,9 @@ function redrawProducts(){
   $('prod').classList.toggle('qmode',S.view==='table');$('grid').hidden=S.view!=='cards';$('tw').hidden=S.view!=='table'||!l.length;$('rowsv').hidden=S.view!=='rows'&&S.view!=='group';
   [['vc','cards'],['vr','rows'],['vq','table']].forEach(function(v){$(v[0]).setAttribute('aria-pressed',S.view===v[1])});
   var g=$('grid'),tb=$('tb');g.innerHTML='';tb.innerHTML='';
+  var pv={s:-1};
   l.forEach(function(x){
+    var sh=secHead(pv,x,'div');if(sh){g.appendChild(sh);var sh2=secHead({s:-1},x,'tr');if(sh2)tb.appendChild(sh2)}
     var d=document.createElement('article');d.className='card';
     var pp=per100(x);
     d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><p class="brand"><span>'+(codeOf(x)?codeLbl(x):esc(x.c))+'</span><span>'+esc(x.b)+'</span></p><h3>'+nb(x.n)+'</h3>';
@@ -2869,9 +2896,10 @@ function redrawProducts(){
   });
   var rv=$('rowsv');rv.innerHTML='';
   if(S.view==='rows'||S.view==='group'){
-    var lastC=null;
+    var lastC=null,pvr={s:-1};
     (S.view==='group'?l.slice().sort(function(a,b){return a.c<b.c?-1:a.c>b.c?1:0}):l).forEach(function(x){
       if(S.view==='group'&&x.c!==lastC){lastC=x.c;var h=document.createElement('h3');h.className='gh';h.textContent=x.c+' ('+l.filter(function(y){return y.c===x.c}).length+')';rv.appendChild(h)}
+      if(S.view==='rows'){var shr=secHead(pvr,x,'rows');if(shr)rv.appendChild(shr)}
       var d=document.createElement('article');d.className='prow lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
       var pp=per100(x);
       d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><div class="pt"><h3>'+nb(x.n)+'</h3><p class="brand" style="display:block">'+(codeOf(x)?'<span>'+codeLbl(x)+'</span> · ':'')+'<span>'+esc(x.b)+(S.view==='rows'?' · '+esc(x.c):'')+'</span></p>'+'</div>';
@@ -3553,7 +3581,7 @@ function lvApply(d){
   PALL.slice().forEach(function(x){
     var px=PX[x.id]||{},c=px.code||(/^k\d+$/.test(x.id)?x.id.slice(1):''),e=px.ean?String(px.ean):'';
     var k=(e&&byEan[e])||(c&&pr[c]?c:null),o=k?pr[k]:null;
-    if(o&&typeof o.stock==='number'){x.s=o.stock;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;x.lvc=o.category;{var nb=lvBrand(o);if(nb!=='Ostatné'&&!(x.b==='Fanola Farby'&&nb==='Fanola'))x.b=nb}/* značka podľa skladu Lovare (Trvalá Gold je Oro Therapy, nie Fanola) *//* cena zo skladu: veľkoobchodná (schválený klient), inak maloobchodná */if(typeof o.wholesale==='number')x.p=o.wholesale;else if(typeof o.price==='number'&&o.price>0)x.p=o.price;
+    if(o&&typeof o.stock==='number'){x.s=o.stock;x.so=typeof o.sortOrder==='number'?o.sortOrder:null;x.lv=1;x.lvsku=k;n++;used[k]=1;foto(x,o);x.lvb=o.brand;x.lvc=o.category;{var nb=lvBrand(o);if(nb!=='Ostatné'&&!(x.b==='Fanola Farby'&&nb==='Fanola'))x.b=nb}/* značka podľa skladu Lovare (Trvalá Gold je Oro Therapy, nie Fanola) *//* cena zo skladu: veľkoobchodná (schválený klient), inak maloobchodná */if(typeof o.wholesale==='number')x.p=o.wholesale;else if(typeof o.price==='number'&&o.price>0)x.p=o.price;
       if(LVD.indexOf(x.b)>=0&&o.category)x.c=lvCat(o.category);if(o.name)x.n=o.name /* názov vždy zo skladu */
       if(o.desc||o.short){PX[x.id]=PX[x.id]||{};PX[x.id].desc=o.desc||o.short}}
     else if(!x.lvnew&&LVK.indexOf(x.b)<0){x.s=0;x.lvx=1} /* web zrkadlí sklad Veľkoobchod: čo v ponuke z Lovare nie je, neukáže sa */
@@ -3561,7 +3589,7 @@ function lvApply(d){
   /* produkty, ktoré sú v Lovare a web ich ešte nemá */
   Object.keys(pr).forEach(function(k){
     if(used[k])return;var o=pr[k];if(!o||typeof o.stock!=='number'||!o.name||typeof o.price!=='number')return;
-    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:(o.price>0?o.price:lvColorPrice(o))),s:o.stock,pm:null,lv:1,lvnew:1,lvb:o.brand,lvc:o.category};
+    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:(o.price>0?o.price:lvColorPrice(o))),s:o.stock,so:typeof o.sortOrder==='number'?o.sortOrder:null,pm:null,lv:1,lvnew:1,lvb:o.brand,lvc:o.category};
     PX[id]={code:k,ean:o.ean||'',desc:o.desc||o.short||''};foto(x,o);PALL.push(x);n++;
   });
   LV.ok=true;LV.n=n;LV.total=PALL.length;LV.t=new Date();LV.err='';
