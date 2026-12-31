@@ -375,6 +375,18 @@ ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Y
   });
   ok(r.f === 'oro/color' && r.q === 'oro/prod' && r.subs === 'Farby,Produkty', 'Oro Therapy má podkategórie Farby a Produkty: ' + JSON.stringify(r));
 }
+{ // Nevitaly: Hyperkrom a Terrae masky idú na koniec
+  const r = await p.evaluate(() => {
+    const a = { id: 'n-h', n: 'Hyperkrom GREEN zelená Nevita', b: 'Nevitaly', c: 'Farby', p: 4, s: 3 };
+    const b = { id: 'n-t', n: 'Nevita Terrae maska Béžová 50ml', b: 'Nevitaly', c: 'Produkty', p: 12, s: 3 };
+    const c = { id: 'n-s', n: 'Nevita Filler šampón', b: 'Nevitaly', c: 'Produkty', p: 12, s: 3 };
+    S.mk = 'nev'; S.ms = null; S.q = '';
+    const o = nvLast([a, b, c]).map(x => x.id).join();
+    S.mk = null;
+    return o;
+  });
+  ok(r === 'n-s,n-h,n-t', 'Hyperkrom a Terrae masky sú na konci Nevitaly: ' + r);
+}
 { // Oxidant Nevitaly s ďalšou kategóriou sa ukáže v Niu_Tech aj Floressence
   const r = await p.evaluate(() => {
     const x = { id: 'ox-1', n: 'Oxidant NEW 6% 1000ml, Nevita', b: 'Nevitaly Farby', c: 'Farby', lvb: 'Nevitaly', lvc: 'Farby Niu_Tech', lvx: ['Farby Floressence'], p: 7, s: 5 };
