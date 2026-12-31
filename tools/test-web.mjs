@@ -654,12 +654,13 @@ if (pr) {
 
 /* odtieň kliknutý na vzorkovníku sa do akcie počíta ako produkt TuttoColors */
 {
-  const sh = await p.evaluate(() => { const x = PALL.filter(y => / farba TuttoColors$/.test(y.n) && (y.lvb || '').toLowerCase() === 'tutto')[0]; if (!x) return null; const code = x.n.replace(/ farba TuttoColors$/, '').replace(/\./g, '-'); const key = [code, code.replace('-', '/')].find(k => { S.cart = {}; S.cart['c-t-' + k] = { name: 'x', unit: 3, qty: 2, detail: 'Farba', meta: { kind: 'shade', key: k } }; const l = S.cart['c-t-' + k]; return !!lineProd('c-t-' + k, l); }); S.cart = {}; return key ? { key, lb: x.lvb } : null; });
-  ok(!!sh, 'odtieň zo vzorkovníka sa dá priradiť k produktu TuttoColors');
-  if (sh) {
-    const q = await p.evaluate((sh) => { PRM = [{ id: 't-sh', name: 'Skúška', brand: sh.lb, categories: [], buy: 3, free: 0, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }]; S.cart = { 'c-t-1': { name: 'x', unit: 3, qty: 2, detail: 'Farba', meta: { kind: 'shade', key: sh.key } } }; return promoProg(PRM[0], null).q; }, sh);
-    ok(q === 2, 'postup akcie počíta aj odtiene kliknuté na vzorkovníku (' + q + ' z 2)');
-  }
+  const q = await p.evaluate(() => {
+    PALL.push({ id: 't-shade', n: '3.0 farba TuttoColors', b: 'Tutto Farby', c: 'Farby', lvb: 'Tutto', lvc: 'Farby', p: 3 });
+    PRM = [{ id: 't-sh', name: 'Skúška', brand: 'Tutto', categories: [], buy: 3, free: 0, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }];
+    S.cart = { 'c-Tutto Farby-3-0': { name: 'x', unit: 3, qty: 2, detail: 'Farba', meta: { kind: 'shade', key: '3-0' } } };
+    const r = promoProg(PRM[0], null).q; S.cart = {}; PRM = []; return r;
+  });
+  ok(q === 2, 'postup akcie počíta aj odtiene kliknuté na vzorkovníku (' + q + ' z 2)');
 }
 
 /* náhľad košíka pri ikone vpravo hore */
