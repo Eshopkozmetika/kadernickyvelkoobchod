@@ -2802,6 +2802,14 @@ function openPromoGuide(a){
   PJ[a.id]=1;
   if(S.level<2){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:6px">'+esc(a.name)+'</h2><p>'+esc(promoDescNovy(a))+'</p><p class="pill">Akcie sú dostupné pre schválených kaderníkov. Prihláste sa, prosím.</p><div style="margin-top:14px"><button class="btn" type="button" id="pgx">Zavrieť</button></div>');$('pgx').onclick=closeDlg;return}
   S.pact=a.id;drawPromoStrip();var el=$('promostrip');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'})}
+/* zrušenie rozrobenej akcie: z košíka sa odoberú produkty, ktoré do akcie patria, a panel sa zatvorí */
+function akciaKusy(a){var k=[];Object.keys(S.cart).forEach(function(id){var l=S.cart[id],x=lineProd(id,l);if(!x)return;var hit=a.mode==='kombo'?a.trigger.concat(a.reward).some(function(t){return t.sku===x.lvsku}):pmMatch(a,x);if(hit)k.push(id)});return k}
+function zrusAkciu(a){
+  var ids=akciaKusy(a),n=ids.reduce(function(m,id){return m+S.cart[id].qty},0);
+  var hotovo=function(){ids.forEach(function(id){delete S.cart[id]});delete S.pvol[a.id];delete PJ[a.id];S.pact=null;closeDlg();cartUI();redrawProducts();drawPromoStrip()};
+  if(!ids.length){hotovo();return}
+  openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Zrušiť akciu?</h2><p>Z košíka sa odstráni '+n+' ks produktov, ktoré patria do akcie „'+esc(a.name)+'“. Ostatný tovar v košíku zostane.</p><div style="display:flex;gap:8px;margin-top:14px"><button class="btn g" type="button" id="za-ok">Áno, zrušiť akciu</button><button class="btn o" type="button" id="za-x">Nie</button></div>');
+  $('za-x').onclick=closeDlg;$('za-ok').onclick=hotovo}
 function closePromoPanel(){S.pact=null;drawPromoStrip()}
 /* otvorená akcia: namiesto bannerov sa nad vzorkovníkom ukáže celá podmienka, postup a čo ešte treba urobiť */
 function akciaPanel(a,it,pg){
@@ -2809,7 +2817,7 @@ function akciaPanel(a,it,pg){
   h+=pg?promoBar(pg):'<div style="font-weight:600;margin-top:6px">'+esc(it?it.msg:'')+'</div>';
   h+='<div style="font-size:14px;margin-top:8px">'+(pg&&pg.done?'Podmienka je splnená. Môžete pokračovať do košíka alebo nakupovať ďalej.':'Vyberte produkty nižšie na stránke. Pri farbách pridáte odtieň ľavým kliknutím na vzorkovníku, pravým tlačidlom myši uberiete 1 ks.')+'</div>';
   if(it&&it.vyber)h+='<h3 style="font-size:16px;margin:10px 0 6px">Vyberte produkt zadarmo</h3><div id="ppvol">'+pvolHtml(it.vyber)+'</div>';
-  h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="ppc">Pokračovať do košíka</button><button class="btn o" type="button" id="ppx">Nakupovať ďalej</button></div></div>';
+  h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="ppc">Pokračovať do košíka</button><button class="btn o" type="button" id="ppx">Nakupovať ďalej</button><button class="btn o" type="button" id="ppz">Zrušiť akciu</button></div></div>';
   return h}
 /* sledovanie akcie: koľko kusov už má klient v košíku a koľko mu chýba */
 function promoProg(a,it){
@@ -2832,7 +2840,7 @@ function drawPromoStrip(){
       h0+='<div class="bhc hot pj" role="button" tabindex="0" style="margin:0 0 10px;cursor:pointer"><span class="eyebrow">Akcia</span><strong>'+esc(a.name)+'</strong><div style="font-size:14px;margin-top:2px">'+esc(promoDescNovy(a))+'</div><span class="btn s" style="margin-top:6px">Vybrať akciu</span></div>'});
     if(act){
       el0.innerHTML=akciaPanel(act,actIt,promoProg(act,actIt));el0.hidden=false;
-      $('ppc').onclick=function(){go('cart')};$('ppx').onclick=closePromoPanel;
+      $('ppc').onclick=function(){go('cart')};$('ppx').onclick=closePromoPanel;$('ppz').onclick=function(){zrusAkciu(act)};
       Array.prototype.forEach.call(el0.querySelectorAll('#ppvol input[data-pid]'),function(r){r.onchange=function(){S.pvol[r.getAttribute('data-pid')]=r.value;cartUI();drawPromoStrip()}});
       return}
     if(h0){el0.innerHTML=h0;el0.hidden=false;Array.prototype.forEach.call(el0.querySelectorAll('.pj'),function(b,bi){var go=function(){var a=hits[bi];if(a.mode==='ponuka'){if(S.level<2)openPromoGuide(a);else tixPicker(a)}else openPromoGuide(a)};b.onclick=go;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}

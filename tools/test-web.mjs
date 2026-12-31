@@ -648,7 +648,13 @@ if (pr) {
   await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
   ok(/Ešte 1 ks/.test(await txt('#promostrip .ppn')), 'po ubratí kusu panel opäť hlási, koľko chýba');
   ok((await p.locator('#ppc').count()) === 1 && (await p.locator('#ppx').count()) === 1, 'panel má tlačidlá Pokračovať do košíka a Nakupovať ďalej');
-  await p.click('#ppx');
+  ok((await p.locator('#ppz').count()) === 1, 'panel má tlačidlo Zrušiť akciu');
+  await p.click('#ppz'); await p.waitForSelector('#za-ok');
+  await p.click('#za-x');
+  ok(await p.evaluate(() => Object.keys(S.cart).length) > 0, 'Zrušiť akciu: odpoveď Nie nič neodstráni');
+  await p.click('#ppz'); await p.click('#za-ok');
+  ok(await p.evaluate(() => Object.keys(S.cart).length) === 0 && await p.locator('#promostrip .ppn').count() === 0, 'Zrušiť akciu odoberie produkty akcie a zatvorí panel');
+  await p.click('#promostrip .pj'); await p.click('#ppx');
   ok(await p.locator('#promostrip .pj').count() === 1 && await p.locator('#promostrip .ppn').count() === 0, 'Nakupovať ďalej vráti bannery');
 }
 
