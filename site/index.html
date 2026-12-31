@@ -3780,7 +3780,7 @@ function auStart(){
   if(v)return auCall('verify',{t:v}).then(function(j){return auLogged(j,'E-mail je overený. Ste prihlásený.')}).catch(function(x){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Overenie sa nepodarilo</h2><p>'+esc(x.message)+'</p><button class="btn o" type="button" id="ox">Zavrieť</button>');$('ox').onclick=closeDlg});
   if(r){auNewPw(r);return Promise.resolve()}
   return auMe().then(function(){return RP.tok?rpLoad():0})}
-(function(){var e=document.getElementById('seo-static');if(e)e.remove()})();renderAll();go('shop');lvUI();if(LVH){wcLoad();scLoad();auStart().then(function(){return lvLoad()})}
+(function(){var e=document.getElementById('seo-static');if(e)e.remove()})();renderAll();go('shop');lvUI();if(LVH){var bc=document.createElement('div');bc.id='bootcv';bc.style.cssText='position:fixed;inset:0;z-index:99999;background:#f7f5f0;display:flex;align-items:center;justify-content:center;font:600 16px Georgia,serif;color:#1c1c1c';bc.textContent='Načítavam…';document.body.appendChild(bc);var bdone=function(){var e=document.getElementById('bootcv');if(e)e.remove()};setTimeout(bdone,8000);Promise.all([wcLoad(),scLoad(),auStart().then(function(){return lvLoad()})].map(function(p){return Promise.resolve(p).catch(function(){})})).then(function(){renderAll();bdone()})}
 
 /* ---------- ADRESY (URL) ---------- */
 /* Čisté adresy: /tutto-farby, /farby-a-oxidanty/oxidanty, /produkt/nazov-p12, /akcie ...
