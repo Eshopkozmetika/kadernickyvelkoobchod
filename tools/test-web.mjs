@@ -656,6 +656,12 @@ if (pr) {
   ok(await p.evaluate(() => Object.keys(S.cart).length) === 0 && await p.locator('#promostrip .ppn').count() === 0, 'Zrušiť akciu odoberie produkty akcie a zatvorí panel');
   await p.click('#promostrip .pj'); await p.click('#ppx');
   ok(await p.locator('#promostrip .pj').count() === 1 && await p.locator('#promostrip .ppn').count() === 0, 'Nakupovať ďalej vráti bannery');
+  await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
+  ok(await p.locator('#pbar:not([hidden])').count() === 1 && /2 z 3 ks/.test(await txt('#pbar')) && /ešte 1 ks/.test(await txt('#pbar')), 'tenký pruh akcie ukáže stav a čo ešte chýba');
+  ok((await p.locator('#pbc').count()) === 1 && (await p.locator('#pbe').count()) === 1 && (await p.locator('#pbz').count()) === 1, 'pruh má tri tlačidlá: Do košíka, Upraviť akciu, Zrušiť akciu');
+  await p.click('#pbe');
+  ok(await p.locator('#promostrip .ppn').count() === 1 && await p.locator('#pbar:not([hidden])').count() === 0, 'Upraviť akciu otvorí panel a pruh sa schová');
+  await p.click('#ppx');
 }
 
 /* odtieň kliknutý na vzorkovníku sa do akcie počíta ako produkt TuttoColors */
@@ -672,6 +678,18 @@ if (pr) {
 /* odhad dodania na karte */
 await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
 ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \d+\. \d+\./.test(await txt('#grid .card .dlv')), 'karta ukáže „Produkt vám dodáme do“ s dátumom');
+
+/* košík ponúkne vyššiu akciu len keď chýba najviac 5 ks */
+{
+  const r = await p.evaluate(() => {
+    const tp = { id: 't-p1', n: 'Skúška produkt', b: 'Tutto Farby', c: 'Farby', lvb: 'Tutto', lvc: 'Farbenie a tónovanie', p: 3, lvsku: 'TP1' }; PALL.push(tp); P.push(tp);
+    PRM = [{ id: 'a15', name: 'od 15', brand: 'Tutto', categories: [], buy: 15, free: 3, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }, { id: 'a25', name: 'od 25', brand: 'Tutto', categories: [], buy: 25, free: 5, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }];
+    const mk = (q) => { S.cart = { 't-p1': { name: 'Skúška produkt', unit: 3, qty: q, detail: '', meta: null } }; return promoRel(promoCalc()).map(i => i.a.id).join(','); };
+    const out = { a: mk(5), b: mk(10), c: mk(18), d: mk(22) };
+    S.cart = {}; PRM = []; return out;
+  });
+  ok(r.a === '' && r.b === 'a15' && r.c === 'a15' && r.d.indexOf('a25') > -1, 'košík ponúkne akciu len pri ≤5 ks do prahu: ' + JSON.stringify(r));
+}
 
 /* staršia rada TuttoColors ide do výpredajných sekcií za zodpovedajúcou sekciou */
 {
