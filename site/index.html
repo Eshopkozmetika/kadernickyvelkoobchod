@@ -2748,7 +2748,10 @@ function secHead(prev,x,kind){
   if(!colOn())return null;var s0=secOf(x);if(s0===prev.s)return null;prev.s=s0;var d=SECN[s0];
   if(kind==='tr'){var tr=document.createElement('tr');tr.innerHTML='<td colspan="4" class="gsec" style="background:'+d[2]+'">'+esc(d[1])+'</td>';return tr}
   var h=document.createElement(kind==='rows'?'h3':'div');h.className='gsec';h.style.background=d[2];h.textContent=d[1];return h}
-function plist(){var r=shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvIn(x,S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}));if(colOn())return colSort(r);if(S.brand!=='Všetky'&&!S.q&&r.some(function(x){return x.so!=null}))return r.slice().sort(function(a,b){return (a.so==null?1:0)-(b.so==null?1:0)||(a.so==null?0:a.so-b.so)});return r}
+/* Nevitaly: Hyperkrom a Terrae masky (vzorky, doplnky) idú na koniec, stránka začína hlavnými produktmi */
+function nvLast(r){if(S.q||!(S.mk==='nev'||S.brand==='Nevitaly'||S.brand==='Nevitaly Farby'))return r;var re=/hyperkrom|terrae/i,a=[],b=[];r.forEach(function(x){(re.test(x.n||'')?b:a).push(x)});return b.length?a.concat(b):r}
+function plist(){return nvLast(plist0())}
+function plist0(){var r=shadeSort(P.filter(function(x){return fpass(x)&&mpass(x)&&(S.brand!=='Nevitaly Farby'||x.b!=='Nevitaly Farby'||nvIn(x,S.nvt||'niu'))&&(x.n+' '+x.b+' '+((PX[x.id]||{}).code||'')+' '+((PX[x.id]||{}).ean||'')).toLowerCase().replace(/[-\/,]/g,'.').indexOf(S.q.toLowerCase().trim().replace(/[-\/,]/g,'.'))>-1}));if(colOn())return colSort(r);if(S.brand!=='Všetky'&&!S.q&&r.some(function(x){return x.so!=null}))return r.slice().sort(function(a,b){return (a.so==null?1:0)-(b.so==null?1:0)||(a.so==null?0:a.so-b.so)});return r}
 function stepperEl(id,name,unit,detail,sm){
   var q=qtyOf(id);var w=document.createElement('span');w.className='qty'+(sm?' sm':'');
   var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Menej: '+name);
