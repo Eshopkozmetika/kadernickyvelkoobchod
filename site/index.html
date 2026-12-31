@@ -312,7 +312,8 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 #s-cart .cksum{padding:12px}#s-cart .sr{padding:2px 0;font-size:13px}#s-cart .sr.t{font-size:16px;padding-top:6px}
 }
 @media(max-width:960px){#ckbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;box-shadow:0 -4px 14px rgba(0,0,0,.25)}#s-cart{padding-bottom:64px}}@media(min-width:961px){#ckbar{display:none!important}}
-.helpbox{margin-top:16px;padding:10px 12px;border-radius:6px;background:#f3ecdf;font-size:14px;color:var(--ink)}.helpbox a{color:var(--ink);font-weight:700;white-space:nowrap}.newbox{margin-top:18px;padding:16px;border-radius:8px;background:var(--ink);color:#fff;display:grid;gap:10px}.newbox span{font-size:14px;color:#d9d3ca}.newbox .btn{background:#b8893f;border-color:#b8893f;color:#fff}.regh{font-size:17px;margin:18px 0 6px;display:flex;align-items:center;gap:8px}.regh span{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}.regnote{margin:0 0 10px;font-size:13px;color:var(--mut)}.regnote a{color:var(--ink);font-weight:700;white-space:nowrap}.rg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lkres{display:grid;gap:4px;margin:-6px 0 10px}.lkres button{text-align:left;border:1px solid #cfc5b6;background:#fff;padding:8px 10px;border-radius:4px;cursor:pointer;display:grid}.lkres button span{font-size:12px;color:var(--mut)}@media(max-width:480px){.rg2{grid-template-columns:1fr}}
+.helpbox{margin-top:16px;padding:10px 12px;border-radius:6px;background:#f3ecdf;font-size:14px;color:var(--ink)}.helpbox a{color:var(--ink);font-weight:700;white-space:nowrap}.newbox{margin-top:18px;padding:16px;border-radius:8px;background:var(--ink);color:#fff;display:grid;gap:10px}.newbox span{font-size:14px;color:#d9d3ca}.newbox .btn{background:#b8893f;border-color:#b8893f;color:#fff}.regh{font-size:17px;margin:18px 0 6px;display:flex;align-items:center;gap:8px}.regh span{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}.rdr{display:grid;gap:8px;margin:0 0 6px}.rdo{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;cursor:pointer}.rdo input{margin-top:3px}.rdo small{display:block;color:var(--mut);font-size:13px;font-weight:400}.rdo:has(input:checked){border-color:var(--g,#2f5d50);background:rgba(47,93,80,.06)}
+.regnote{margin:0 0 10px;font-size:13px;color:var(--mut)}.regnote a{color:var(--ink);font-weight:700;white-space:nowrap}.rg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lkres{display:grid;gap:4px;margin:-6px 0 10px}.lkres button{text-align:left;border:1px solid #cfc5b6;background:#fff;padding:8px 10px;border-radius:4px;cursor:pointer;display:grid}.lkres button span{font-size:12px;color:var(--mut)}@media(max-width:480px){.rg2{grid-template-columns:1fr}}
 #s-cart .ck[hidden]{display:none}
 </style>
 </head>
@@ -3642,18 +3643,24 @@ function auInstall(){
   var REG_LOOK=true,REG_ADR=true; /* zapnúť po nasadení Lovaré: hľadanie firmy podľa IČO/názvu a uloženie adries */
   openReg=function(){
     function fld(id,label,type,ac,extra){return '<div class="fld"><label for="r-'+id+'">'+label+'</label><input id="r-'+id+'" type="'+type+'" autocomplete="'+(ac||'off')+'"'+(extra||'')+'></div>'}
-    var h='<h2 id="dlgt" style="font-size:28px;margin-bottom:4px">Zaregistrovať kaderníctvo</h2><p class="pill" style="margin:0 0 14px">Registrácia je bezplatná. Po overení e-mailu vašu žiadosť posúdime a po schválení uvidíte salónne ceny.</p><form id="rf" novalidate>';
-    h+='<h3 class="regh"><span>1</span> Kaderníctvo</h3>';
+    var h='<h2 id="dlgt" style="font-size:28px;margin-bottom:4px">Registrácia</h2><p class="pill" style="margin:0 0 14px" id="r-intro"></p><form id="rf" novalidate>';
+    h+='<h3 class="regh"><span>1</span> Kto ste</h3><div class="rdr" role="radiogroup" aria-label="Druh klienta">'+
+      [['ico','Kaderník s IČO','Salón alebo živnosť. Po schválení uvidíte salónne ceny.'],['bez-ico','Kaderník bez IČO','Ešte IČO nemáte, alebo ukončujete činnosť. Po overení uvidíte salónne ceny.'],['zakaznik','Koncový zákazník','Kupujete pre seba. Bez IČO, účet je hneď aktívny.']].map(function(o,i){return '<label class="rdo"><input type="radio" name="r-druh" value="'+o[0]+'"'+(i?'':' checked')+'><span><strong>'+o[1]+'</strong><small>'+o[2]+'</small></span></label>'}).join('')+'</div>';
+    h+='<div id="r-firma"><h3 class="regh"><span>2</span> Kaderníctvo</h3>';
     h+=fld('companyId','IČO (osem číslic)','text','off',' inputmode="numeric"');
     h+='<div id="r-look" class="lkres" hidden></div>';
-    h+='<p class="regnote">Nemáte ešte IČO? Zadajte <strong>88888888</strong> a vyplňte ostatné údaje. Pomôžeme vám s úpravou údajov, prípadne nám zavolajte: <a href="tel:+421905884942">0905 884 942</a>.</p>';
     h+=fld('companyName','Názov kaderníctva alebo firmy','text','organization');
-    h+=fld('vatNumber','IČ DPH (nepovinné)','text','off');
+    h+=fld('vatNumber','IČ DPH (nepovinné)','text','off')+'</div>';
+    h+='<div id="r-bez" hidden><p class="regnote">Bez IČO nás po odoslaní overíme telefonicky. Môžete nám aj zavolať: <a href="tel:+421905884942">0905 884 942</a>.</p>'+fld('companyNameB','Názov salónu (nepovinné)','text','organization')+'</div>';
     if(REG_ADR)h+=fld('street','Ulica a číslo','text','street-address')+'<div class="rg2">'+fld('zip','PSČ','text','postal-code')+fld('city','Mesto','text','address-level2')+'</div>'+fld('deliveryAddress','Doručovacia adresa (ak je iná)','text','off');
-    h+='<h3 class="regh"><span>2</span> Kontaktná osoba</h3><div class="rg2">'+fld('firstName','Meno','text','given-name')+fld('lastName','Priezvisko','text','family-name')+'</div>'+fld('phone','Telefón','tel','tel');
-    h+='<h3 class="regh"><span>3</span> Prístup</h3>'+fld('email','E-mail','email','email')+fld('password','Heslo (aspoň 8 znakov)','password','new-password');
+    h+='<h3 class="regh"><span>3</span> Kontaktná osoba</h3><div class="rg2">'+fld('firstName','Meno','text','given-name')+fld('lastName','Priezvisko','text','family-name')+'</div>'+fld('phone','Telefón','tel','tel');
+    h+='<h3 class="regh"><span>4</span> Prístup</h3>'+fld('email','E-mail','email','email')+fld('password','Heslo (aspoň 8 znakov)','password','new-password');
     h+='<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:10px 0"><input type="checkbox" id="r-ok" style="width:18px;height:18px;margin-top:2px"> <span>Súhlasím s obchodnými podmienkami a so spracovaním osobných údajov.</span></label><span class="err" id="r-err"></span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn g" type="submit" style="flex:1 1 200px">Odoslať registráciu</button><button class="btn o" type="button" id="rx">Zrušiť</button></div></form>'+HELP;
     openDlg(h);$('rx').onclick=closeDlg;
+    function druh(){var r=document.querySelector('input[name="r-druh"]:checked');return r?r.value:'ico'}
+    function pokaz(){var d=druh();$('r-firma').hidden=d!=='ico';$('r-bez').hidden=d!=='bez-ico';
+      $('r-intro').textContent=d==='zakaznik'?'Registrácia je bezplatná. Po overení e-mailu sa môžete prihlásiť.':'Registrácia je bezplatná. Po overení e-mailu vašu žiadosť posúdime a po schválení uvidíte salónne ceny.'}
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="r-druh"]'),function(r){r.onchange=pokaz});pokaz();
     if(REG_LOOK){var lt=null;function doLook(q){if(q.length<3){$('r-look').hidden=true;return}
         auCall('lookup?q='+encodeURIComponent(q),null,true).then(function(rows){var L=$('r-look');if(!rows.length){L.hidden=true;return}
           var qd=String(q).replace(/\s/g,'');if(/^\d{8}$/.test(qd)){var ex=rows.filter(function(r){return String(r.companyId).replace(/\s/g,'')===qd});if(ex.length===1){var r0=ex[0];$('r-companyName').value=r0.name;if(r0.vatId&&$('r-vatNumber')&&/^[A-Za-z]{2}\d/.test(r0.vatId))$('r-vatNumber').value=r0.vatId;if($('r-street')){$('r-street').value=r0.street||'';$('r-zip').value=r0.zip||'';$('r-city').value=r0.city||''}L.hidden=true;return}}
@@ -3661,11 +3668,14 @@ function auInstall(){
           Array.prototype.forEach.call(L.querySelectorAll('button'),function(b){b.onclick=function(){var r=rows[+b.getAttribute('data-i')];$('r-companyId').value=r.companyId;$('r-companyName').value=r.name;if(r.vatId&&$('r-vatNumber')&&/^[A-Za-z]{2}\d/.test(r.vatId))$('r-vatNumber').value=r.vatId;if($('r-street')){$('r-street').value=r.street||'';$('r-zip').value=r.zip||'';$('r-city').value=r.city||''}L.hidden=true}})}).catch(function(){})}
       $('r-companyId').oninput=function(){clearTimeout(lt);var v=this.value.trim();lt=setTimeout(function(){doLook(v)},350)};
       $('r-companyName').oninput=function(){clearTimeout(lt);var v=this.value.trim();lt=setTimeout(function(){doLook(v)},350)}}
-    $('rf').onsubmit=function(e){e.preventDefault();var d={terms:$('r-ok').checked};
+    $('rf').onsubmit=function(e){e.preventDefault();var d={terms:$('r-ok').checked,druh:druh()};
       ['companyId','companyName','vatNumber','firstName','lastName','phone','email','password','street','zip','city','deliveryAddress'].forEach(function(k){var el=$('r-'+k);if(el)d[k]=el.value.trim()});$('r-err').textContent='';
-      if(d.companyId==='88888888'&&!d.companyName)d.companyName=(d.firstName+' '+d.lastName).trim();
-      if(!/^\d{6,10}$/.test(d.companyId.replace(/\s/g,''))){$('r-err').textContent='Zadajte IČO. Ak ho ešte nemáte, napíšte 88888888 a kontaktujte administrátora: 0905 884 942.';return}
-      if(REG_ADR&&(!d.street||!d.zip||!d.city)){$('r-err').textContent='Vyplňte ulicu a číslo, PSČ a mesto sídla kaderníctva.';return}
+      if(d.druh==='bez-ico')d.companyName=($('r-companyNameB').value||'').trim();
+      if(d.druh!=='ico'){d.companyId='';d.vatNumber=''}
+      if(!d.firstName||!d.lastName){$('r-err').textContent='Vyplňte meno a priezvisko.';return}
+      if(d.druh==='ico'&&!/^\d{6,10}$/.test(d.companyId.replace(/\s/g,''))){$('r-err').textContent='Zadajte IČO (osem číslic). Ak ho nemáte, vyberte hore „Kaderník bez IČO“.';return}
+      if(d.druh==='ico'&&!d.companyName){$('r-err').textContent='Vyplňte názov kaderníctva alebo firmy.';return}
+      if(REG_ADR&&d.druh!=='zakaznik'&&(!d.street||!d.zip||!d.city)){$('r-err').textContent='Vyplňte ulicu a číslo, PSČ a mesto.';return}
       if(!d.terms){$('r-err').textContent='Súhlas je potrebný.';return}
       auCall('register',d).then(function(j){openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Skontrolujte e-mail</h2><p style="margin:0 0 16px">'+esc(j.message||'Poslali sme vám e-mail s odkazom na aktiváciu účtu.')+'</p><button class="btn o" type="button" id="rc">Zavrieť</button>');$('rc').onclick=closeDlg}).catch(function(x){$('r-err').textContent=x.message})}};
 }
