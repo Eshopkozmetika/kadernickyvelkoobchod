@@ -673,6 +673,12 @@ if (pr) {
 await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
 ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \d+\. \d+\./.test(await txt('#grid .card .dlv')), 'karta ukáže „Produkt vám dodáme do“ s dátumom');
 
+/* staršia rada TuttoColors ide do výpredajných sekcií za zodpovedajúcou sekciou */
+{
+  const r = await p.evaluate(() => ({ nf: secOf({ n: '5-0 farba TuttoColors FRUITY', c: 'Farbenie a tónovanie' }), nc: secOf({ n: '5-0 farba TuttoColors', c: 'Farbenie a tónovanie' }), sc: secOf({ n: '33-0 farba TuttoColors', c: 'Farbenie a tónovanie' }), sf: secOf({ n: '33-0 farba TuttoColors FRUITY', c: 'Farbenie a tónovanie' }), fc: secOf({ n: '6-66 farba TuttoColors', c: 'Farbenie a tónovanie' }), z: secOf({ n: 'Zosvetľovač WHITE TuttoColors', c: 'Zosvetľovače' }) }));
+  ok(r.nf === 0 && r.nc === 1 && r.sf === 2 && r.sc === 3 && r.fc === 5 && r.z === 6, 'výpredajné sekcie: ' + JSON.stringify(r));
+}
+
 /* odtieň bez produktu v ponuke je sivý a hlási Očakávame */
 {
   const r = await p.evaluate(() => { LVH = true; const had = PALL.some(x => x.n === '6-0 farba TuttoColors FRUITY'); if (!had) PALL.push({ id: 't-f60', n: '6-0 farba TuttoColors FRUITY', b: 'Tutto Farby', c: 'Farby', lvb: 'Tutto', lvc: 'Farbenie a tónovanie', p: 5.99, lvsku: 'T60' }); const a = shKey('6-0'), b = shKey('99-99'); LVH = false; return { a, b }; });
@@ -704,7 +710,7 @@ const firstNames = await p.evaluate(() => Array.prototype.slice.call(document.qu
 ok(firstNames.every(n => /^\d{1,2}-0 /.test(n)), 'na začiatku sú prirodzené odtiene x-0 (nie korektory)');
 
 /* ručné poradie z administrácie („Poradie na webe“) */
-const man = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; const ns = P.filter(x => x.b === 'Fanola Farby' && secOf(x) === 2); const last = ns[ns.length - 1]; last.so = 1; redrawProducts(); const first = document.querySelector('#grid .gsec:nth-of-type(1)'); const secs = Array.prototype.slice.call(document.querySelectorAll('#grid > *')); let i = secs.findIndex(e => e.classList.contains('gsec') && /Fashion/.test(e.textContent)); const t = secs[i + 1].querySelector('h3').textContent; const r = { t, n: last.n }; last.so = null; return r; });
+const man = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; const ns = P.filter(x => x.b === 'Fanola Farby' && secOf(x) === 4); const last = ns[ns.length - 1]; last.so = 1; redrawProducts(); const first = document.querySelector('#grid .gsec:nth-of-type(1)'); const secs = Array.prototype.slice.call(document.querySelectorAll('#grid > *')); let i = secs.findIndex(e => e.classList.contains('gsec') && /Fashion/.test(e.textContent)); const t = secs[i + 1].querySelector('h3').textContent; const r = { t, n: last.n }; last.so = null; return r; });
 ok(man.t === man.n.replace(/\s+/g, ' ') || man.t.indexOf(man.n.slice(0, 6)) === 0, 'produkt s ručným poradím 1 je prvý v svojej sekcii');
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }

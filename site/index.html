@@ -2719,8 +2719,10 @@ function shadeSort(arr){
   var out=arr.slice();slots.forEach(function(i,j){out[i]=sh[j]});return out}
 /* farby: sekcie podľa použitia a v nich zoradenie podľa úrovne a tónu; zosvetľovače, korektory a tonery až na konci */
 var COLB={'Tutto Farby':1,'Fanola Farby':1,'Oro Therapy':1,'Nevitaly Farby':1};
-var SECN=[['nat','Prírodné – Naturálne odtiene','#f3ebdc'],['sed','Odtiene na šediny','#e9e6ee'],['fas','Fashion odtiene','#f6e3e3'],['zos','Zosvetľovače a superzosvetľovače','#e4eef3'],['kor','Korektory a tonery','#e8f0e0'],['ost','Oxidanty a ostatné','#efe9dc']];
-function secOf(x){
+var SECN=[['nat','Prírodné – Naturálne odtiene','#f3ebdc'],['natv','Výpredaj – prírodné odtiene (staršia rada)','#f8f1e4'],['sed','Odtiene na šediny','#e9e6ee'],['sedv','Výpredaj – odtiene na šediny (staršia rada)','#f1eff5'],['fas','Fashion odtiene','#f6e3e3'],['fasv','Výpredaj – fashion odtiene (staršia rada)','#faeded'],['zos','Zosvetľovače a superzosvetľovače','#e4eef3'],['kor','Korektory a tonery','#e8f0e0'],['ost','Oxidanty a ostatné','#efe9dc']];
+/* staršia rada TuttoColors (bez FRUITY) sa ukáže vo vlastnej výpredajnej sekcii hneď za zodpovedajúcou sekciou */
+function secOf(x){var b=secBase(x);if(b>2)return [0,0,0,6,7,8][b];return [0,2,4][b]+((/TuttoColors/i.test(x.n)&&!/FRUITY/i.test(x.n))?1:0)}
+function secBase(x){
   var c=String(x.c||'')+' '+String(x.n||'');
   if(/zosvetľ/i.test(x.c))return 3;
   if(/korekt|toner/i.test(x.c)||/^korektor/i.test(x.n))return 4;
