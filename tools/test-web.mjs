@@ -377,11 +377,20 @@ ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Y
     S.mk = 'fan'; S.ms = 'noy';
     const hn = promoHits().map(o => o.a.id);
     S.ms = 'color'; const hc = promoHits().map(o => o.a.id);
+    PRM = [{ id: 'fp2', name: 'Fanola Color len v Color', mode: 'prah', brand: 'Fanola', categories: ['Farby'], buy: 15, free: 1, trigger: [], reward: [], sections: ['fan/Farby'] }];
+    S.ms = 'color'; const s1 = promoHits().map(o => o.a.id);
+    S.ms = 'prod'; const s2 = promoHits().map(o => o.a.id);
+    S.ms = null; const s3 = promoHits().map(o => o.a.id);
+    PRM = [{ id: 'fp3', name: 'Fanola celá značka', mode: 'prah', brand: 'Fanola', categories: ['Farby'], buy: 15, free: 1, trigger: [], reward: [], sections: ['fan'] }];
+    S.ms = 'color'; const s4 = promoHits().map(o => o.a.id);
+    PRM = [{ id: 'fp', name: 'Fanola: od 15 farieb', mode: 'prah', brand: 'Fanola', categories: ['Farby'], buy: 15, free: 1, trigger: [], reward: [] }, { id: 'nk', name: 'No Yellow zelený: dar', mode: 'kombo', brand: '', categories: [], buy: 0, free: 0, trigger: [{ sku: 'NYZ', qty: 1 }], reward: [{ sku: 'NYF', qty: 1 }] }];
+    globalThis.__sek = { s1, s2, s3, s4 };
     S.mk = null; S.ms = null; PRM = old; PALL.splice(PALL.indexOf(z), 1); PALL.splice(PALL.indexOf(f), 1); PALL.splice(PALL.indexOf(g), 1); P.splice(P.indexOf(g), 1); P.splice(P.indexOf(z), 1); P.splice(P.indexOf(f), 1);
-    return { sec, hn, hc };
+    return { sec, hn, hc, sek: globalThis.__sek };
   });
   ok(r.sec === 'noy', 'Zosvetľovač NY patrí do No Yellow: ' + r.sec);
   ok(r.hn.join() === 'nk', 'V No Yellow je len akcia No Yellow, nie akcia na farby Fanola: ' + r.hn);
+  ok(r.sek.s1.join() === 'fp2' && r.sek.s2.join() === '' && r.sek.s3.join() === 'fp2' && r.sek.s4.join() === 'fp3', 'Akcia vybraná pre sekciu sa ukáže len tam: ' + JSON.stringify(r.sek));
   ok(r.hc.includes('fp'), 'V Color ostáva akcia na farby Fanola: ' + r.hc);
 }
 await p.hover('#mtop [data-mk="nev"]');
