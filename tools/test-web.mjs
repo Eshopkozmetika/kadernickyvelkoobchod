@@ -164,7 +164,7 @@ await p.check('input[name=wb][value=ship]');
 await p.evaluate(() => { document.getElementById('opv').open = true; });
 ok(/Uvítací bonus: Doprava zdarma/.test(await txt('#opv')), 'bonus ide do objednávky ako riadok za 0 €');
 ok(await p.locator('#opv tr.gift').count() === 1, 'bonus je riadok s darčekovým štýlom');
-ok(/chýba|vyberte|bonus/i.test(await txt('#dbonus')) || (await txt('#dbonus')) !== '', 'ukazovateľ bonusu v košíku');
+ok((await p.locator('#dbonus').count()) === 0 && (await p.locator('#dock #dshow').count()) === 1, 'spodná lišta má jediné tlačidlo „Do košíka“');
 await p.check('#firstchk'); await p.uncheck('#firstchk');
 ok(!/uvítací bonus/i.test(await txt('#cartp')), 'bez prvej objednávky sa bonus neponúka');
 // odporúčanie: registrácia s kódom, schválenie, zaplatenie => odmena
@@ -651,6 +651,19 @@ if (pr) {
   await p.click('#ppx');
   ok(await p.locator('#promostrip .pj').count() === 1 && await p.locator('#promostrip .ppn').count() === 0, 'Nakupovať ďalej vráti bannery');
 }
+
+/* náhľad košíka pri ikone vpravo hore */
+await p.goto(url); await level(2);
+await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 2, x.b); });
+await p.hover('#cartb');
+ok(await p.locator('#mini:not([hidden])').count() === 1 && /V košíku/.test(await txt('#mini')) && /2 ks/.test(await txt('#mini')), 'prejdenie myšou nad košík ukáže jeho obsah');
+await p.click('#mini [data-mrm]');
+ok(/prázdny/.test(await txt('#mini')), 'krížik v náhľade odstráni položku');
+await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 1, x.b); go('cart'); });
+await p.click('#cartclr');
+ok(/Vyprázdniť košík\?/.test(await txt('#dlg')) && (await p.evaluate(() => Object.keys(S.cart).length)) === 1, 'vyprázdnenie košíka sa najprv pýta');
+await p.click('#cc-ok');
+ok((await p.evaluate(() => Object.keys(S.cart).length)) === 0, 'po potvrdení je košík prázdny');
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
