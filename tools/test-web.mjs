@@ -673,6 +673,12 @@ if (pr) {
 await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
 ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \d+\. \d+\./.test(await txt('#grid .card .dlv')), 'karta ukáže „Produkt vám dodáme do“ s dátumom');
 
+/* odtieň bez produktu v ponuke je sivý a hlási Očakávame */
+{
+  const r = await p.evaluate(() => { LVH = true; const had = PALL.some(x => x.n === '6-0 farba TuttoColors FRUITY'); if (!had) PALL.push({ id: 't-f60', n: '6-0 farba TuttoColors FRUITY', b: 'Tutto Farby', c: 'Farby', lvb: 'Tutto', lvc: 'Farbenie a tónovanie', p: 5.99, lvsku: 'T60' }); const a = shKey('6-0'), b = shKey('99-99'); LVH = false; return { a, b }; });
+  ok(r.a === '6-0|F' && r.b === null, 'odtieň s FRUITY produktom sa viaže na FRUITY, bez produktu je null (' + r.a + ', ' + r.b + ')');
+}
+
 /* náhľad košíka pri ikone vpravo hore */
 await p.goto(url); await level(2);
 await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 2, x.b); });
