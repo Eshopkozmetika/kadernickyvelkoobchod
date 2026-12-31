@@ -648,6 +648,14 @@ if (pr) {
   await p.click('#pgx');
   ok(await p.locator('#promotrack:not([hidden])').count() === 1 && /2 \/ 3/.test(await txt('#promotrack')), 'pevný pruh sleduje postup 2 / 3');
 }
+
+/* farby: sekcie a poradie */
+await p.goto(url); await level(2);
+const sec = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; redrawProducts(); return Array.prototype.map.call(document.querySelectorAll('#grid .gsec'), e => e.textContent); });
+ok(sec.join('|').startsWith('Prirodzené odtiene|Odtiene na šediny|Fashion odtiene|Zosvetľovače'), 'farby sú v sekciách: prirodzené, šediny, fashion, zosvetľovače');
+ok(sec.indexOf('Korektory a tonery') > sec.indexOf('Zosvetľovače a superzosvetľovače'), 'korektory a tonery sú až za zosvetľovačmi');
+const firstNames = await p.evaluate(() => Array.prototype.slice.call(document.querySelectorAll('#grid .card h3'), 0, 3).map(e => e.textContent));
+ok(firstNames.every(n => /^\d{1,2}-0 /.test(n)), 'na začiatku sú prirodzené odtiene x-0 (nie korektory)');
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
