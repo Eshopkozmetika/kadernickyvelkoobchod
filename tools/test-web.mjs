@@ -366,6 +366,24 @@ await p.click('#mtop .mi:has([data-mk="fan"]) [data-ms="noy"]');
 ok(/#\/kategoria\/fanola\/no-yellow$/.test(await p.evaluate(() => location.href)), 'adresa podkategórie menu');
 const nny = await p.evaluate(() => P.filter(x => /no yellow|antigiallo/i.test(x.n) && (x.b === 'Fanola' || x.b === 'Fanola Farby')).length);
 ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Yellow produkty');
+{ // No Yellow: zosvetľovač s „NY“ v názve patrí do No Yellow a akcia na farby Fanola sa tam neukazuje
+  const r = await p.evaluate(() => {
+    const z = { id: 'ny-z', n: 'Zosvetľovač NY Zelený prášok', b: 'Fanola Farby', c: 'Zosvetľovače', lvb: 'Fanola', lvc: 'Farby', lvsku: 'NYZ', p: 9, s: 3 };
+    const f = { id: 'ny-f', n: '8 ICE farba No Yellow', b: 'Fanola Farby', c: 'Farby', lvb: 'Fanola', lvc: 'Farby', lvsku: 'NYF', p: 3, s: 3 };
+    const g = { id: 'ny-g', n: '6.0 Fanola farba', b: 'Fanola Farby', c: 'Farby', lvb: 'Fanola', lvc: 'Farby', lvsku: 'NYG', p: 3, s: 3 };
+    PALL.push(z, f, g); P.push(z, f, g); LVH = true;
+    const old = PRM; PRM = [{ id: 'fp', name: 'Fanola: od 15 farieb', mode: 'prah', brand: 'Fanola', categories: ['Farby'], buy: 15, free: 1, trigger: [], reward: [] }, { id: 'nk', name: 'No Yellow zelený: dar', mode: 'kombo', brand: '', categories: [], buy: 0, free: 0, trigger: [{ sku: 'NYZ', qty: 1 }], reward: [{ sku: 'NYF', qty: 1 }] }];
+    const sec = mcat(z)[1];
+    S.mk = 'fan'; S.ms = 'noy';
+    const hn = promoHits().map(o => o.a.id);
+    S.ms = 'color'; const hc = promoHits().map(o => o.a.id);
+    S.mk = null; S.ms = null; PRM = old; PALL.splice(PALL.indexOf(z), 1); PALL.splice(PALL.indexOf(f), 1); PALL.splice(PALL.indexOf(g), 1); P.splice(P.indexOf(g), 1); P.splice(P.indexOf(z), 1); P.splice(P.indexOf(f), 1);
+    return { sec, hn, hc };
+  });
+  ok(r.sec === 'noy', 'Zosvetľovač NY patrí do No Yellow: ' + r.sec);
+  ok(r.hn.join() === 'nk', 'V No Yellow je len akcia No Yellow, nie akcia na farby Fanola: ' + r.hn);
+  ok(r.hc.includes('fp'), 'V Color ostáva akcia na farby Fanola: ' + r.hc);
+}
 await p.hover('#mtop [data-mk="nev"]');
 ok(await p.locator('#mtop .mi:has([data-mk="nev"]) .dd button:visible').count() === 4, 'Nevitaly: Farby Niu_Tech, Farby Floressence, Produkty, Styling');
 await p.click('#mtop .mi:has([data-mk="nev"]) [data-ms="flo"]');
@@ -656,6 +674,12 @@ if (pr) {
   ok(await p.evaluate(() => Object.keys(S.cart).length) === 0 && await p.locator('#promostrip .ppn').count() === 0, 'Zrušiť akciu odoberie produkty akcie a zatvorí panel');
   await p.click('#promostrip .pj'); await p.click('#ppx');
   ok(await p.locator('#promostrip .pj').count() === 1 && await p.locator('#promostrip .ppn').count() === 0, 'Nakupovať ďalej vráti bannery');
+  await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
+  ok(await p.locator('#pbar:not([hidden])').count() === 1 && /2 z 3 ks/.test(await txt('#pbar')) && /ešte 1 ks/.test(await txt('#pbar')), 'tenký pruh akcie ukáže stav a čo ešte chýba');
+  ok((await p.locator('#pbc').count()) === 1 && (await p.locator('#pbe').count()) === 1 && (await p.locator('#pbz').count()) === 1, 'pruh má tri tlačidlá: Do košíka, Upraviť akciu, Zrušiť akciu');
+  await p.click('#pbe');
+  ok(await p.locator('#promostrip .ppn').count() === 1 && await p.locator('#pbar:not([hidden])').count() === 0, 'Upraviť akciu otvorí panel a pruh sa schová');
+  await p.click('#ppx');
 }
 
 /* odtieň kliknutý na vzorkovníku sa do akcie počíta ako produkt TuttoColors */
@@ -672,6 +696,18 @@ if (pr) {
 /* odhad dodania na karte */
 await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
 ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \d+\. \d+\./.test(await txt('#grid .card .dlv')), 'karta ukáže „Produkt vám dodáme do“ s dátumom');
+
+/* košík ponúkne vyššiu akciu len keď chýba najviac 5 ks */
+{
+  const r = await p.evaluate(() => {
+    const tp = { id: 't-p1', n: 'Skúška produkt', b: 'Tutto Farby', c: 'Farby', lvb: 'Tutto', lvc: 'Farbenie a tónovanie', p: 3, lvsku: 'TP1' }; PALL.push(tp); P.push(tp);
+    PRM = [{ id: 'a15', name: 'od 15', brand: 'Tutto', categories: [], buy: 15, free: 3, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }, { id: 'a25', name: 'od 25', brand: 'Tutto', categories: [], buy: 25, free: 5, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }];
+    const mk = (q) => { S.cart = { 't-p1': { name: 'Skúška produkt', unit: 3, qty: q, detail: '', meta: null } }; return promoRel(promoCalc()).map(i => i.a.id).join(','); };
+    const out = { a: mk(5), b: mk(10), c: mk(18), d: mk(22) };
+    S.cart = {}; PRM = []; return out;
+  });
+  ok(r.a === '' && r.b === 'a15' && r.c === 'a15' && r.d.indexOf('a25') > -1, 'košík ponúkne akciu len pri ≤5 ks do prahu: ' + JSON.stringify(r));
+}
 
 /* staršia rada TuttoColors ide do výpredajných sekcií za zodpovedajúcou sekciou */
 {
