@@ -636,17 +636,20 @@ ok(!!pr, 'testovacia značka pre akcie nájdená');
 if (pr) {
   await p.evaluate((pr) => { PRM = [{ id: 't-prah', name: 'Skúška: od 3 ks produkt zadarmo', brand: pr.b, categories: [], buy: 3, free: 0, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }]; PNAM = { X: 'Darček' }; S.brand = pr.brand; S.mk = null; renderAll(); }, pr);
   ok(await p.locator('#promostrip .pj').count() === 1, 'banner akcie je aktívny (klikateľný)');
-  ok(/Zatiaľ nemáte vložené/.test(await txt('#promostrip')), 'banner pri prázdnom košíku vyzýva na výber');
+  ok(!/%|Máte už vložené|Zatiaľ nemáte|Ešte \d+ ks/.test(await txt('#promostrip')), 'banner je len reklama: bez percent a postupu');
+  ok(/Vybrať akciu/.test(await txt('#promostrip .pj')), 'tlačidlo banneru je „Vybrať akciu“');
   await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
-  ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#promostrip')) && /Ešte 1 ks/.test(await txt('#promostrip')), 'banner ukáže, koľko už má vložené a koľko chýba');
+  ok(!/Máte už vložené/.test(await txt('#promostrip')), 'banner nehlási postup ani po vložení tovaru');
   await p.locator('#promostrip .pj').first().click();
-  ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#dlg')) && (await p.locator('#dlg [data-p]').count()) > 0, 'klik na akciu otvorí sprievodcu s produktmi a stavom');
-  await p.locator('#dlg [data-p]').first().click();
-  ok(/Akcia uplatnená/.test(await txt('#pgstat')), 'sprievodca po splnení podmienky ohlási „Akcia uplatnená“');
-  await p.locator('#dlg [data-m]').first().click();
-  ok(/Ešte 1 ks/.test(await txt('#pgstat')), 'po ubratí kusu sprievodca opäť hlási, koľko chýba');
-  await p.click('#pgx');
-  ok(await p.locator('#promotrack:not([hidden])').count() === 1 && /2 \/ 3/.test(await txt('#promotrack')), 'pevný pruh sleduje postup 2 / 3');
+  ok(await p.locator('#promostrip .pj').count() === 0 && await p.locator('#promostrip .ppn').count() === 1, 'klik na akciu nahradí bannery panelom akcie');
+  ok(/Máte už vložené: 2 z 3 ks/.test(await txt('#promostrip')) && /Ešte 1 ks/.test(await txt('#promostrip')) && /67 %/.test(await txt('#promostrip')), 'panel ukáže vložené kusy, percentá a čo chýba');
+  await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 3, x.b); }, pr);
+  ok(/Akcia uplatnená/.test(await txt('#promostrip .ppn')) && /Podmienka je splnená/.test(await txt('#promostrip .ppn')), 'po splnení panel ohlási „Akcia uplatnená“');
+  await p.evaluate((pr) => { const x = prod(pr.id); setLine(x.id, x.n, x.p, 2, x.b); }, pr);
+  ok(/Ešte 1 ks/.test(await txt('#promostrip .ppn')), 'po ubratí kusu panel opäť hlási, koľko chýba');
+  ok((await p.locator('#ppc').count()) === 1 && (await p.locator('#ppx').count()) === 1, 'panel má tlačidlá Pokračovať do košíka a Nakupovať ďalej');
+  await p.click('#ppx');
+  ok(await p.locator('#promostrip .pj').count() === 1 && await p.locator('#promostrip .ppn').count() === 0, 'Nakupovať ďalej vráti bannery');
 }
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
