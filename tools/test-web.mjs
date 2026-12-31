@@ -652,6 +652,16 @@ if (pr) {
   ok(await p.locator('#promostrip .pj').count() === 1 && await p.locator('#promostrip .ppn').count() === 0, 'Nakupovať ďalej vráti bannery');
 }
 
+/* odtieň kliknutý na vzorkovníku sa do akcie počíta ako produkt TuttoColors */
+{
+  const sh = await p.evaluate(() => { const x = PALL.filter(y => / farba TuttoColors$/.test(y.n) && (y.lvb || '').toLowerCase() === 'tutto')[0]; if (!x) return null; const code = x.n.replace(/ farba TuttoColors$/, '').replace(/\./g, '-'); const key = [code, code.replace('-', '/')].find(k => { S.cart = {}; S.cart['c-t-' + k] = { name: 'x', unit: 3, qty: 2, detail: 'Farba', meta: { kind: 'shade', key: k } }; const l = S.cart['c-t-' + k]; return !!lineProd('c-t-' + k, l); }); S.cart = {}; return key ? { key, lb: x.lvb } : null; });
+  ok(!!sh, 'odtieň zo vzorkovníka sa dá priradiť k produktu TuttoColors');
+  if (sh) {
+    const q = await p.evaluate((sh) => { PRM = [{ id: 't-sh', name: 'Skúška', brand: sh.lb, categories: [], buy: 3, free: 0, mode: 'prah', trigger: [], reward: [{ sku: 'X', qty: 1 }] }]; S.cart = { 'c-t-1': { name: 'x', unit: 3, qty: 2, detail: 'Farba', meta: { kind: 'shade', key: sh.key } } }; return promoProg(PRM[0], null).q; }, sh);
+    ok(q === 2, 'postup akcie počíta aj odtiene kliknuté na vzorkovníku (' + q + ' z 2)');
+  }
+}
+
 /* náhľad košíka pri ikone vpravo hore */
 await p.goto(url); await level(2);
 await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 2, x.b); });
@@ -667,7 +677,7 @@ ok((await p.evaluate(() => Object.keys(S.cart).length)) === 0, 'po potvrdení je
 /* farby: sekcie a poradie */
 await p.goto(url); await level(2);
 const sec = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; redrawProducts(); return Array.prototype.map.call(document.querySelectorAll('#grid .gsec'), e => e.textContent); });
-ok(sec.join('|').startsWith('Prirodzené odtiene|Odtiene na šediny|Fashion odtiene|Zosvetľovače'), 'farby sú v sekciách: prirodzené, šediny, fashion, zosvetľovače');
+ok(sec.join('|').startsWith('Prírodné – Naturálne odtiene|Odtiene na šediny|Fashion odtiene|Zosvetľovače'), 'farby sú v sekciách: prirodzené, šediny, fashion, zosvetľovače');
 ok(sec.indexOf('Korektory a tonery') > sec.indexOf('Zosvetľovače a superzosvetľovače'), 'korektory a tonery sú až za zosvetľovačmi');
 const firstNames = await p.evaluate(() => Array.prototype.slice.call(document.querySelectorAll('#grid .card h3'), 0, 3).map(e => e.textContent));
 ok(firstNames.every(n => /^\d{1,2}-0 /.test(n)), 'na začiatku sú prirodzené odtiene x-0 (nie korektory)');
