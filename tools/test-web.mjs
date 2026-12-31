@@ -669,6 +669,10 @@ if (pr) {
   ok(q === 2, 'postup akcie počíta aj odtiene kliknuté na vzorkovníku (' + q + ' z 2)');
 }
 
+/* odhad dodania na karte */
+await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
+ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \d+\. \d+\./.test(await txt('#grid .card .dlv')), 'karta ukáže „Produkt vám dodáme do“ s dátumom');
+
 /* náhľad košíka pri ikone vpravo hore */
 await p.goto(url); await level(2);
 await p.evaluate(() => { const x = P.filter(y => y.p !== null && canOrder(y.b, y.c))[0]; setLine(x.id, x.n, x.p, 2, x.b); });

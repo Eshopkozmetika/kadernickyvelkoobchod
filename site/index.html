@@ -2752,6 +2752,8 @@ function stepperEl(id,name,unit,detail,sm){
 var SKH=['1.1','6.1','1.5','8.5','5.7','29.8','1.9','15.9','1.11','17.11','24.12','25.12','26.12'];
 function dlvDate(from){var d=new Date(from||Date.now()),n=0;while(n<2){d.setDate(d.getDate()+1);var w=d.getDay();if(w!==0&&w!==6&&SKH.indexOf(d.getDate()+'.'+(d.getMonth()+1))<0)n++}return d.getDate()+'. '+(d.getMonth()+1)+'.'}
 function dlvEl(){var e=document.createElement('span');e.className='dlv';e.innerHTML='<span class="dl">Produkt Vám dodáme<br></span><span class="dm">Dodáme </span><strong>do '+dlvDate()+'</strong>';return e}
+/* odhad dodania: dnes + 2 pracovné dni (rovnako ako na Lovaré, bez sviatkov) */
+function dodanieDo(){var d=new Date(),n=2;while(n>0){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)n--}return d.getDate()+'. '+(d.getMonth()+1)+'.'}
 function accessCell(x,td,card){
   /* returns price html and appends action to container */
   var seep=canSeePrice(x.b,x.c),ord=canOrder(x.b,x.c);
@@ -2764,6 +2766,7 @@ function accessCell(x,td,card){
   }
   if(x.p===null){var np=document.createElement('span');np.className='pill';np.textContent='Cena po schválení účtu';td.appendChild(np);return}
   var st=document.createElement('strong');st.style.fontSize=card?'34px':'20px';st.style.lineHeight='1.1';st.textContent=price;td.appendChild(st);
+  if(card&&ord){var dv=document.createElement('span');dv.className='dlv';dv.textContent='Produkt vám dodáme do '+dodanieDo();td.appendChild(dv)}
   if(!ord){var s2=document.createElement('span');s2.className='pill';s2.textContent=S.level===0?'Objednávanie po schválení':'Objednávanie po overení účtu';td.appendChild(s2);return}
   if(x.p===null){return}
   if(qtyOf(x.id)){if(card){var vk=document.createElement('span');vk.className='pill';vk.textContent='V košíku:';td.appendChild(vk)}td.appendChild(stepperEl(x.id,x.n,x.p,x.b))}
