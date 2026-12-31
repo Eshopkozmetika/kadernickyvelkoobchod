@@ -1768,7 +1768,7 @@ function saveRules(){if(LVH){wcSaveRules();return}try{localStorage.setItem('kvo-
   Object.keys(j.R||{}).forEach(function(b){if(RULES[b])['vis','price','ord'].forEach(function(k){if(j.R[b]&&j.R[b][k])RULES[b][k]=j.R[b][k]})});
   Object.keys(j.C||{}).forEach(function(k){var b=k.split('||')[0];if(RULES[b]&&j.C[k]&&Object.keys(j.C[k]).length)CR[k]=j.C[k]})}catch(e){}})();
 function rule(b,c,k){var o=c&&CR[b+'||'+c];return o&&o[k]?o[k]:RULES[b][k]}
-function canSeeProd(x){return rule(x.b,x.c,'vis')==='verejne'||S.level>=2}
+function canSeeProd(x){return rule(x.b,x.c,'vis')==='verejne'&&(!S.retail||rule(x.b,x.c,'ord')==='verejne')||S.level>=2}
 function canSeePrice(b,c){var r=rule(b,c,'price');return r==='verejne'||(r==='prihlasenie'&&S.level>=1)||(r==='schvalenie'&&S.level>=2)}
 function canOrder(b,c){return rule(b,c,'ord')==='verejne'||S.level>=2}
 function lockMsg(b,c){
@@ -2093,13 +2093,14 @@ function ordBody(){
     else if(l.meta||!x||!x.lvsku)er.push('Položku „'+l.name+'“ zatiaľ nie je možné objednať online. Odoberte ju z košíka alebo nás kontaktujte.');
     else items.push({sku:x.lvsku,quantity:l.qty})});
   {var mg={};items=items.filter(function(i){if(mg[i.sku]){mg[i.sku].quantity+=i.quantity;return false}mg[i.sku]=i;return true})} /* rovnaký produkt z karty aj z tabuľky odtieňov sa spojí */
-  if(typeof LVH!=='undefined'&&LVH&&S.level<2)er.unshift(S.level===1?'Váš účet ešte nie je schválený. Objednávku môžete odoslať až po schválení, ozveme sa vám e-mailom.':'Na odoslanie objednávky sa najprv prihláste. Objednávať môžu len schválení kaderníci.');
+  if(typeof LVH!=='undefined'&&LVH&&S.level<2&&!S.retail)er.unshift(S.level===1?'Váš účet ešte nie je schválený. Objednávku môžete odoslať až po schválení, ozveme sa vám e-mailom.':'Na odoslanie objednávky sa najprv prihláste. Objednávať môžu len schválení kaderníci.');
   if(S.coupon||S.bonus)er.push('Kupóny, uvítací bonus a darčeky pripravujeme. Pre túto objednávku ich odoberte z košíka.');
   if(S.rep&&!RP.tok)er.push('Objednávku za klienta zatiaľ zadáte cez svojho obchodného zástupcu.');
   if(RP.tok&&!S.repClient)er.push('Vyberte klienta, pre ktorého objednávku zadávate.');
   if(S.dlv==='packeta')er.push('Výdajné miesta Packeta pripravujeme. Zvoľte kuriéra alebo osobný odber.');
   var pay=ordPay();if(!pay)er.push('Zvoľte spôsob platby.');
-  [['o-firm','Vyplňte názov salónu alebo firmy.'],['o-ico','Vyplňte IČO.'],['o-os','Vyplňte kontaktnú osobu.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte fakturačnú adresu.']].forEach(function(f){if(!v(f[0]))er.push(f[1])});
+  if(S.retail)Object.keys(S.cart).forEach(function(k){var x=prod(k);if(x&&!canOrder(x.b,x.c))er.push('Položku „'+x.n+'“ si môžu objednať len kaderníci so schváleným účtom. Odoberte ju z košíka.')});
+  (S.retail?[['o-os','Vyplňte meno a priezvisko.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte adresu.']]:[['o-firm','Vyplňte názov salónu alebo firmy.'],['o-ico','Vyplňte IČO.'],['o-os','Vyplňte kontaktnú osobu.'],['o-tel','Vyplňte telefón.'],['o-em','Vyplňte e-mail.'],['o-fa','Vyplňte fakturačnú adresu.']]).forEach(function(f){if(!v(f[0]))er.push(f[1])});
   promoCalc().items.forEach(function(i){if(i.vyber&&!S.pvol[i.vyber.id])er.push('Vyberte produkt zadarmo k akcii „'+i.vyber.name+'“.')});
   tixChyba().forEach(function(m){er.push(m)});
   if(S.tgift&&!tierState().reached)er.push('Vybraný darček zatiaľ nie je možné pridať — hodnota tovaru nedosahuje hranicu. Odoberte darček.');
@@ -2115,9 +2116,25 @@ function ordBody(){
   if(RP.tok&&S.repClient){b.repToken=RP.tok;b.repCustomerId=S.repClient}else if(AU.tok)b.accessToken=AU.tok;
   return{b:b};
 }
-function realOrder(c){
+/* Kaderník s dvoma adresami (sídlo a prevádzka) si pri odoslaní potvrdí, kam sa tovar pošle. Predvolená je prevádzka. */
+function shipParse(t){var m=String(t||'').match(/^(.*?),?\s*(\d{3}\s?\d{2})\s+(.+)$/);return m?{street:m[1],zip:m[2].replace(/\s/g,''),city:m[3]}:{street:String(t||''),zip:'',city:''}}
+function shipChoices(){
+  if(S.repClient||S.retail||!AU.me||!AU.me.branch||!AU.me.address)return null;
+  var a=shipParse(AU.me.address),b=AU.me.branch;if(!a.street||!b.street)return null;
+  var same=function(x,y){return x.street.toLowerCase()===y.street.toLowerCase()&&String(x.zip).replace(/\s/g,'')===String(y.zip).replace(/\s/g,'')&&x.city.toLowerCase()===y.city.toLowerCase()};
+  if(same(a,{street:b.street,zip:b.zip,city:b.city}))return null;
+  return[{k:'prev',n:'Adresa prevádzky',a:{street:b.street,zip:String(b.zip).replace(/\s/g,''),city:b.city}},{k:'sidlo',n:'Adresa sídla',a:{street:a.street,zip:a.zip,city:a.city}}]}
+function shipAsk(ch,cb){
+  var h='<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Kam poslať tovar?</h2><p style="margin:0 0 12px;color:var(--mut)">Máte uvedené dve adresy. Potvrďte, na ktorú sa objednávka doručí.</p><div class="rdr" role="radiogroup">';
+  ch.forEach(function(c,i){h+='<label class="rdo"><input type="radio" name="sh-a" value="'+c.k+'"'+(i?'':' checked')+'><span><strong>'+c.n+'</strong><small>'+esc(c.a.street+', '+c.a.zip+' '+c.a.city)+'</small></span></label>'});
+  h+='</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn g" type="button" id="sh-ok">Poslať sem</button><button class="btn o" type="button" id="sh-x">Zrušiť</button></div>';
+  openDlg(h);$('sh-x').onclick=closeDlg;
+  $('sh-ok').onclick=function(){var v=document.querySelector('input[name="sh-a"]:checked').value,c=ch.filter(function(x){return x.k===v})[0];closeDlg();cb(c)}}
+function realOrder(c,vyber){
   if(ORD.busy)return;
   var r=ordBody();if(r.er){$('oerr').textContent=r.er.join(' ');return}
+  if(r.b.shippingAddress&&!vyber){var ch=shipChoices();if(ch){shipAsk(ch,function(x){realOrder(c,x)});return}}
+  if(r.b.shippingAddress&&vyber){r.b.shippingAddress={street:vyber.a.street,houseNumber:'',city:vyber.a.city,zip:vyber.a.zip,country:'SK'};r.b.customerNote=(r.b.customerNote?r.b.customerNote+' | ':'')+'Doručiť na: '+vyber.n+' ('+vyber.a.street+', '+vyber.a.zip+' '+vyber.a.city+')'}
   ORD.busy=true;var btn=$('osend');if(btn){btn.disabled=true;btn.textContent='Odosielam objednávku…'}
   var done=function(){ORD.busy=false;if(btn){btn.disabled=false;btn.textContent='Objednať s povinnosťou platby'}};
   fetch(ORD.base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r.b)}).then(function(x){return x.json().catch(function(){return{}}).then(function(j){return{ok:x.ok,j:j}})}).then(function(o){
@@ -2137,7 +2154,7 @@ function ordThanks(id,num){
     if(j&&j.number)show(j.number,j.failed?'Platba kartou sa nepodarila. Objednávku môžeme dokončiť inou platbou, napíšte nám.':'Potvrdenie sme vám poslali e-mailom. O stave objednávky vás budeme informovať.')}).catch(function(){});
 }
 function cartUI(){
-  {var cs=$('cartstate');if(cs)cs.innerHTML=(typeof LVH!=='undefined'&&LVH&&S.level<2)?(S.level===1?'<div class="banner w"><strong>Váš účet ešte nie je schválený.</strong> Objednávku môžete odoslať až po schválení. Registračné údaje kontrolujeme ručne a po schválení vám pošleme e-mail.</div>':'<div class="banner w"><strong>Na objednanie sa musíte prihlásiť.</strong> Objednávať môžu schválení kaderníci. Ak ešte nemáte účet, <a href="#" onclick="openReg();return false" style="font-weight:700;text-decoration:underline;color:inherit">zaregistrujte sa</a> a po schválení vám prístup otvoríme.</div>'):''}
+  {var cs=$('cartstate');if(cs)cs.innerHTML=(typeof LVH!=='undefined'&&LVH&&S.level<2&&!S.retail)?(S.level===1?'<div class="banner w"><strong>Váš účet ešte nie je schválený.</strong> Objednávku môžete odoslať až po schválení. Registračné údaje kontrolujeme ručne a po schválení vám pošleme e-mail.</div>':'<div class="banner w"><strong>Na objednanie sa musíte prihlásiť.</strong> Objednávať môžu schválení kaderníci. Ak ešte nemáte účet, <a href="#" onclick="openReg();return false" style="font-weight:700;text-decoration:underline;color:inherit">zaregistrujte sa</a> a po schválení vám prístup otvoríme.</div>'):''}
   repCartUI();
   var c=cartTotals();
   $('cn').textContent=c.n;$('ct').textContent=fmt(c.t);$('dn').textContent=c.n+' ks';$('dt').textContent=fmt(c.t)+' €';
@@ -3621,7 +3638,7 @@ function auCall(act,body,get){
   return fetch(AU.base+act,o).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||('Chyba '+r.status));return j})})}
 function auMe(){
   if(!AU.tok){AU.me=null;return Promise.resolve()}
-  return auCall('me',null,true).then(function(m){AU.me=m;REG.data={salon:m.companyName||m.name,email:m.email};(function(){var f=function(i,v){var e=$(i);if(e&&!e.value&&v)e.value=v};f('o-firm',m.companyName);f('o-os',m.name);f('o-em',m.email);f('o-ico',m.companyId);f('o-tel',m.phone);f('o-fa',m.address)})();REG.status=m.approved?'approved':'pending';setLevel(m.approved?2:1)})
+  return auCall('me',null,true).then(function(m){AU.me=m;REG.data={salon:m.companyName||m.name,email:m.email};(function(){var f=function(i,v){var e=$(i);if(e&&!e.value&&v)e.value=v};f('o-firm',m.companyName);f('o-os',m.name);f('o-em',m.email);f('o-ico',m.companyId);f('o-tel',m.phone);f('o-fa',m.address)})();REG.status=m.approved?'approved':'pending';setLevel(m.approved?2:1);S.retail=!!m.retail&&!m.approved})
     .catch(function(){auSet(null);AU.me=null})}
 function auLogged(j,msg){auSet(j.token);return auMe().then(function(){return lvLoad()}).then(function(){if(msg)toast(msg)})}
 function auInstall(){
@@ -3652,16 +3669,16 @@ function auInstall(){
     h+='<div id="r-look" class="lkres" hidden></div>';
     h+=fld('companyName','Názov kaderníctva alebo firmy','text','organization');
     h+=fld('vatNumber','IČ DPH (nepovinné)','text','off')+'</div>';
-    if(REG_ADR)h+='<div id="r-adr-t" class="regnote" style="margin:6px 0 0"></div>'+fld('street','Ulica a číslo','text','street-address')+'<div class="rg2">'+fld('zip','PSČ','text','postal-code')+fld('city','Mesto','text','address-level2')+'</div>'+'<div id="r-dod">'+fld('deliveryAddress','Adresa prevádzky / doručovacia adresa (vyplňte, ak je iná ako sídlo)','text','off')+'</div>';
+    if(REG_ADR)h+='<div id="r-adr-t" class="regnote" style="margin:6px 0 0"></div>'+fld('street','Ulica a číslo','text','street-address')+'<div class="rg2">'+fld('zip','PSČ','text','postal-code')+fld('city','Mesto','text','address-level2')+'</div>'+'<div id="r-dod"><label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:8px 0"><input type="checkbox" id="r-inaadr" style="width:18px;height:18px;margin-top:2px"> <span>Adresa prevádzky (doručenia) je iná ako sídlo</span></label><div id="r-prev" hidden><p class="regnote" style="margin:0 0 6px">Adresa prevádzky (kam doručiť tovar)</p>'+fld('branchStreet','Ulica a číslo','text','off')+'<div class="rg2">'+fld('branchZip','PSČ','text','off')+fld('branchCity','Mesto','text','off')+'</div></div></div>';
     h+='<h3 class="regh"><span>3</span> Kontaktná osoba</h3><div class="rg2">'+fld('firstName','Meno','text','given-name')+fld('lastName','Priezvisko','text','family-name')+'</div>'+fld('phone','Telefón','tel','tel');
     h+='<h3 class="regh"><span>4</span> Prístup</h3>'+fld('email','E-mail','email','email')+fld('password','Heslo (aspoň 8 znakov)','password','new-password');
     h+='<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:10px 0"><input type="checkbox" id="r-ok" style="width:18px;height:18px;margin-top:2px"> <span>Súhlasím s obchodnými podmienkami a so spracovaním osobných údajov.</span></label><span class="err" id="r-err"></span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn g" type="submit" style="flex:1 1 200px">Odoslať registráciu</button><button class="btn o" type="button" id="rx">Zrušiť</button></div></form>'+HELP;
     openDlg(h);$('rx').onclick=closeDlg;
     function druh(){var r=document.querySelector('input[name="r-druh"]:checked');if(!r||r.value==='zakaznik')return 'zakaznik';return $('r-bezico').checked?'bez-ico':'ico'}
     function pokaz(){var d=druh(),z=d==='zakaznik';$('r-firma').hidden=z;$('r-companyId').disabled=d==='bez-ico';if(d==='bez-ico')$('r-companyId').value='';
-      if($('r-dod'))$('r-dod').hidden=z;if($('r-adr-t'))$('r-adr-t').textContent=z?'Vaša adresa':'Adresa sídla';
+      if($('r-dod'))$('r-dod').hidden=z;if($('r-prev'))$('r-prev').hidden=z||!$('r-inaadr').checked;if($('r-adr-t'))$('r-adr-t').textContent=z?'Vaša adresa':'Adresa sídla';
       $('r-intro').textContent=z?'Registrácia je bezplatná. Po overení e-mailu sa môžete prihlásiť a nakupovať za maloobchodné ceny.':'Registrácia je bezplatná. Po overení e-mailu vašu žiadosť posúdime a po schválení uvidíte salónne ceny.'}
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="r-druh"],#r-bezico'),function(r){r.onchange=pokaz});pokaz();
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="r-druh"],#r-bezico,#r-inaadr'),function(r){r.onchange=pokaz});pokaz();
     if(REG_LOOK){var lt=null;function doLook(q){if(q.length<3){$('r-look').hidden=true;return}
         auCall('lookup?q='+encodeURIComponent(q),null,true).then(function(rows){var L=$('r-look');if(!rows.length){L.hidden=true;return}
           var qd=String(q).replace(/\s/g,'');if(/^\d{8}$/.test(qd)){var ex=rows.filter(function(r){return String(r.companyId).replace(/\s/g,'')===qd});if(ex.length===1){var r0=ex[0];$('r-companyName').value=r0.name;if(r0.vatId&&$('r-vatNumber')&&/^[A-Za-z]{2}\d/.test(r0.vatId))$('r-vatNumber').value=r0.vatId;if($('r-street')){$('r-street').value=r0.street||'';$('r-zip').value=r0.zip||'';$('r-city').value=r0.city||''}L.hidden=true;return}}
@@ -3670,12 +3687,13 @@ function auInstall(){
       $('r-companyId').oninput=function(){clearTimeout(lt);var v=this.value.trim();lt=setTimeout(function(){doLook(v)},350)};
       $('r-companyName').oninput=function(){clearTimeout(lt);var v=this.value.trim();lt=setTimeout(function(){doLook(v)},350)}}
     $('rf').onsubmit=function(e){e.preventDefault();var d={terms:$('r-ok').checked,druh:druh()};
-      ['companyId','companyName','vatNumber','firstName','lastName','phone','email','password','street','zip','city','deliveryAddress'].forEach(function(k){var el=$('r-'+k);if(el)d[k]=el.value.trim()});$('r-err').textContent='';
-      if(d.druh!=='ico'){d.companyId='';d.vatNumber=''}if(d.druh==='zakaznik'){d.companyName='';d.deliveryAddress=''}
+      ['companyId','companyName','vatNumber','firstName','lastName','phone','email','password','street','zip','city','branchStreet','branchZip','branchCity'].forEach(function(k){var el=$('r-'+k);if(el)d[k]=el.value.trim()});$('r-err').textContent='';
+      if(d.druh!=='ico'){d.companyId='';d.vatNumber=''}if(d.druh==='zakaznik'||!$('r-inaadr').checked){d.branchStreet=d.branchZip=d.branchCity=''}if(d.druh==='zakaznik')d.companyName=''
       if(!d.firstName||!d.lastName){$('r-err').textContent='Vyplňte meno a priezvisko.';return}
       if(d.druh==='ico'&&!/^\d{6,10}$/.test(d.companyId.replace(/\s/g,''))){$('r-err').textContent='Zadajte IČO (osem číslic). Ak ho nemáte, zaškrtnite „Nemám IČO“.';return}
       if(d.druh==='ico'&&!d.companyName){$('r-err').textContent='Vyplňte názov kaderníctva alebo firmy.';return}
       if(REG_ADR&&(!d.street||!d.zip||!d.city)){$('r-err').textContent='Vyplňte adresu: ulicu a číslo, PSČ a mesto.';return}
+      if($('r-inaadr').checked&&(!d.branchStreet||!d.branchZip||!d.branchCity)){$('r-err').textContent='Vyplňte celú adresu prevádzky: ulicu a číslo, PSČ a mesto.';return}
       if(!d.terms){$('r-err').textContent='Súhlas je potrebný.';return}
       auCall('register',d).then(function(j){openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Skontrolujte e-mail</h2><p style="margin:0 0 16px">'+esc(j.message||'Poslali sme vám e-mail s odkazom na aktiváciu účtu.')+'</p><button class="btn o" type="button" id="rc">Zavrieť</button>');$('rc').onclick=closeDlg}).catch(function(x){$('r-err').textContent=x.message})}};
 }
@@ -3683,7 +3701,7 @@ function auNewPw(t){
   openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Nastavte nové heslo</h2><form id="npf" novalidate><div class="fld"><label for="np1">Nové heslo (aspoň 8 znakov)</label><input id="np1" type="password" autocomplete="new-password"></div><div class="fld"><label for="np2">Zopakujte heslo</label><input id="np2" type="password" autocomplete="new-password"><span class="err" id="np-err"></span></div><button class="btn" type="submit">Uložiť heslo</button></form>');
   $('npf').onsubmit=function(e){e.preventDefault();if($('np1').value!==$('np2').value){$('np-err').textContent='Heslá sa nezhodujú.';return}
     auCall('reset',{t:t,password:$('np1').value}).then(function(j){closeDlg();return auLogged(j,'Heslo je nastavené. Ste prihlásený.')}).catch(function(x){$('np-err').textContent=x.message})}}
-function auOut(){auSet(null);AU.me=null;REG.status='none';REG.data=null;setLevel(0);if(LVH)lvLoad()}
+function auOut(){S.retail=false;auSet(null);AU.me=null;REG.status='none';REG.data=null;setLevel(0);if(LVH)lvLoad()}
 function auStart(){
   if(!LVH)return Promise.resolve();
   auInstall();admBtn();
