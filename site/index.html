@@ -3639,7 +3639,7 @@ function lvApply(d){
   /* produkty, ktoré sú v Lovare a web ich ešte nemá */
   Object.keys(pr).forEach(function(k){
     if(used[k])return;var o=pr[k];if(!o||typeof o.stock!=='number'||!o.name||typeof o.price!=='number')return;
-    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:(o.price>0?o.price:lvColorPrice(o))),s:o.stock,so:typeof o.sortOrder==='number'?o.sortOrder:null,pm:null,lv:1,lvnew:1,lvb:o.brand,lvc:o.category};
+    var id='l'+k,x={id:id,c:lvCat(o.category)||'Ostatné',b:lvBrand(o),n:o.name,p:(typeof o.wholesale==='number'?o.wholesale:(o.price>0?o.price:lvColorPrice(o))),s:o.stock,so:typeof o.sortOrder==='number'?o.sortOrder:null,pm:null,lv:1,lvnew:1,lvb:o.brand,lvc:o.category,lvx:o.extraCategories||[]};
     PX[id]={code:k,ean:o.ean||'',desc:o.desc||o.short||''};foto(x,o);PALL.push(x);n++;
   });
   LV.ok=true;LV.n=n;LV.total=PALL.length;LV.t=new Date();LV.err='';
