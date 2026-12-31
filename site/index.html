@@ -3645,22 +3645,23 @@ function auInstall(){
     function fld(id,label,type,ac,extra){return '<div class="fld"><label for="r-'+id+'">'+label+'</label><input id="r-'+id+'" type="'+type+'" autocomplete="'+(ac||'off')+'"'+(extra||'')+'></div>'}
     var h='<h2 id="dlgt" style="font-size:28px;margin-bottom:4px">Registrácia</h2><p class="pill" style="margin:0 0 14px" id="r-intro"></p><form id="rf" novalidate>';
     h+='<h3 class="regh"><span>1</span> Kto ste</h3><div class="rdr" role="radiogroup" aria-label="Druh klienta">'+
-      [['ico','Kaderník s IČO','Salón alebo živnosť. Po schválení uvidíte salónne ceny.'],['bez-ico','Kaderník bez IČO','Ešte IČO nemáte, alebo ukončujete činnosť. Po overení uvidíte salónne ceny.'],['zakaznik','Koncový zákazník','Kupujete pre seba. Bez IČO, účet je hneď aktívny.']].map(function(o,i){return '<label class="rdo"><input type="radio" name="r-druh" value="'+o[0]+'"'+(i?'':' checked')+'><span><strong>'+o[1]+'</strong><small>'+o[2]+'</small></span></label>'}).join('')+'</div>';
+      [['kad','Kaderník / kaderníčka','Veľkoobchodné ceny po schválení.'],['zakaznik','Koncový zákazník','Maloobchodné ceny, účet je hneď aktívny.']].map(function(o,i){return '<label class="rdo"><input type="radio" name="r-druh" value="'+o[0]+'"'+(i?'':' checked')+'><span><strong>'+o[1]+'</strong><small>'+o[2]+'</small></span></label>'}).join('')+'</div>';
     h+='<div id="r-firma"><h3 class="regh"><span>2</span> Kaderníctvo</h3>';
     h+=fld('companyId','IČO (osem číslic)','text','off',' inputmode="numeric"');
+    h+='<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:0 0 10px"><input type="checkbox" id="r-bezico" style="width:18px;height:18px;margin-top:2px"> <span>Nemám IČO (ešte ho nemám alebo ukončujem činnosť). Po odoslaní vás overíme telefonicky, môžete aj zavolať: <a href="tel:+421905884942">0905 884 942</a>.</span></label>';
     h+='<div id="r-look" class="lkres" hidden></div>';
     h+=fld('companyName','Názov kaderníctva alebo firmy','text','organization');
     h+=fld('vatNumber','IČ DPH (nepovinné)','text','off')+'</div>';
-    h+='<div id="r-bez" hidden><p class="regnote">Bez IČO nás po odoslaní overíme telefonicky. Môžete nám aj zavolať: <a href="tel:+421905884942">0905 884 942</a>.</p>'+fld('companyNameB','Názov salónu (nepovinné)','text','organization')+'</div>';
-    if(REG_ADR)h+=fld('street','Ulica a číslo','text','street-address')+'<div class="rg2">'+fld('zip','PSČ','text','postal-code')+fld('city','Mesto','text','address-level2')+'</div>'+fld('deliveryAddress','Doručovacia adresa (ak je iná)','text','off');
+    if(REG_ADR)h+='<div id="r-adr-t" class="regnote" style="margin:6px 0 0"></div>'+fld('street','Ulica a číslo','text','street-address')+'<div class="rg2">'+fld('zip','PSČ','text','postal-code')+fld('city','Mesto','text','address-level2')+'</div>'+'<div id="r-dod">'+fld('deliveryAddress','Adresa prevádzky / doručovacia adresa (vyplňte, ak je iná ako sídlo)','text','off')+'</div>';
     h+='<h3 class="regh"><span>3</span> Kontaktná osoba</h3><div class="rg2">'+fld('firstName','Meno','text','given-name')+fld('lastName','Priezvisko','text','family-name')+'</div>'+fld('phone','Telefón','tel','tel');
     h+='<h3 class="regh"><span>4</span> Prístup</h3>'+fld('email','E-mail','email','email')+fld('password','Heslo (aspoň 8 znakov)','password','new-password');
     h+='<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:10px 0"><input type="checkbox" id="r-ok" style="width:18px;height:18px;margin-top:2px"> <span>Súhlasím s obchodnými podmienkami a so spracovaním osobných údajov.</span></label><span class="err" id="r-err"></span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn g" type="submit" style="flex:1 1 200px">Odoslať registráciu</button><button class="btn o" type="button" id="rx">Zrušiť</button></div></form>'+HELP;
     openDlg(h);$('rx').onclick=closeDlg;
-    function druh(){var r=document.querySelector('input[name="r-druh"]:checked');return r?r.value:'ico'}
-    function pokaz(){var d=druh();$('r-firma').hidden=d!=='ico';$('r-bez').hidden=d!=='bez-ico';
-      $('r-intro').textContent=d==='zakaznik'?'Registrácia je bezplatná. Po overení e-mailu sa môžete prihlásiť.':'Registrácia je bezplatná. Po overení e-mailu vašu žiadosť posúdime a po schválení uvidíte salónne ceny.'}
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="r-druh"]'),function(r){r.onchange=pokaz});pokaz();
+    function druh(){var r=document.querySelector('input[name="r-druh"]:checked');if(!r||r.value==='zakaznik')return 'zakaznik';return $('r-bezico').checked?'bez-ico':'ico'}
+    function pokaz(){var d=druh(),z=d==='zakaznik';$('r-firma').hidden=z;$('r-companyId').disabled=d==='bez-ico';if(d==='bez-ico')$('r-companyId').value='';
+      if($('r-dod'))$('r-dod').hidden=z;if($('r-adr-t'))$('r-adr-t').textContent=z?'Vaša adresa':'Adresa sídla';
+      $('r-intro').textContent=z?'Registrácia je bezplatná. Po overení e-mailu sa môžete prihlásiť a nakupovať za maloobchodné ceny.':'Registrácia je bezplatná. Po overení e-mailu vašu žiadosť posúdime a po schválení uvidíte salónne ceny.'}
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="r-druh"],#r-bezico'),function(r){r.onchange=pokaz});pokaz();
     if(REG_LOOK){var lt=null;function doLook(q){if(q.length<3){$('r-look').hidden=true;return}
         auCall('lookup?q='+encodeURIComponent(q),null,true).then(function(rows){var L=$('r-look');if(!rows.length){L.hidden=true;return}
           var qd=String(q).replace(/\s/g,'');if(/^\d{8}$/.test(qd)){var ex=rows.filter(function(r){return String(r.companyId).replace(/\s/g,'')===qd});if(ex.length===1){var r0=ex[0];$('r-companyName').value=r0.name;if(r0.vatId&&$('r-vatNumber')&&/^[A-Za-z]{2}\d/.test(r0.vatId))$('r-vatNumber').value=r0.vatId;if($('r-street')){$('r-street').value=r0.street||'';$('r-zip').value=r0.zip||'';$('r-city').value=r0.city||''}L.hidden=true;return}}
@@ -3670,12 +3671,11 @@ function auInstall(){
       $('r-companyName').oninput=function(){clearTimeout(lt);var v=this.value.trim();lt=setTimeout(function(){doLook(v)},350)}}
     $('rf').onsubmit=function(e){e.preventDefault();var d={terms:$('r-ok').checked,druh:druh()};
       ['companyId','companyName','vatNumber','firstName','lastName','phone','email','password','street','zip','city','deliveryAddress'].forEach(function(k){var el=$('r-'+k);if(el)d[k]=el.value.trim()});$('r-err').textContent='';
-      if(d.druh==='bez-ico')d.companyName=($('r-companyNameB').value||'').trim();
-      if(d.druh!=='ico'){d.companyId='';d.vatNumber=''}
+      if(d.druh!=='ico'){d.companyId='';d.vatNumber=''}if(d.druh==='zakaznik'){d.companyName='';d.deliveryAddress=''}
       if(!d.firstName||!d.lastName){$('r-err').textContent='Vyplňte meno a priezvisko.';return}
-      if(d.druh==='ico'&&!/^\d{6,10}$/.test(d.companyId.replace(/\s/g,''))){$('r-err').textContent='Zadajte IČO (osem číslic). Ak ho nemáte, vyberte hore „Kaderník bez IČO“.';return}
+      if(d.druh==='ico'&&!/^\d{6,10}$/.test(d.companyId.replace(/\s/g,''))){$('r-err').textContent='Zadajte IČO (osem číslic). Ak ho nemáte, zaškrtnite „Nemám IČO“.';return}
       if(d.druh==='ico'&&!d.companyName){$('r-err').textContent='Vyplňte názov kaderníctva alebo firmy.';return}
-      if(REG_ADR&&d.druh!=='zakaznik'&&(!d.street||!d.zip||!d.city)){$('r-err').textContent='Vyplňte ulicu a číslo, PSČ a mesto.';return}
+      if(REG_ADR&&(!d.street||!d.zip||!d.city)){$('r-err').textContent='Vyplňte adresu: ulicu a číslo, PSČ a mesto.';return}
       if(!d.terms){$('r-err').textContent='Súhlas je potrebný.';return}
       auCall('register',d).then(function(j){openDlg('<h2 id="dlgt" style="font-size:26px;margin-bottom:6px">Skontrolujte e-mail</h2><p style="margin:0 0 16px">'+esc(j.message||'Poslali sme vám e-mail s odkazom na aktiváciu účtu.')+'</p><button class="btn o" type="button" id="rc">Zavrieť</button>');$('rc').onclick=closeDlg}).catch(function(x){$('r-err').textContent=x.message})}};
 }
