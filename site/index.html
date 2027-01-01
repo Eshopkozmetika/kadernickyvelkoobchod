@@ -98,6 +98,8 @@ section.b{padding:36px 0}
 .fo[disabled]{opacity:.4;cursor:default}
 .bth{font-size:26px;margin-bottom:12px}
 .dlv .dm{display:none}
+#s-cart #pay.opts{grid-template-columns:1fr 1fr!important;gap:6px}#s-cart #pay .opt{padding:8px 10px!important}
+.card .row>.dlv{display:none!important}.card .im{position:relative}.dlvb{position:absolute;left:6px;bottom:6px;z-index:2;background:rgba(255,253,250,.92);color:#2f5d3a;font-size:11px;line-height:1.2;font-weight:600;padding:3px 7px;border-radius:10px;pointer-events:none}.dlvz{font-size:12px;color:#2f6b3a;margin-top:2px;white-space:nowrap}
 .card .row,.prow .row{flex-wrap:nowrap!important;gap:8px!important;align-items:center}
 .card .row>strong:first-child,.prow .row>strong:first-child{flex:0 0 auto;min-width:0!important;text-align:left!important;font-size:30px!important;line-height:1.1}.prow .row>strong:first-child{font-size:20px!important}
 .card .row>.dlv,.prow .row>.dlv{flex:0 0 auto;margin-left:auto}
@@ -2031,7 +2033,7 @@ function ckUI(){
   $('dlvx').innerHTML=x;
   /* platba */
   if(!payAllowed(S.pay))S.pay=Object.keys(PAY).filter(payAllowed)[0];
-  var ph='';Object.keys(PAY).forEach(function(k){var o=PAY[k],ok=payAllowed(k);if(o.only&&!ok)return;ph+='<label class="opt'+(S.pay===k?' on':'')+(ok?'':' off')+'"><input type="radio" name="pay" value="'+k+'"'+(S.pay===k?' checked':'')+(ok?'':' disabled')+'><span><strong>'+o.n+'</strong><br><span class="pill">'+(ok?o.d:(o.need2?'Dostupné po schválení salónu.':'Pri tomto doručení nie je dostupné.'))+'</span></span><span class="pr">'+o.f+'</span></label>'});
+  var ph='';Object.keys(PAY).forEach(function(k){var o=PAY[k],ok=payAllowed(k);if(o.only&&!ok)return;ph+='<label class="opt'+(S.pay===k?' on':'')+(ok?'':' off')+'"><input type="radio" name="pay" value="'+k+'"'+(S.pay===k?' checked':'')+(ok?'':' disabled')+'><span><strong>'+o.n+'</strong><br><span class="pill">'+(ok?o.d:(o.need2?'Dostupné po schválení salónu.':'Pri tomto doručení nie je dostupné.'))+'</span></span>'+(o.f&&o.f!=='0,00 €'&&k!=='faktura'?'<span class="pr">'+o.f+'</span>':'')+'</label>'});
   $('pay').innerHTML=ph;
   Array.prototype.forEach.call(document.querySelectorAll('input[name=dlv]'),function(r){r.onchange=function(){S.dlv=r.value;ckUI()}});
   Array.prototype.forEach.call(document.querySelectorAll('input[name=pay]'),function(r){r.onchange=function(){S.pay=r.value;ckUI()}});
@@ -2950,7 +2952,7 @@ function redrawProducts(){
     var d=document.createElement('article');d.className='card';
     var pp=per100(x);
     d.innerHTML='<div class="im">'+imgTag(x.im,x.n)+'</div><p class="brand"><span>'+(codeOf(x)?codeLbl(x):esc(x.c))+'</span><span>'+esc(x.b)+'</span></p><h3>'+nb(x.n)+'</h3>';
-    d.querySelector('.im').appendChild(qaBtns(x));d.className='card lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
+    d.querySelector('.im').appendChild(qaBtns(x));if(canSeePrice(x.b,x.c)&&canOrder(x.b,x.c)&&x.p!==null){var dvb=document.createElement('span');dvb.className='dlvb';dvb.textContent='Dodáme do '+dodanieDo();d.querySelector('.im').appendChild(dvb)}d.className='card lnk';d.tabIndex=0;d.setAttribute('role','link');d.setAttribute('aria-label','Detail produktu: '+x.n);
     d.onclick=function(e){if(e.target.closest('button,input,a')||!e.target.closest('.im,h3'))return;openProd(x.id)};
     d.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();openProd(x.id)}};
     var r=document.createElement('div');r.className='row';accessCell(x,r,true);
@@ -2959,7 +2961,7 @@ function redrawProducts(){
     var priceTd=tr.children[2],actTd=tr.children[3];
     var seep=canSeePrice(x.b,x.c);
     if(!seep){priceTd.innerHTML='<span class="pill">'+esc(lockMsg(x.b,x.c))+'</span>';if(S.level===0){var b=document.createElement('button');b.className='btn o s';b.type='button';b.textContent='Zaregistrovať kaderníctvo';b.onclick=function(){openReg()};actTd.appendChild(b)}}
-    else{priceTd.innerHTML=x.p===null?'<span class="pill">Cena po schválení účtu</span>':'<strong>'+fmt(x.p)+' €</strong>';
+    else{priceTd.innerHTML=x.p===null?'<span class="pill">Cena po schválení účtu</span>':'<strong>'+fmt(x.p)+' €</strong>'+(x.p!==null&&canOrder(x.b,x.c)?'<div class="dlvz">Dodáme do '+dodanieDo()+'</div>':'');
       if(!canOrder(x.b,x.c))actTd.innerHTML='<span class="pill">Objednávanie po schválení</span>';
       else if(x.p!==null)actTd.appendChild(qtyOf(x.id)?stepperEl(x.id,x.n,x.p,x.b):addBox(x))}
     tb.appendChild(tr);
