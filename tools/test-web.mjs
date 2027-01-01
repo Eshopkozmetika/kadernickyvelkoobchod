@@ -759,9 +759,20 @@ if (pr) {
   ok(r.eur === true && r.done === false && /Nakúpte ešte za/.test(r.txt) && /120,00|70,00/.test(r.txt) && r.dis, 'akcia HC Lab: pruh v eurách, tlačidlo výberu je vypnuté do splnenia podmienky: ' + JSON.stringify(r));
 }
 
+/* platba: dva stĺpce, bez cien pri nulových položkách a bez textu o splatnosti */
+{
+  await p.evaluate(() => { go('cart'); });
+  const r = await p.evaluate(() => { const e = document.getElementById('pay'); if (!e) return null; const cs = getComputedStyle(e).gridTemplateColumns.split(' ').length; return { cols: cs, txt: e.innerText, prs: [...e.querySelectorAll('.pr')].map(x => x.textContent) }; });
+  ok(r && r.cols === 2 && !/splatnosť sa upresní/.test(r.txt) && !r.prs.some(x => x === '0,00 €'), 'platba: dva stĺpce, bez „splatnosť sa upresní“ a bez cien 0,00 €: ' + JSON.stringify(r && { c: r.cols, p: r.prs }));
+  await p.evaluate(() => { go('shop'); });
+}
+
 /* odhad dodania na karte */
 await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
-ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \d+\. \d+\./.test(await txt('#grid .card .dlv')), 'karta ukáže „Produkt vám dodáme do“ s dátumom');
+ok(await p.locator('#grid .card .im .dlvb').count() > 0 && /Dodáme do \d+\. \d+\./.test(await txt('#grid .card .im .dlvb')) && await p.locator('#grid .card .row .dlv:visible').count() === 0, 'karta ukáže dodanie len v rohu obrázka, bez ďalšieho riadku');
+await p.evaluate(() => { S.view = 'table'; redrawProducts(); });
+ok(await p.locator('#tb .dlvz').count() > 0 && /Dodáme do \d+\. \d+\./.test(await txt('#tb .dlvz')), 'zoznam ukáže dodanie pod cenou');
+await p.evaluate(() => { S.view = 'cards'; redrawProducts(); });
 
 /* košík ponúkne vyššiu akciu len keď chýba najviac 5 ks */
 {
