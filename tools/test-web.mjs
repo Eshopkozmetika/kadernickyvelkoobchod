@@ -375,6 +375,15 @@ ok(nny > 5 && /No Yellow/.test(await txt('#prodh')), 'No Yellow ukáže len No Y
   });
   ok(r.f === 'oro/color' && r.q === 'oro/prod' && r.subs === 'Farby,Produkty', 'Oro Therapy má podkategórie Farby a Produkty: ' + JSON.stringify(r));
 }
+{ // Oro Therapy → Produkty: bez vzorkovníka odtieňov, v Farbách ostáva
+  const r = await p.evaluate(() => {
+    const sv = { b: S.brand, mk: S.mk, ms: S.ms };
+    const d = (ms) => { S.brand = 'Oro Therapy'; S.mk = 'oro'; S.ms = ms; const bh = document.createElement('div'); vzDraw(bh); return bh.querySelectorAll('.vzw').length; };
+    const out = { prod: d('prod'), color: d('color') };
+    S.brand = sv.b; S.mk = sv.mk; S.ms = sv.ms; return out;
+  });
+  ok(r.prod === 0 && r.color > 0, 'Oro Therapy → Produkty nemá vzorkovník odtieňov, Farby ho majú: ' + JSON.stringify(r));
+}
 { // Nevitaly: Hyperkrom a Terrae masky idú na koniec
   const r = await p.evaluate(() => {
     const a = { id: 'n-h', n: 'Hyperkrom GREEN zelená Nevita', b: 'Nevitaly', c: 'Farby', p: 4, s: 3 };
