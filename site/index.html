@@ -3023,6 +3023,7 @@ var VZ={"Fanola Farby":{"Fanola":{"2-2":"#3f383a","4-2":"#473b41","5-43":"#62494
 var BINTRO={'Nevitaly':'Talianska profesionálna značka vlasovej kozmetiky s heslom „nature ethics vision“. Šampóny, masky, starostlivosť o pokožku hlavy aj styling pre salóny.','Nevitaly Farby':'Profesionálne farby na vlasy Nevitaly: Niu_Tech (amoniakové) a Floressence (bezamoniakové), k nim oxidanty, korektory a zosvetľovače.'};
 function vzDraw(bh){
   var G=VZ[S.brand];if(!G)return;
+  if(S.mk==='oro'&&S.ms==='prod')return; /* Oro Therapy → Produkty: bez vzorkovníka odtieňov */
   Object.keys(G).forEach(function(line){if(S.brand==='Nevitaly Farby'&&(line.indexOf('Floressence')===0?'flo':'niu')!==(S.nvt||'niu'))return;
     var cells={},lv={},tn={},any=0;
     P.forEach(function(x){if(x.b!==S.brand||x.c!=='Farby')return;var m=/^(\d{1,2})[-.](\S+)\s/.exec(x.n);if(!m)return;
