@@ -740,6 +740,22 @@ if (pr) {
   ok(q === 2, 'postup akcie počíta aj odtiene kliknuté na vzorkovníku (' + q + ' z 2)');
 }
 
+/* akcia typu ponuka (HC Lab): sprievodca ukáže postup v eurách a tlačidlo výberu zadarmo */
+{
+  const r = await p.evaluate(() => {
+    const sv = { PRM, cart: S.cart, tix: S.tix };
+    PALL.push({ id: 'hc-t', n: 'HC Lab skúška', b: 'HC Laboratory', c: 'Šampóny', lvb: 'HC Laboratory', lvc: 'Šampóny', p: 50, lvsku: 'HCT1' });
+    const a = { id: 'hc-o', name: 'HC Lab: nákup 120 €', brand: 'HC Laboratory', categories: [], buy: 120, free: 20, mode: 'ponuka', trigger: [], reward: [], sections: ['hc'] };
+    PRM = [a]; S.tix = [];
+    S.cart = { 'l1': { name: 'x', unit: 50, qty: 1, detail: '', meta: { kind: 'lv', sku: 'HCT1' } } };
+    const x0 = promoProg(a, null);
+    const h0 = akciaPanel(a, null, x0);
+    PRM = sv.PRM; S.cart = sv.cart; S.tix = sv.tix;
+    return { eur: x0.eur, done: x0.done, txt: x0.txt, dis: /id="ppt" disabled/.test(h0), bar: /€ z 120,00 €/.test(h0) || /z 120,00 €/.test(h0) };
+  });
+  ok(r.eur === true && r.done === false && /Nakúpte ešte za/.test(r.txt) && /120,00|70,00/.test(r.txt) && r.dis, 'akcia HC Lab: pruh v eurách, tlačidlo výberu je vypnuté do splnenia podmienky: ' + JSON.stringify(r));
+}
+
 /* odhad dodania na karte */
 await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
 ok(await p.locator('#grid .card .dlv').count() > 0 && /Produkt vám dodáme do \d+\. \d+\./.test(await txt('#grid .card .dlv')), 'karta ukáže „Produkt vám dodáme do“ s dátumom');
