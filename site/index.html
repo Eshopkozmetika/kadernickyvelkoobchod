@@ -1878,8 +1878,9 @@ function promoPanel(){
   return '<div class="bonus'+(pc.items.some(function(i){return i.ok})?' ok':'')+'" style="padding:10px 12px"><strong>Akcie k vášmu košíku</strong>'+rel.map(function(i){return '<div style="margin-top:6px;font-size:13px;line-height:1.35"><strong>'+esc(i.a.name)+'</strong> · '+esc(i.msg)+(i.vyber?pvolHtml(i.vyber):'')+(i.ponuka?tixHtml(i.ponuka):'')+'</div>'}).join('')+'</div>'}
 function tixV(a){var v=0;Object.keys(S.cart).forEach(function(k){var l=S.cart[k],x=lineProd(k,l);if(pmMatch(a,x))v+=l.qty*(l.unit||0)});return v}
 function tixChyba(){var er=[];PRM.forEach(function(a){if(a.mode!=='ponuka')return;var v=tixV(a),k=0;S.tix.forEach(function(t){if(t.id!==a.id)return;k++;if(v+1e-9<a.buy*k)er.push('Akcia „'+a.name+'“ (č. '+k+') nie je splnená: nakúpte ešte za '+fmt(a.buy*k-v)+' € alebo akciu odoberte (produkty v košíku ostanú).')})});return er}
-function tixHtml(a){var h='<div style="margin-top:8px">',v0=tixV(a),k0=0;
+function tixHtml(a,kompakt){var h='<div style="margin-top:8px">',v0=tixV(a),k0=0;
   S.tix.forEach(function(t,ti){if(t.id!==a.id)return;k0++;var chyba=v0+1e-9<a.buy*k0;h+='<div style="padding:6px 8px;border:0.5px solid '+(chyba?'#a32d2d':'var(--border)')+';border-radius:8px;margin-top:6px">'+(chyba?'<strong style="color:#a32d2d">Podmienka nie je splnená — nakúpte ešte za '+fmt(a.buy*k0-v0)+' € ('+esc(a.brand)+') alebo akciu odoberte (produkty v košíku ostanú).</strong><br>':'')+'Vložená akcia: '+Object.keys(t.items).map(function(k){return t.items[k]+'× '+esc(t.names[k]||k)}).join(', ')+' — zadarmo <button type="button" class="btn s" data-tixdel="'+ti+'" style="margin-left:6px">Odobrať</button></div>'});
+  if(kompakt)return h+'</div>';
   return h+'<p style="margin:8px 0 0;font-size:13px">Každú akciu vkladáte zvlášť: najprv dokončite výber produktov zadarmo, potom môžete vložiť ďalšiu. Ak nákup na akciu nestačí, ukážeme vám, koľko ešte chýba.</p><button type="button" class="btn g s" data-tixadd="'+esc(a.id)+'" style="margin-top:8px">Vložiť akciu do košíka</button></div>'}
 function tixPrune(){S.tix=S.tix.filter(function(t){return PRM.some(function(a){return a.id===t.id&&a.mode==='ponuka'})})}
 function tixPicker(a){var Vp=0;Object.keys(S.cart).forEach(function(k){var l=S.cart[k],x=lineProd(k,l);if(pmMatch(a,x))Vp+=l.qty*(l.unit||0)});
@@ -2837,10 +2838,10 @@ function closePromoPanel(){S.pact=null;drawPromoStrip()}
 function akciaPanel(a,it,pg){
   var h='<div class="bhc hot ppn" style="grid-column:1/-1;margin:0"><span class="eyebrow">Akcia</span><strong>'+esc(a.name)+'</strong><div style="font-size:14px;margin-top:2px">'+esc(promoDescNovy(a))+'</div>';
   h+=pg?promoBar(pg):'<div style="font-weight:600;margin-top:6px">'+esc(it?it.msg:'')+'</div>';
-  if(pg&&pg.ponuka){h+='<div style="font-size:14px;margin-top:8px">'+(pg.done?'Kliknite na „Vybrať produkty zadarmo“. Vybrané produkty sa vložia do košíka za 0 €.':'Krok 1: vložte do košíka produkty '+esc(a.brand)+' nižšie na stránke. Krok 2: keď sa pruh naplní, vyberiete si produkty zadarmo.')+'</div>'+tixHtml(a)+'<div style="margin-top:10px"><button class="btn g" type="button" id="ppt"'+(pg.done?'':' disabled')+'>Vybrať produkty zadarmo</button></div>'}
+  if(pg&&pg.ponuka){h+='<div style="font-size:14px;margin-top:6px">'+(pg.done?'Kliknite na „Vybrať produkty zadarmo“, vložia sa do košíka za 0 €.':'Vložte do košíka produkty '+esc(a.brand)+' nižšie na stránke, potom si vyberiete produkty zadarmo.')+'</div>'+tixHtml(a,true)}
   else h+='<div style="font-size:14px;margin-top:8px">'+(pg&&pg.done?'Podmienka je splnená. Môžete pokračovať do košíka alebo nakupovať ďalej.':'Vyberte produkty nižšie na stránke. Pri farbách pridáte odtieň ľavým kliknutím na vzorkovníku, pravým tlačidlom myši uberiete 1 ks.')+'</div>';
   if(it&&it.vyber)h+='<h3 style="font-size:16px;margin:10px 0 6px">Vyberte produkt zadarmo</h3><div id="ppvol">'+pvolHtml(it.vyber)+'</div>';
-  h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" type="button" id="ppc">Pokračovať do košíka</button><button class="btn o" type="button" id="ppx">Nakupovať ďalej</button><button class="btn o" type="button" id="ppz">Zrušiť akciu</button></div></div>';
+  h+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'+(pg&&pg.ponuka?'<button class="btn '+(pg.done?'g':'o')+'" type="button" id="ppt"'+(pg.done?'':' disabled')+'>Vybrať produkty zadarmo</button>':'')+'<button class="btn g" type="button" id="ppc">Pokračovať do košíka</button><button class="btn o" type="button" id="ppx">Nakupovať ďalej</button><button class="btn o" type="button" id="ppz">Zrušiť akciu</button></div></div>';
   return h}
 /* sledovanie akcie: koľko kusov už má klient v košíku a koľko mu chýba */
 function promoProg(a,it){
