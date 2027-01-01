@@ -2858,7 +2858,16 @@ function promoBar(pg){var pct=Math.min(100,Math.round(pg.q/pg.n*100));
 /* tenký pruh akcie pod menu: stav rozobratej akcie a tlačidlá Do košíka, Upraviť akciu, Zrušiť akciu */
 function pbarUI(){
   var e=$('pbar');if(!e)return;e.hidden=true;e.innerHTML='';
-  if(!LVH||CUR!=='shop'||S.q||S.pact)return;
+  if(!LVH||CUR!=='shop'||S.q)return;
+  if(S.pact){ /* otvorená akcia (akýkoľvek druh): pruh pod menu sa ukáže, až keď panel akcie odíde z obrazovky (napr. pri posune vzorkovníka) */
+    var ao=promoHits().filter(function(o){return o.a.id===S.pact})[0];if(!ao)return;
+    var ag=promoProg(ao.a,ao.it),at=ag?ag.txt:(ao.it&&ao.it.msg)||'';
+    e.innerHTML='<span class="pt"><strong>'+esc(ao.a.name)+':</strong> '+esc(at)+'</span><button class="btn g" type="button" id="pbc">Do košíka</button>'+(ag&&ag.ponuka?'<button class="btn g" type="button" id="pbt"'+(ag.done?'':' disabled')+'>Vybrať produkty zadarmo</button>':'')+'<button class="btn o" type="button" id="pbe">Zobraziť akciu</button><button class="btn o" type="button" id="pbz">Zrušiť akciu</button>';
+    var nv0=document.querySelector('nav.m');e.style.top=(nv0?nv0.offsetHeight:0)+'px';
+    $('pbc').onclick=function(){go('cart')};if($('pbt'))$('pbt').onclick=function(){tixPicker(ao.a)};
+    $('pbe').onclick=function(){var el=$('promostrip');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'})};
+    $('pbz').onclick=function(){zrusAkciu(ao.a)};
+    pbarScroll();return}
   var hs=promoHits().filter(function(o){return o.a.mode==='prah'}).sort(function(x,y){return x.a.buy-y.a.buy});if(!hs.length)return;
   var qq=0,rea=null,nxt=null;hs.forEach(function(o){var pg=promoProg(o.a,o.it);qq=Math.max(qq,pg.q);if(pg.q>=o.a.buy)rea=o;else if(!nxt)nxt=o});
   if(qq<1)return;
@@ -2870,6 +2879,10 @@ function pbarUI(){
   $('pbc').onclick=function(){go('cart')};
   $('pbe').onclick=function(){S.pact=cur.a.id;drawPromoStrip();var el=$('promostrip');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'})};
   $('pbz').onclick=function(){zrusAkciu(cur.a)}}
+/* pruh otvorenej akcie je vidieť len vtedy, keď je panel akcie mimo obrazovky */
+function pbarScroll(){var e=$('pbar');if(!e||!S.pact||!e.innerHTML)return;var p=document.querySelector('#promostrip .ppn');var nv=document.querySelector('nav.m'),top=(nv?nv.offsetHeight:0)+4;
+  var von=!p||p.getBoundingClientRect().bottom<top||p.getBoundingClientRect().top>window.innerHeight;e.hidden=!von}
+window.addEventListener('scroll',pbarScroll,{passive:true});
 function drawPromoStrip(){drawPromoStrip0();pbarUI()}
 function drawPromoStrip0(){
   if(LVH){
