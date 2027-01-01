@@ -825,6 +825,18 @@ ok(firstNames.every(n => /^\d{1,2}-0 /.test(n)), 'na začiatku sú prirodzené o
 /* ručné poradie z administrácie („Poradie na webe“) */
 const man = await p.evaluate(() => { S.brand = 'Fanola Farby'; S.mk = null; S.q = ''; S.cat = 'Všetky'; const ns = P.filter(x => x.b === 'Fanola Farby' && secOf(x) === 4); const last = ns[ns.length - 1]; last.so = 1; redrawProducts(); const first = document.querySelector('#grid .gsec:nth-of-type(1)'); const secs = Array.prototype.slice.call(document.querySelectorAll('#grid > *')); let i = secs.findIndex(e => e.classList.contains('gsec') && /Fashion/.test(e.textContent)); const t = secs[i + 1].querySelector('h3').textContent; const r = { t, n: last.n }; last.so = null; return r; });
 ok(man.t === man.n.replace(/\s+/g, ' ') || man.t.indexOf(man.n.slice(0, 6)) === 0, 'produkt s ručným poradím 1 je prvý v svojej sekcii');
+
+/* audit: administrácia nie je vo verejnom HTML, úvod má registráciu, produktová stránka odporúča */
+const rawHtml = (await import('node:fs')).readFileSync(new URL(url).pathname, 'utf8');
+ok(!/Ukážka, ako bude vyzerať sekcia Frontoffice|Audit a plán nového e-shopu|Schvaľovanie salónov/.test(rawHtml) && /<section id="s-admin"><\/section>/.test(rawHtml), 'verejný index.html neobsahuje administráciu ani audit (načíta sa z panel/admin.js)');
+ok((await p.evaluate(() => document.getElementById('s-admin').innerHTML.length)) > 10000, 'panel administrácie sa po načítaní naplní');
+await p.evaluate(() => { setLevel(0); go('shop'); });
+ok(await p.evaluate(() => { const h = document.getElementById('hero-reg'); return !!h && /Zaregistrovať salón/.test(h.textContent) && /maloobchodn/.test(h.parentNode.textContent); }), 'úvod má tlačidlo „Zaregistrovať salón“ a zmienku o maloobchode');
+ok(await p.evaluate(() => unitOnce('Oxidant 6 % 1000 ml ml') === 'Oxidant 6 % 1000 ml' && unitOnce('Maska 500 g g') === 'Maska 500 g' && unitOnce('Šampón 250 ml') === 'Šampón 250 ml'), 'zdvojená jednotka („ml ml“) sa v názvoch opraví');
+await p.evaluate(() => setLevel(2));
+const sg = await p.evaluate(() => { const c = P.filter(x => x.c === 'Farby' && prodSuggest(x).oxi.length && prodSuggest(x).gl.length)[0]; const a = P.filter(x => prodSuggest(x).alt.length)[0]; openProd(c.id); const h = [...document.querySelectorAll('#prodv h2')].map(e => e.textContent).join('|'); return { h, alt: !!a, oxi: prodSuggest(c).oxi.every(y => y.c === 'Oxidanty' && y.b === c.b), ownNot: !prodSuggest(c).oxi.some(y => y.id === c.id) }; });
+ok(/K farbe sa hodí oxidant/.test(sg.h) && /Rukavice a pomôcky/.test(sg.h) && sg.oxi && sg.ownNot, 'stránka farby odporúča oxidant rovnakej značky a rukavice');
+ok(sg.alt, 'produkty s iným balením majú odporúčanie väčšieho balenia');
 await b.close();
 if (fails) { console.error(fails + ' testov zlyhalo'); process.exit(1); }
 
