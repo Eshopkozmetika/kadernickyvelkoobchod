@@ -726,6 +726,9 @@ if (pr) {
   ok((await p.locator('#pbc').count()) === 1 && (await p.locator('#pbe').count()) === 1 && (await p.locator('#pbz').count()) === 1, 'pruh má tri tlačidlá: Do košíka, Upraviť akciu, Zrušiť akciu');
   await p.click('#pbe');
   ok(await p.locator('#promostrip .ppn').count() === 1 && await p.locator('#pbar:not([hidden])').count() === 0, 'Upraviť akciu otvorí panel a pruh sa schová');
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
+  ok(await p.locator('#pbar:not([hidden])').count() === 1 && await p.locator('#pbar #pbz').count() === 1, 'otvorená akcia: po posune mimo panela sa pod menu ukáže pruh s tlačidlami akcie');
+  await p.evaluate(() => window.scrollTo(0, 0));
   await p.click('#ppx');
 }
 
