@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-const url = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site/index.html');
+const url = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site/index.html') + '?katalog=1';
 const launch = process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME, args: ['--no-sandbox'] } : {};
 const b = await chromium.launch(launch);
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
@@ -13,7 +13,7 @@ const txt = s => p.locator(s).innerText();
 const level = n => p.click(`#viewseg [data-l="${n}"]`);
 const nP = (f = 'true') => p.evaluate(`P.filter(x => canSeeProd(x) && (${f})).length`);
 const admTab = async k => { await p.evaluate(x => admTab(x), k); };
-const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.click('#vc'); } else if (['promo','colors','train'].includes(k)) await p.evaluate(x => go(x), k); else await p.click(`#menu [data-go="${k}"]`); };
+const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.evaluate(() => { S.showcat = true; redrawProducts(); }); await p.click('#vc'); } else if (['promo','colors','train'].includes(k)) await p.evaluate(x => go(x), k); else await p.click(`#menu [data-go="${k}"]`); };
 
 // 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
 ok((await p.locator('#grid .card').count()) === (await nP()) && (await nP()) > 400, 'návštevník vidí celý katalóg z Money (skladom, 400+ produktov)');
@@ -769,7 +769,7 @@ if (pr) {
 
 /* odhad dodania na karte */
 await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
-ok(await p.locator('#grid .card .im .dlvb').count() > 0 && /Dodáme do \d+\. \d+\./.test(await txt('#grid .card .im .dlvb')) && await p.locator('#grid .card .row .dlv:visible').count() === 0, 'karta ukáže dodanie len v rohu obrázka, bez ďalšieho riadku');
+ok(await p.locator('#grid .card .row .dlv:visible').count() > 0 && /Dodáme do \d+\. \d+\./.test(await txt('#grid .card .row .dlv')) && await p.locator('#grid .card .im .dlvb:visible').count() === 0, 'karta ukáže dodanie v 1. riadku vedľa ceny (na mobile sa neukazuje)');
 await p.evaluate(() => { S.view = 'table'; redrawProducts(); });
 ok(await p.locator('#tb .dlvz').count() > 0 && /Dodáme do \d+\. \d+\./.test(await txt('#tb .dlvz')), 'zoznam ukáže dodanie pod cenou');
 await p.evaluate(() => { S.view = 'cards'; redrawProducts(); });
@@ -831,7 +831,13 @@ const rawHtml = (await import('node:fs')).readFileSync(new URL(url).pathname, 'u
 ok(!/Ukážka, ako bude vyzerať sekcia Frontoffice|Audit a plán nového e-shopu|Schvaľovanie salónov/.test(rawHtml) && /<section id="s-admin"><\/section>/.test(rawHtml), 'verejný index.html neobsahuje administráciu ani audit (načíta sa z panel/admin.js)');
 ok((await p.evaluate(() => document.getElementById('s-admin').innerHTML.length)) > 10000, 'panel administrácie sa po načítaní naplní');
 await p.evaluate(() => { setLevel(0); go('shop'); });
-ok(await p.evaluate(() => { const h = document.getElementById('hero-reg'); return !!h && /Zaregistrovať salón/.test(h.textContent) && /maloobchodn/.test(h.parentNode.textContent); }), 'úvod má tlačidlo „Zaregistrovať salón“ a zmienku o maloobchode');
+ok(await p.evaluate(() => { const h = document.getElementById('hero-reg'); return !!h && /Registrovať profesionálny účet/.test(h.textContent) && /maloobchodn/.test(h.parentNode.parentNode.textContent); }), 'úvod má tlačidlo „Registrovať profesionálny účet“ a zmienku o maloobchode');
+await p.goto(url.replace('?katalog=1', '')); await p.waitForTimeout(400);
+ok(await p.evaluate(() => { const n = document.querySelectorAll('#grid .card').length; return n > 0 && n <= 8 && !document.getElementById('homemore').hidden; }), 'úvod ukazuje len krátky výber produktov a tlačidlo „Všetky produkty“');
+ok(await p.evaluate(() => getComputedStyle(document.querySelector('#prod .facets')).display === 'none'), 'na úvode sa nezobrazujú filtre obchodu');
+await p.click('#allprod');
+ok(await p.evaluate(() => document.querySelectorAll('#grid .card').length) === await p.evaluate(() => P.filter(canSeeProd).length), 'tlačidlo „Všetky produkty“ otvorí celý obchod');
+await p.goto(url);
 ok(await p.evaluate(() => unitOnce('Oxidant 6 % 1000 ml ml') === 'Oxidant 6 % 1000 ml' && unitOnce('Maska 500 g g') === 'Maska 500 g' && unitOnce('Šampón 250 ml') === 'Šampón 250 ml'), 'zdvojená jednotka („ml ml“) sa v názvoch opraví');
 await p.evaluate(() => setLevel(2));
 const sg = await p.evaluate(() => { const c = P.filter(x => x.c === 'Farby' && prodSuggest(x).oxi.length && prodSuggest(x).gl.length)[0]; const a = P.filter(x => prodSuggest(x).alt.length)[0]; openProd(c.id); const h = [...document.querySelectorAll('#prodv h2')].map(e => e.textContent).join('|'); return { h, alt: !!a, oxi: prodSuggest(c).oxi.every(y => y.c === 'Oxidanty' && y.b === c.b), ownNot: !prodSuggest(c).oxi.some(y => y.id === c.id) }; });
