@@ -565,6 +565,7 @@ body.lg .top .wrap>span{display:inline!important}body.lg .top .wrap{justify-cont
 
 <div id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"></div></div>
 <div class="dock" id="dock" hidden><div class="wrap"><div aria-live="polite"><strong id="dn">0 ks</strong> · <span id="dt">0,00 €</span></div><button class="btn s g" id="dshow" type="button">Do košíka</button></div></div>
+<div class="wrap" id="advfoot"></div>
 <footer class="f" id="foot"><div class="wrap"><a href="/kontakt.html">Kontakt</a> · <a href="/o-nas.html">O nás</a></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
@@ -2632,7 +2633,7 @@ function go(p){
   Array.prototype.forEach.call(document.querySelectorAll('[data-atab]'),function(b){b.onclick=function(){go(b.getAttribute('data-atab'))}});
   if(CATKEY&&p==='shop'){var mc=(CATKEY==='brands'&&S.brand!=='Všetky'&&$('menu').querySelector('[data-brand="'+S.brand+'"]'))||$('menu').querySelector('[data-cat="'+CATKEY+'"]');if(mc)mc.setAttribute('aria-current','true')}
   drawMenu();
-  if(p==='cart')cartUI();if(p==='sol')solUI();if(p==='prod')drawProd();if(p==='promo')drawPromo();if(p==='colors')drawColors();
+  advFoot();if(p==='cart')cartUI();if(p==='sol')solUI();if(p==='prod')drawProd();if(p==='promo')drawPromo();if(p==='colors')drawColors();
   window.scrollTo(0,0);
   syncUrl();
 }
@@ -2931,19 +2932,19 @@ function solUI(){
   d.secs.forEach(function(sc){var l=pkList(sc[0]);if(!l.length)return;
     var sec=document.createElement('section');sec.className='sols';sec.innerHTML='<h2>'+esc(pkCfg(sc[0]).h)+'</h2><p class="solsd">'+esc(sc[1])+'</p><div class="grid"></div>';
     var g=sec.querySelector('.grid');l.forEach(function(x){g.appendChild(mkCard(x))});C.appendChild(sec)});
-  var dd=document.createElement('div');dd.innerHTML=adviceHtml();C.appendChild(dd.firstChild);adviceBind(C);
   $('sol-back').onclick=function(e){e.preventDefault();goHome()};
   Array.prototype.forEach.call(C.querySelectorAll('[data-sb]'),function(b){b.onclick=function(){var br=b.getAttribute('data-sb');S.showcat=true;S.brand=br;S.cat='Všetky';go('shop');chips();redrawProducts()}});
 }
 function solBanners(){return '<section class="hsol"><h2>Profesionálne riešenia</h2><div class="hsolg">'+SOLS.map(function(d){return '<a href="#" class="hsolc" data-sol="'+d.id+'"><span class="hsi"><img src="'+d.img+'" alt="'+esc(d.t)+'" loading="lazy"></span><span class="hsb"><strong>'+esc(d.t)+'</strong><span>'+esc(d.s)+'</span><em>'+esc(d.btn)+' →</em></span></a>'}).join('')+'</div></section>'}
 function adviceHtml(){return '<section class="advice"><div class="adl"><h2>Potrebujete poradiť s výberom?</h2><p>Pomôžeme vám s výberom produktov, farieb a oxidantov.</p></div><div class="adm"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .6 3.6 1 1 0 0 1-.25 1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><div><a class="adt" href="tel:+421905884942">0905 884 942</a><span>Po–Pi 10:00–16:00</span></div></div><a class="btn o adb" href="/kontakt.html">Kontaktovať nás</a></section>'}
 function adviceBind(r){}
+function advFoot(){var a=$('advfoot');if(!a)return;if(!a.firstChild)a.innerHTML=adviceHtml();a.hidden=CUR==='admin'||CUR==='audit'}
 function homeExtra(){var H=$('homex');if(!H)return;
   var hm=homeMode();H.hidden=!hm;if(!hm)return;
   var sig=S.level+'|'+P.length+'|'+JSON.stringify(PK);
   if(H.getAttribute('data-l')!==sig||!H.firstChild){
     H.setAttribute('data-l',sig);
-    H.innerHTML=solBanners()+'<section class="hx2" id="hx2"><h2>Doplňte svoj salón</h2><p class="prodsub" style="margin-top:0">Styling, kefy a každodenné pomôcky, ktoré sa v salóne míňajú.</p><div class="grid" id="hx2g"></div></section>'+(S.level===2?regBand():'')+adviceHtml();
+    H.innerHTML=solBanners()+'<section class="hx2" id="hx2"><h2>Doplňte svoj salón</h2><p class="prodsub" style="margin-top:0">Styling, kefy a každodenné pomôcky, ktoré sa v salóne míňajú.</p><div class="grid" id="hx2g"></div></section>'+(S.level===2?regBand():'');
     var skip={};pkList('home1').forEach(function(x){skip[x.id]=1});
     var g=$('hx2g');pkList('home2',skip).forEach(function(x){g.appendChild(mkCard(x))});
     if(!g.firstChild)$('hx2').hidden=true;
