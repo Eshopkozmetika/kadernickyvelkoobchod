@@ -135,6 +135,20 @@ ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.length
 // 10) úvodná stránka schváleného kaderníka: akcie, značky, zoznamy, posledná objednávka
 await p.goto(url); await level(2); await go('shop');
 ok(await p.locator('.hak3c').count() === 2, 'akcie sú v rade (2 karty)');
+
+await p.click('#logo');
+ok((await p.locator('#homex .hsolc').count()) === 3 && /Vybaviť farebný servis/.test(await txt('#homex')) && /Vybrať starostlivosť/.test(await txt('#homex')) && /Zostaviť stylingový servis/.test(await txt('#homex')), 'úvod: tri bannery Profesionálne riešenia s tlačidlami');
+ok((await p.locator('#hx2g .card').count()) === 8, 'úvod: Doplňte svoj salón ukazuje 8 produktov');
+ok(await p.evaluate(() => { const a = [...document.querySelectorAll('#grid .card h3')].map(x => x.textContent); const b = [...document.querySelectorAll('#hx2g .card h3')].map(x => x.textContent); return b.every(x => a.indexOf(x) < 0); }), 'Doplňte svoj salón neopakuje produkty z prvého výberu');
+ok(/0905 884 942/.test(await txt('#homex .advice')) && (await p.locator('#homex .advice a[href="/kontakt.html"]').count()) === 1, 'úvod: blok Potrebujete poradiť s telefónom 0905 884 942 a kontaktom');
+await p.click('#homex .hsolc >> nth=0');
+ok(await p.evaluate(() => CUR === 'sol' && /riesenia\/kolorista/.test(location.hash + location.pathname)) && (await p.locator('#sol-c .sols').count()) === 3 && (await p.locator('#sol-c .card').count()) >= 12, 'stránka riešenia: koloristické vybavenie má 3 sekcie s produktmi a vlastnú adresu');
+ok((await p.locator('#sol-c [data-sb]').count()) === 4 && /Vyberte farebný systém/.test(await txt('#sol-c')), 'stránka koloristu: výber farebného systému');
+await p.evaluate(() => { PK = { 'kol-oxi': { n: 2, ids: ['nie-je-taky-kod', 'k012085', 'k031219', 'k010098'] } }; solUI(); });
+ok((await p.locator('#sol-c .sols >> nth=0').locator('.card').count()) === 2, 'výber s rezervou: neexistujúci alebo vypredaný kód sa preskočí a doplní sa ďalší');
+await p.evaluate(() => { PK = {}; go('admin'); admTab('picks'); });
+ok((await p.locator('#ad-picks [data-pk]').count()) === 12, 'administrácia: záložka Výbery produktov ukazuje 12 výberov');
+await p.evaluate(() => { go('shop'); goHome(); });
 await p.click('#logo');
 ok((await p.locator('#grid .card').count()) === 8 && !(await p.locator('#homemore').isVisible()) && /Nakupujete pravidelne/.test(await txt('#rband')), 'po prihlásení: 8 produktov Puring, bez tlačidla Všetky produkty, pás Nakupujete pravidelne');
 ok(await p.locator('#repeat').count() === 1 && await p.locator('#lists .lcard').count() === 2, 'po prihlásení: posledná objednávka a uložené zoznamy (ukážka)');
