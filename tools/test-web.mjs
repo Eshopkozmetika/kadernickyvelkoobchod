@@ -134,13 +134,23 @@ ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.length
 
 // 10) úvodná stránka schváleného kaderníka: akcie, značky, zoznamy, posledná objednávka
 await p.goto(url); await level(2); await go('shop');
-ok(await p.locator('.pcards .pcard').count() === 2, 'akcie sú v rade (2 karty)');
+ok(await p.locator('.hak3c').count() === 2, 'akcie sú v rade (2 karty)');
+await p.click('#logo');
+ok((await p.locator('#grid .card').count()) === 8 && !(await p.locator('#homemore').isVisible()) && /Nakupujete pravidelne/.test(await txt('#rband')), 'po prihlásení: 8 produktov Puring, bez tlačidla Všetky produkty, pás Nakupujete pravidelne');
+ok(await p.locator('#repeat').count() === 1 && await p.locator('#lists .lcard').count() === 2, 'po prihlásení: posledná objednávka a uložené zoznamy (ukážka)');
+await p.evaluate(() => { LAST.splice(0); Object.keys(LISTS).forEach(k => delete LISTS[k]); setLevel(2); go('shop'); });
+ok(await p.locator('#repeat').count() === 0 && await p.locator('#lists .lcard').count() === 0 && /Zatiaľ nemáte uložený zoznam/.test(await txt('.hlist')), 'nový zákazník bez histórie: žiadne tlačidlo poslednej objednávky ani veľká prázdna sekcia');
+await p.goto(url); await level(2); await go('shop');
+await p.evaluate(() => { setLevel(0); go('shop'); });
 ok((await p.locator('#hbr .hbl button').count()) === 10, 'na úvode je 10 veľkých tlačidiel značiek');
 ok(/no yellow/i.test(await txt('#hbr')) && /oro therapy/i.test(await txt('#hbr')) && /puring/i.test(await txt('#hbr')), 'tlačidlá značiek: No Yellow, Oro Therapy a Puring sú samostatné');
+await p.evaluate(() => { setLevel(2); go('shop'); });
 await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
 ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.filter(x => x.b === 'HC Laboratory').length)), 'klik na značku HC Laboratory ukáže jej produkty');
 ok(await p.locator('#chips').isHidden(), 'duplicitné chipy značiek sú pre schváleného skryté');
+await p.evaluate(() => { setLevel(0); go('shop'); });
 ok(/nevitaly/i.test(await txt('#hbr')), 'značky ostávajú viditeľné');
+await p.evaluate(() => { setLevel(2); go('shop'); });
 await p.locator('#grid .card').first().getByText('Do košíka').click();
 await p.click('#savelist'); await p.fill('#sl-n', 'Môj test'); await p.click('#slf button[type=submit]');
 ok(/Môj test/.test(await txt('#lists')), 'košík sa dá uložiť ako zoznam');
