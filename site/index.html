@@ -447,7 +447,7 @@ select,input[type=text],input[type=number].n{height:44px;padding:0 10px;border:1
 
 <div id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"></div></div>
 <div class="dock" id="dock" hidden><div class="wrap"><div aria-live="polite"><strong id="dn">0 ks</strong> · <span id="dt">0,00 €</span></div><button class="btn s g" id="dshow" type="button">Do košíka</button></div></div>
-<footer class="f" id="foot"></footer>
+<footer class="f" id="foot"><div class="wrap"><a href="/kontakt.html">Kontakt</a> · <a href="/o-nas.html">O nás</a></div></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="panel/admin.js?v=1"></script>
@@ -3656,7 +3656,7 @@ function hfApply(){
     var leg=[];if(HF.sel)leg.push('Predávajúci: '+esc(HF.sel)+(HF.adr?' · '+esc(HF.adr):''));if(HF.ico)leg.push('IČO: '+esc(HF.ico));if(HF.dic)leg.push('DIČ: '+esc(HF.dic));if(HF.icd)leg.push('IČ DPH: '+esc(HF.icd));if(HF.reg)leg.push(esc(HF.reg));
     f.innerHTML='<div class="wrap"><div class="fgrid"><div><h3>'+esc(HF.fa)+'</h3><p style="margin:0 0 12px;line-height:1.6">'+esc(HF.ft)+'</p>'+(HF.mail?'<a href="mailto:'+esc(HF.mail)+'" style="color:#fff;font-weight:600">'+esc(HF.mail)+'</a>':'')+(HF.tel?'<span style="display:block;color:#fff;font-weight:600;padding:4px 0">'+esc(HF.tel)+'</span>':'')+'<span style="display:block;padding:4px 0">'+esc([HF.adr,HF.hod].filter(Boolean).join(' · '))+'</span></div>'
       +[1,2,3].map(function(i){return '<div><h3>'+esc(HF['c'+i])+'</h3>'+hfLinks(HF['l'+i])+'</div>'}).join('')+'</div>'
-      +(chips?'<div class="fchips">'+chips+'</div>':'')+'<div class="flegal">'+(leg.length?leg.join(' · ')+'<br>':'')+'© '+(new Date().getFullYear())+' '+esc(HF.cp)+'</div></div>'}
+      +(chips?'<div class="fchips">'+chips+'</div>':'')+'<div class="flegal"><a href="/kontakt.html" style="color:inherit">Kontakt</a> · <a href="/o-nas.html" style="color:inherit">O nás</a><br>'+(leg.length?leg.join(' · ')+'<br>':'')+'© '+(new Date().getFullYear())+' '+esc(HF.cp)+'</div></div>'}
 }
 document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-hfgo]');if(x){e.preventDefault();hfGo(x.getAttribute('data-hfgo'))}});
 function hfForm(){
