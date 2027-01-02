@@ -2701,7 +2701,7 @@ function wcApply(c){
   }
 }
 function wcLoad(){
-  return fetch(WC.base,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){wcApply(c);renderAll();if($('ad-menu'))admDrawMenu();if($('rules'))adminUI()}).catch(function(){})
+  return fetch(WC.base,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(c){wcApply(c);if(LVH&&c)kvPut('wc',c);renderAll();if($('ad-menu'))admDrawMenu();if($('rules'))adminUI()}).catch(function(){})
 }
 /* uloženie do Lovare (vyžaduje prihlásenie admina; inak sa pošle na prihlásenie v záložke Obchodníci) */
 function wcSave(part,hlaska){
@@ -3958,7 +3958,7 @@ function lvUI(){var st=document.getElementById('lv-st');if(!st)return;
   st.textContent=LV.ok?('Napojené. Z Lovare sa prepojilo '+LV.n+' z '+LV.total+' produktov, stav z '+LV.t.toLocaleTimeString('sk-SK')+'.'):('Údaje z Lovare sa nepodarilo načítať'+(LV.err?' ('+LV.err+')':'')+'. Web používa stav z Money.')}
 function lvLoad(){
   return fetch(LV.url,{cache:'no-store',headers:(typeof RP!=='undefined'&&RP.tok)?(S.repClient?{Authorization:'Bearer '+RP.tok,'X-Klient':S.repClient}:{Authorization:'Bearer '+RP.tok}):(typeof AU!=='undefined'&&AU.tok)?{Authorization:'Bearer '+AU.tok}:{}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-    .then(function(d){lvApply(d);renderAll();lvUI()}).catch(function(e){LV.err=String(e&&e.message||e);lvUI()});
+    .then(function(d){lvApply(d);if(LVH&&!((typeof RP!=='undefined'&&RP.tok)||(typeof AU!=='undefined'&&AU.tok)))kvPut('offer',d);renderAll();lvUI()}).catch(function(e){LV.err=String(e&&e.message||e);lvUI()});
 }
 (function(){var b=document.getElementById('lv-go');if(b)b.addEventListener('click',function(){var st=document.getElementById('lv-st');if(st)st.textContent='Načítavam…';lvLoad()})})();
 
@@ -4054,7 +4054,11 @@ function scApply(d){
   (d&&d.pages||[]).forEach(function(p){if(p&&p.slug&&p.title)INFO[p.slug]=[p.title,p.content||'']});
   SC.blocks=(d&&d.blocks||[]).filter(function(b){return b&&b.type});SC.ok=true;
   hfApply();scBlocks()}
-function scLoad(){return fetch(SC.url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(scApply).catch(function(){})}
+/* rýchla vyrovnávacia pamäť v prehliadači (IndexedDB): posledná ponuka sa ukáže hneď, čerstvá sa dotiahne na pozadí */
+function kvIdb(){return new Promise(function(ok,no){try{var q=indexedDB.open('kvo-cache',1);q.onupgradeneeded=function(){q.result.createObjectStore('c')};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}}catch(e){no(e)}})}
+function kvGet(k){return kvIdb().then(function(db){return new Promise(function(ok){var r=db.transaction('c').objectStore('c').get(k);r.onsuccess=function(){ok(r.result)};r.onerror=function(){ok(null)}})}).catch(function(){return null})}
+function kvPut(k,v){return kvIdb().then(function(db){db.transaction('c','readwrite').objectStore('c').put(v,k)}).catch(function(){})}
+function scLoad(){return fetch(SC.url,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){scApply(d);if(LVH&&d)kvPut('sc',d)}).catch(function(){})}
 hfApply();
 /* ===== Skutočné prihlásenie a registrácia cez Lovare (len na našej doméne; inde ostáva ukážka) ===== */
 var AU={base:'https://lovare.sk/api/site-content/kadernickyvelkoobchod/account/',tok:null,me:null};
@@ -4141,7 +4145,10 @@ function auStart(){
   if(v)return auCall('verify',{t:v}).then(function(j){return auLogged(j,'E-mail je overený. Ste prihlásený.')}).catch(function(x){openDlg('<h2 id="dlgt" style="font-size:24px;margin-bottom:8px">Overenie sa nepodarilo</h2><p>'+esc(x.message)+'</p><button class="btn o" type="button" id="ox">Zavrieť</button>');$('ox').onclick=closeDlg});
   if(r){auNewPw(r);return Promise.resolve()}
   return auMe().then(function(){return RP.tok?rpLoad():0})}
-(function(){var e=document.getElementById('seo-static');if(e)e.remove()})();renderAll();go('shop');lvUI();if(LVH){if(!document.getElementById('bootcv')){var bc=document.createElement('div');bc.id='bootcv';bc.style.cssText='position:fixed;inset:0;z-index:99999;background:#f7f5f0;display:flex;align-items:center;justify-content:center;font:600 16px Georgia,serif;color:#1c1c1c';bc.textContent='Načítavam…';document.body.appendChild(bc)}var bdone=function(){var e=document.getElementById('bootcv');if(e)e.remove()};setTimeout(bdone,8000);Promise.all([wcLoad(),scLoad(),(AU.tok||(typeof RP!=='undefined'&&RP.tok))?auStart().then(function(){return lvLoad()}):Promise.all([auStart(),lvLoad()])].map(function(p){return Promise.resolve(p).catch(function(){})})).then(function(){renderAll();bdone()})}
+(function(){var e=document.getElementById('seo-static');if(e)e.remove()})();renderAll();go('shop');lvUI();if(LVH){if(!document.getElementById('bootcv')){var bc=document.createElement('div');bc.id='bootcv';bc.style.cssText='position:fixed;inset:0;z-index:99999;background:#f7f5f0;display:flex;align-items:center;justify-content:center;font:600 16px Georgia,serif;color:#1c1c1c';bc.textContent='Načítavam…';document.body.appendChild(bc)}var bdone=function(){var e=document.getElementById('bootcv');if(e)e.remove()};setTimeout(bdone,8000);var vis=!(AU.tok||(typeof RP!=='undefined'&&RP.tok));Promise.all([wcLoad(),scLoad(),vis?Promise.all([auStart(),lvLoad()]):auStart().then(function(){return lvLoad()})].map(function(p){return Promise.resolve(p).catch(function(){})})).then(function(){renderAll();bdone()});
+  /* návštevník: posledná uložená ponuka sa vykreslí hneď (bez čakania na sieť); ak ešte nie je, stránka sa ukáže najneskôr za 0,5 s z údajov webu a doplní sa */
+  if(vis){Promise.race([Promise.all([kvGet('offer'),kvGet('wc'),kvGet('sc')]),new Promise(function(r){setTimeout(function(){r(null)},400)})]).then(function(c){
+    if(c&&c[0]&&!LV.ok){try{if(c[1])wcApply(c[1]);if(c[2])scApply(c[2]);lvApply(c[0]);renderAll();lvUI()}catch(e){}bdone()}else if(!LV.ok)setTimeout(bdone,100)})}}
 
 /* ---------- ADRESY (URL) ---------- */
 /* Čisté adresy: /tutto-farby, /farby-a-oxidanty/oxidanty, /produkt/nazov-p12, /akcie ...
