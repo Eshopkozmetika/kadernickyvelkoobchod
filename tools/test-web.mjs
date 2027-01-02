@@ -2,18 +2,22 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-const url = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site/index.html');
+const url = 'file://' + path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site/index.html') + '?katalog=1';
 const launch = process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME, args: ['--no-sandbox'] } : {};
 const b = await chromium.launch(launch);
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/fonts\.g|Failed to load resource/.test(m.text()) && errs.push(m.text()));
 let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'CHYBA') + ' ' + m); if (!c) fails++; };
 await p.goto(url);
+ok(await p.locator('#ckb').isVisible() && /nevyhnutné cookies/.test(await p.locator('#ckb').innerText()) && /Analytické ani marketingové/.test(await p.locator('#ckb').innerText()), 'cookies lišta sa ukáže pri prvej návšteve');
+await p.click('#cko');
+ok(!(await p.locator('#ckb').isVisible()) && (await p.evaluate(() => localStorage.getItem('kvo-cookies'))) === '1', 'cookies lišta po potvrdení zmizne a zapamätá sa');
+ok(/Nakupovanie/.test(await p.locator('#foot').innerText()) && /Môj účet/.test(await p.locator('#foot').innerText()) && /Kontakt/.test(await p.locator('#foot').innerText()) && /Ochrana osobných údajov/.test(await p.locator('#foot').innerText()) && /IČO: 45 523 941/.test(await p.locator('#foot').innerText()), 'pätička: stĺpce Nakupovanie, Môj účet, Kontakt, ochrana údajov a povinné firemné údaje');
 const txt = s => p.locator(s).innerText();
 const level = n => p.click(`#viewseg [data-l="${n}"]`);
 const nP = (f = 'true') => p.evaluate(`P.filter(x => canSeeProd(x) && (${f})).length`);
 const admTab = async k => { await p.evaluate(x => admTab(x), k); };
-const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.click('#vc'); } else if (['promo','colors','train'].includes(k)) await p.evaluate(x => go(x), k); else await p.click(`#menu [data-go="${k}"]`); };
+const go = async k => { if (k === 'shop') { await p.click('#logo'); await p.evaluate(() => { S.showcat = true; redrawProducts(); }); await p.click('#vc'); } else if (['promo','colors','train'].includes(k)) await p.evaluate(x => go(x), k); else await p.click(`#menu [data-go="${k}"]`); };
 
 // 1) návštevník: HC cena verejná, Nevitaly uzamknuté, produkty podľa značiek
 ok((await p.locator('#grid .card').count()) === (await nP()) && (await nP()) > 400, 'návštevník vidí celý katalóg z Money (skladom, 400+ produktov)');
@@ -134,13 +138,40 @@ ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.length
 
 // 10) úvodná stránka schváleného kaderníka: akcie, značky, zoznamy, posledná objednávka
 await p.goto(url); await level(2); await go('shop');
-ok(await p.locator('.pcards .pcard').count() === 2, 'akcie sú v rade (2 karty)');
-ok((await p.locator('#btiles .btile').count()) === (await p.evaluate(() => B.length)), 'dlaždice značiek zodpovedajú zoznamu značiek');
-ok((await txt('#btiles')).includes('Fanola Farby') && (await txt('#btiles')).includes('Nevitaly Farby') && (await txt('#btiles')).includes('Oro Therapy'), 'Fanola Farby, Nevitaly Farby a Oro Therapy sú samostatné značky');
-await p.locator('#btiles .btile', { hasText: 'HC Laboratory' }).click(); await p.click('#vc');
+ok(await p.locator('.hak3c').count() === 2, 'akcie sú v rade (2 karty)');
+
+await p.click('#logo');
+ok((await p.locator('#homex .hsolc').count()) === 3 && /Vybaviť farebný servis/.test(await txt('#homex')) && /Vybrať starostlivosť/.test(await txt('#homex')) && /Zostaviť stylingový servis/.test(await txt('#homex')), 'úvod: tri bannery Profesionálne riešenia s tlačidlami');
+ok((await p.locator('#hx2g .card').count()) === 8, 'úvod: Doplňte svoj salón ukazuje 8 produktov');
+ok(await p.evaluate(() => { const a = [...document.querySelectorAll('#grid .card h3')].map(x => x.textContent); const b = [...document.querySelectorAll('#hx2g .card h3')].map(x => x.textContent); return b.every(x => a.indexOf(x) < 0); }), 'Doplňte svoj salón neopakuje produkty z prvého výberu');
+ok(/0905 884 942/.test(await txt('#advfoot')) && (await p.locator('#advfoot a[href="/kontakt.html"]').count()) === 1 && (await p.locator('.advice').count()) === 1, 'koniec stránky: blok Potrebujete poradiť s telefónom 0905 884 942 a kontaktom (len jeden)');
+await p.evaluate(() => { openInfo('doprava-a-platba'); });
+ok(await p.locator('#advfoot').isVisible() && /0905 884 942/.test(await txt('#advfoot')), 'poradňa je aj na podstránke (info)');
+await p.evaluate(() => { goHome(); });
+await p.click('#homex .hsolc >> nth=0');
+ok(await p.evaluate(() => CUR === 'sol' && /riesenia\/kolorista/.test(location.hash + location.pathname)) && (await p.locator('#sol-c .sols').count()) === 3 && (await p.locator('#sol-c .card').count()) >= 12, 'stránka riešenia: koloristické vybavenie má 3 sekcie s produktmi a vlastnú adresu');
+ok((await p.locator('#sol-c [data-sb]').count()) === 4 && /Vyberte farebný systém/.test(await txt('#sol-c')), 'stránka koloristu: výber farebného systému');
+await p.evaluate(() => { PK = { 'kol-oxi': { n: 2, ids: ['nie-je-taky-kod', 'k012085', 'k031219', 'k010098'] } }; solUI(); });
+ok((await p.locator('#sol-c .sols >> nth=0').locator('.card').count()) === 2, 'výber s rezervou: neexistujúci alebo vypredaný kód sa preskočí a doplní sa ďalší');
+await p.evaluate(() => { PK = {}; go('admin'); admTab('picks'); });
+ok((await p.locator('#ad-picks [data-pk]').count()) === 12, 'administrácia: záložka Výbery produktov ukazuje 12 výberov');
+await p.evaluate(() => { go('shop'); goHome(); });
+await p.click('#logo');
+ok((await p.locator('#grid .card').count()) === 8 && !(await p.locator('#homemore').isVisible()) && /Nakupujete pravidelne/.test(await txt('#rband')), 'po prihlásení: 8 produktov Puring, bez tlačidla Všetky produkty, pás Nakupujete pravidelne');
+ok(await p.locator('#repeat').count() === 1 && await p.locator('#lists .lcard').count() === 2, 'po prihlásení: posledná objednávka a uložené zoznamy (ukážka)');
+await p.evaluate(() => { LAST.splice(0); Object.keys(LISTS).forEach(k => delete LISTS[k]); setLevel(2); go('shop'); });
+ok(await p.locator('#repeat').count() === 0 && await p.locator('#lists .lcard').count() === 0 && /Zatiaľ nemáte uložený zoznam/.test(await txt('.hlist')), 'nový zákazník bez histórie: žiadne tlačidlo poslednej objednávky ani veľká prázdna sekcia');
+await p.goto(url); await level(2); await go('shop');
+await p.evaluate(() => { setLevel(0); go('shop'); });
+ok((await p.locator('#hbr .hbl button').count()) === 10, 'na úvode je 10 veľkých tlačidiel značiek');
+ok(/no yellow/i.test(await txt('#hbr')) && /oro therapy/i.test(await txt('#hbr')) && /puring/i.test(await txt('#hbr')), 'tlačidlá značiek: No Yellow, Oro Therapy a Puring sú samostatné');
+await p.evaluate(() => { setLevel(2); go('shop'); });
+await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
 ok((await p.locator('#grid .card').count()) === (await p.evaluate(() => P.filter(x => x.b === 'HC Laboratory').length)), 'klik na značku HC Laboratory ukáže jej produkty');
 ok(await p.locator('#chips').isHidden(), 'duplicitné chipy značiek sú pre schváleného skryté');
-ok(/Tutto/.test(await txt('#btiles')), 'značky ostávajú viditeľné');
+await p.evaluate(() => { setLevel(0); go('shop'); });
+ok(/nevitaly/i.test(await txt('#hbr')), 'značky ostávajú viditeľné');
+await p.evaluate(() => { setLevel(2); go('shop'); });
 await p.locator('#grid .card').first().getByText('Do košíka').click();
 await p.click('#savelist'); await p.fill('#sl-n', 'Môj test'); await p.click('#slf button[type=submit]');
 ok(/Môj test/.test(await txt('#lists')), 'košík sa dá uložiť ako zoznam');
@@ -151,7 +182,7 @@ ok(/Vložiť do košíka/.test(await txt('#repeatres')), 'posledná objednávka 
 
 // 11) uvítací bonus pri prvej objednávke (od 50 €, s akciou od vyššej hodnoty) a odporúčanie
 await p.goto(url); await level(2); await p.check('#firstchk'); await go('shop');
-await p.click('#btiles .btile:has-text("HC Laboratory")'); await p.click('#vc');
+await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
 await p.locator('#grid .card', { hasText: 'Arganový šampón' }).getByText('Do košíka').click();
 await p.click('#dshow');
 ok(/chýba 42,00 €/.test(await txt('#cartp')), 'bonus: pri 8 € chýba 42,00 € do 50 €');
@@ -213,7 +244,7 @@ ok(/Zadarmo\s*1 ks/.test(await txt('#ppsum')), 'z 3 kusov je pri 2+1 jeden zadar
 const cn0 = Number(await txt('#cn')); await p.click('#ppadd');
 ok(Number(await txt('#cn')) === cn0 + 1, 'akcia 2+1 sa pridá do košíka ako jeden riadok');
 // 13) pokladňa: doručenie, platba, odporúčania, odoslanie
-await p.goto(url); await level(2); await p.click('#btiles .btile:has-text("Tutto")'); await p.click('#vc');
+await p.goto(url); await level(2); await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'Tutto Farby'); await p.click('#vc');
 await p.locator('#grid .card').nth(1).getByText('Do košíka').click(); await p.click('#dshow');
 ok(await p.locator('#upgrid .up').count() > 0, 'pokladňa ponúka odporúčané produkty (upsell)');
 ok(await p.locator('input[name=dlv]').count() === 3 && await p.locator('input[name=pay]').count() >= 3, 'pokladňa ponúka výber doručenia a platby');
@@ -225,7 +256,7 @@ ok(/výdajné miesto/i.test(await txt('#oerr')) && /podmienk/i.test(await txt('#
 await p.fill('#o-pick', 'Test výdajňa'); await p.press('#o-pick', 'Tab'); await p.check('#o-ok'); await p.click('#osend');
 ok(/UKAZKA-/.test(await txt('#odone')), 'objednávka sa odošle (ukážka)');
 // 14) darček od sumy, kupón, odmena za odporúčanie
-await p.goto(url); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")'); await p.click('#vc');
+await p.goto(url); await level(2); await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
 const oil = p.locator('#grid .card', { hasText: 'revitalizačná' });
 await oil.getByText('Do košíka').click(); await oil.locator('input[type=number]').fill('3'); await oil.locator('input[type=number]').press('Tab');
 await p.click('#dshow');
@@ -241,7 +272,7 @@ await p.fill('#o-cp', 'neexistuje'); await p.click('#cpgo');
 ok(/nenašiel/.test(await txt('#cpmsg')), 'neplatný kupón dá chybu');
 await p.evaluate(() => { REFS[0].st = 'Odmena pripísaná'; cartUI(); });
 ok(await p.locator('#cksum [data-w]').count() === 1, 'odmena za odporúčanie sa objaví ako kupón v pokladni');
-ok(/nad 79 €/.test(await txt('.top')), 'horná lišta ukazuje hranicu 79 €');
+ok(await p.evaluate(() => { const a = [...document.querySelectorAll('.fsv')]; return a.length > 0 && a.every(e => e.textContent === '79'); }), 'hranica dopravy zdarma (79 €) sa ukazuje v pätičke a na úvode');
 ok(await p.evaluate(() => shipCost(60, null) === 4.99 && shipCost(78.99, null) === 4.99 && shipCost(79, null) === 0), 'doprava: do 79 € stojí 4,99 €, od 79 € je zadarmo');
 ok(/Spolu s dopravou/.test(await txt('#cksum')) && /Doprava: [^\n]*\s*zadarmo/.test(await txt('#cksum')), 'pokladňa ukáže dopravu a celkovú sumu s dopravou');
 await p.evaluate(() => { SHIPFEE = 6.5; FREESHIP = 200; ckUI(); });
@@ -255,6 +286,7 @@ await go('colors');
 ok(await p.locator('#fm .cl').first().isVisible() && /\d/.test(await p.locator('#fm .cl').first().innerText()), 'v tabuľke odtieňov sú vľavo viditeľné základné čísla riadkov');
 // 16) odporúčanie e-mailom a kupón 20 € od nákupu 150 €
 await p.goto(url); await level(2);
+await p.evaluate(() => { document.querySelector('.hdet').open = true; });
 ok(/20,00 €/.test(await txt('#myrefs').catch(() => '') + await p.locator('body').innerText()) && /od 150,00 €/.test(await p.locator('body').innerText()), 'odporúčanie: odmena 20 € a uplatnenie od 150 € sú vidieť');
 await p.fill('#inv-em', 'zle'); await p.click('#invsend');
 ok(/platný e-mail/.test(await txt('#invmsg')), 'pozvánka vyžaduje platný e-mail');
@@ -262,7 +294,7 @@ await p.fill('#inv-em', 'kolega@salon.sk'); await p.click('#invsend');
 ok(/odošle na kolega@salon.sk/.test(await txt('#invmsg')) && /Pozvánka odoslaná/.test(await txt('#myrefs')), 'pozvánka s kódom sa odošle e-mailom a eviduje');
 ok(/UIVANY-7K2/.test(await p.locator('#invprev').textContent()), 'e-mail obsahuje zľavový kód');
 await p.evaluate(() => { REFS[0].st = 'Odmena pripísaná'; });
-await p.click('#btiles .btile:has-text("HC Laboratory")'); await p.click('#vc');
+await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
 const oil2 = p.locator('#grid .card', { hasText: 'revitalizačná' });
 await oil2.getByText('Do košíka').click(); await oil2.locator('input[type=number]').fill('3'); await oil2.locator('input[type=number]').press('Tab');
 await p.click('#dshow'); await p.click('#cksum [data-w]');
@@ -271,7 +303,7 @@ await go('shop'); await p.locator('#grid .card', { hasText: 'revitalizačná' })
 await p.click('#dshow'); await p.click('#cksum [data-w]');
 ok(await p.evaluate(() => { const z = orderLines().filter(x => x.typ === 'zľava'); return z.length === 1 && z[0].spolu === -20; }), 'odmena 20 € sa uplatní pri nákupe od 150 € ako riadok so zľavou');
 // 17) karta produktu a detail
-await p.goto(url); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")'); await p.click('#vc');
+await p.goto(url); await level(2); await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
 const c0 = p.locator('#grid .card', { hasText: 'revitalizačná' });
 ok(/Kód: 019028/.test(await c0.innerText()) && !/100 ml\s*$/m.test(await c0.locator('.row').innerText()), 'karta ukazuje kód výrobku (bez ceny za 100 ml a bez dátumu dodania)');
 await c0.locator('h3').click();
@@ -282,13 +314,13 @@ ok(await p.locator('#prel .up').count() >= 1, 'detail ponúka ďalšie produkty 
 await p.click('#pb1');
 ok(await p.locator('#grid .card').count() >= 1 && /Tabuľka|Karty/.test(await p.locator('body').innerText()), 'drobienková navigácia vedie späť na značku');
 // 18) množstvo na karte pred pridaním
-await p.goto(url); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")'); await p.click('#vc');
+await p.goto(url); await level(2); await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
 const c1 = p.locator('#grid .card', { hasText: 'Thermo Protect' });
 await c1.getByRole('button', { name: /Viac/ }).click(); await c1.getByRole('button', { name: /Viac/ }).click();
 await c1.getByText('Do košíka').click();
 ok(/3 ks/.test(await txt('#dn')), 'na karte sa dá zvoliť množstvo pred pridaním (3 ks)');
 // 19) tlačidlá v detaile: obľúbené, rýchly nákup, poslať známemu
-await p.goto(url); await level(2); await p.click('#btiles .btile:has-text("HC Laboratory")'); await p.click('#vc');
+await p.goto(url); await level(2); await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
 await p.locator('#grid .card', { hasText: 'Thermo Protect' }).locator('h3').click();
 await p.click('#pfav');
 ok(/V obľúbených/.test(await txt('#pfav')) && await p.evaluate(() => (LISTS['Obľúbené produkty'] || []).length === 1), 'do obľúbených sa produkt uloží ako zoznam');
@@ -769,7 +801,7 @@ if (pr) {
 
 /* odhad dodania na karte */
 await p.evaluate(() => { setLevel(2); S.view = 'cards'; redrawProducts(); });
-ok(await p.locator('#grid .card .im .dlvb').count() > 0 && /Dodáme do \d+\. \d+\./.test(await txt('#grid .card .im .dlvb')) && await p.locator('#grid .card .row .dlv:visible').count() === 0, 'karta ukáže dodanie len v rohu obrázka, bez ďalšieho riadku');
+ok(await p.locator('#grid .card .row .dlv:visible').count() > 0 && /Dodáme do \d+\. \d+\./.test(await txt('#grid .card .row .dlv')) && await p.locator('#grid .card .im .dlvb:visible').count() === 0, 'karta ukáže dodanie v 1. riadku vedľa ceny (na mobile sa neukazuje)');
 await p.evaluate(() => { S.view = 'table'; redrawProducts(); });
 ok(await p.locator('#tb .dlvz').count() > 0 && /Dodáme do \d+\. \d+\./.test(await txt('#tb .dlvz')), 'zoznam ukáže dodanie pod cenou');
 await p.evaluate(() => { S.view = 'cards'; redrawProducts(); });
@@ -831,7 +863,13 @@ const rawHtml = (await import('node:fs')).readFileSync(new URL(url).pathname, 'u
 ok(!/Ukážka, ako bude vyzerať sekcia Frontoffice|Audit a plán nového e-shopu|Schvaľovanie salónov/.test(rawHtml) && /<section id="s-admin"><\/section>/.test(rawHtml), 'verejný index.html neobsahuje administráciu ani audit (načíta sa z panel/admin.js)');
 ok((await p.evaluate(() => document.getElementById('s-admin').innerHTML.length)) > 10000, 'panel administrácie sa po načítaní naplní');
 await p.evaluate(() => { setLevel(0); go('shop'); });
-ok(await p.evaluate(() => { const h = document.getElementById('hero-reg'); return !!h && /Zaregistrovať salón/.test(h.textContent) && /maloobchodn/.test(h.parentNode.textContent); }), 'úvod má tlačidlo „Zaregistrovať salón“ a zmienku o maloobchode');
+ok(await p.evaluate(() => { const h = document.getElementById('hero-reg'); return !!h && /Registrovať profesionálny účet/.test(h.textContent) && /maloobchodn/.test(h.parentNode.parentNode.textContent); }), 'úvod má tlačidlo „Registrovať profesionálny účet“ a zmienku o maloobchode');
+await p.goto(url.replace('?katalog=1', '')); await p.waitForTimeout(400);
+ok(await p.evaluate(() => { const n = document.querySelectorAll('#grid .card').length; return n > 0 && n <= 8 && !document.getElementById('homemore').hidden; }), 'úvod ukazuje len krátky výber produktov a tlačidlo „Všetky produkty“');
+ok(await p.evaluate(() => getComputedStyle(document.querySelector('#prod .facets')).display === 'none'), 'na úvode sa nezobrazujú filtre obchodu');
+await p.click('#allprod');
+ok(await p.evaluate(() => document.querySelectorAll('#grid .card').length) === await p.evaluate(() => P.filter(canSeeProd).length), 'tlačidlo „Všetky produkty“ otvorí celý obchod');
+await p.goto(url);
 ok(await p.evaluate(() => unitOnce('Oxidant 6 % 1000 ml ml') === 'Oxidant 6 % 1000 ml' && unitOnce('Maska 500 g g') === 'Maska 500 g' && unitOnce('Šampón 250 ml') === 'Šampón 250 ml'), 'zdvojená jednotka („ml ml“) sa v názvoch opraví');
 await p.evaluate(() => setLevel(2));
 const sg = await p.evaluate(() => { const c = P.filter(x => x.c === 'Farby' && prodSuggest(x).oxi.length && prodSuggest(x).gl.length)[0]; const a = P.filter(x => prodSuggest(x).alt.length)[0]; openProd(c.id); const h = [...document.querySelectorAll('#prodv h2')].map(e => e.textContent).join('|'); return { h, alt: !!a, oxi: prodSuggest(c).oxi.every(y => y.c === 'Oxidanty' && y.b === c.b), ownNot: !prodSuggest(c).oxi.some(y => y.id === c.id) }; });
