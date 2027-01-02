@@ -393,6 +393,11 @@ body.lg .top .wrap>span{display:inline!important}body.lg .top .wrap{justify-cont
 .solb{padding:22px 0 0}.solb h2,.sols h2{font-family:Fraunces,Georgia,serif;font-size:clamp(24px,2.6vw,32px);margin:0 0 10px}.solbs{display:flex;gap:10px;flex-wrap:wrap}
 .sols{padding:26px 0 0}.solsd{margin:0 0 14px;color:var(--mut)}
 @media(max-width:820px){.solh{grid-template-columns:1fr}.solh img{order:-1}}
+.fbr{display:flex;align-items:center;gap:12px;color:#f4ead9}.fbr h3{margin:0;font-size:24px;line-height:1.1}
+.fct{list-style:none;margin:0;padding:0;display:grid;gap:8px}.fct li{display:flex;gap:10px;align-items:flex-start}.fct svg{margin-top:3px;color:#d9c29a}.fct a{color:#fff;text-decoration:none}
+.fbot{display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding:14px 0;margin-top:18px;border-top:1px solid rgba(255,255,255,.18);font-size:14px}.fbl{display:inline-flex;gap:18px;flex-wrap:wrap}
+#ckb{position:fixed;left:14px;right:14px;bottom:14px;z-index:200;max-width:760px;margin:0 auto;background:#1c1a1f;color:#f4ead9;border-radius:10px;padding:14px 18px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 34px rgba(0,0,0,.35);font-size:14px;line-height:1.5}
+#ckb[hidden]{display:none}#ckb p{margin:0;flex:1 1 320px}#ckb a{color:#e8cf9d;text-decoration:underline;cursor:pointer}#ckb .btn{background:#f4ead9;color:#1c1a1f;border-color:#f4ead9}
 /* horná lišta: ostáva len tlačidlo Prihlásiť sa, informácie sú na úvode a v pätičke */
 .top .wrap>span{display:none!important}.top .wrap{justify-content:flex-end!important}
 /* karta produktu: 1. riadok cena + „dodáme do“, 2. riadok množstvo + Do košíka; na mobile všetko v jednom riadku bez „dodáme“ */
@@ -567,6 +572,7 @@ body.lg .top .wrap>span{display:inline!important}body.lg .top .wrap{justify-cont
 <div class="dock" id="dock" hidden><div class="wrap"><div aria-live="polite"><strong id="dn">0 ks</strong> · <span id="dt">0,00 €</span></div><button class="btn s g" id="dshow" type="button">Do košíka</button></div></div>
 <div class="wrap" id="advfoot"></div>
 <footer class="f" id="foot"><div class="wrap"><a href="/kontakt.html">Kontakt</a> · <a href="/o-nas.html">O nás</a></div></footer>
+<div id="ckb" role="region" aria-label="Cookies" hidden><p>Web používa len nevyhnutné cookies a úložisko prehliadača (prihlásenie, košík, nastavenia). Analytické ani marketingové cookies nepoužívame. Písma sa načítavajú zo služby Google Fonts. <a id="ckm">Viac informácií</a></p><button type="button" class="btn s" id="cko">Rozumiem</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="panel/admin.js?v=1"></script>
@@ -3909,10 +3915,10 @@ function wdDraw(){
 function infoHtml(t){var o='',ul=false;String(t).split('\n').forEach(function(l){l=l.trim();if(!l){return}var li=/^[•\-] /.test(l);if(ul&&!li){o+='</ul>';ul=false}if(/^## /.test(l))o+='<h2>'+esc(l.slice(3))+'</h2>';else if(li){if(!ul){o+='<ul>';ul=true}o+='<li>'+esc(l.slice(2))+'</li>'}else o+='<p>'+esc(l).replace(/(https?:\/\/[^\s)]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')+'</p>'});if(ul)o+='</ul>';return o}
 function openInfo(k){if(!INFO[k])return;S.info=k;var i=INFO[k];$('info-c').innerHTML='<h1 class="ah" style="margin-top:8px">'+esc(i[0])+'</h1>'+(i[2]?'<p class="pill" style="margin:0 0 14px">Pracovné znenie pred právnou kontrolou.</p>':'')+infoHtml(i[1]);if(k==='odstupenie-od-zmluvy')wdInit();go('info');window.scrollTo(0,0)}
 /* ===== Hlavička, pätička a baner (nastaviteľné v administrácii) ===== */
-var HFD={top:'Dobierka bez poplatku pri odbere nad {79} €',adr:'Jégeho 10, Bratislava',hod:'Po–Pi 10:00–16:00',tel:'0917 963 024',mail:'info@hairclinic.sk',bon:false,bt:'',bx:'',bb:'',bl:'obchod',fa:'Kadernícky veľkoobchod',ft:'Veľkoobchod s profesionálnou kozmetikou pre kaderníkov a salóny.',fch:'Doprava zadarmo od {79} €, Dobierka, Faktúra po odsúhlasení',c1:'Nakupovanie',c2:'Zákaznícky servis',c3:'Informácie',l1:'Všetky produkty | obchod\nFarby | farby\nAkcie | akcie\nŠkolenia | skolenia',l2:'Kontakt | e-mail\nDoprava a platba | stranka:doprava-a-platba\nReklamačný poriadok | stranka:reklamacny-poriadok',l3:'Obchodné podmienky | stranka:obchodne-podmienky\nOdstúpenie od zmluvy | stranka:odstupenie-od-zmluvy\nOchrana osobných údajov | stranka:ochrana-osobnych-udajov',sel:'HAIR CLINIC, s.r.o.',ico:'45 523 941',dic:'2023033496',icd:'SK2023033496',reg:'Zapísaná v Obchodnom registri Mestského súdu Bratislava III, oddiel Sro, vložka č. 64826/B',cp:'Kadernícky veľkoobchod'};
+var HFD={top:'Dobierka bez poplatku pri odbere nad {79} €',adr:'Jégeho 10, Bratislava',hod:'Po–Pi 10:00–16:00',tel:'0917 963 024',mail:'info@hairclinic.sk',bon:false,bt:'',bx:'',bb:'',bl:'obchod',fa:'Kadernícky veľkoobchod',ft:'Profesionálny partner vášho salónu',fch:'Doprava zadarmo od {79} €, Dobierka, Faktúra po odsúhlasení',c1:'Nakupovanie',c2:'Môj účet',c3:'Informácie',l1:'Všetky produkty | obchod\nDoprava a platba | stranka:doprava-a-platba\nObchodné podmienky | stranka:obchodne-podmienky\nReklamačný poriadok | stranka:reklamacny-poriadok\nOdstúpenie od zmluvy | stranka:odstupenie-od-zmluvy\nŠkolenia | skolenia',l2:'Nákupné zoznamy | zoznamy\nObľúbené produkty | oblubene\nAkcie | akcie\nTabuľka odtieňov | farby',l3:'Ochrana osobných údajov | stranka:ochrana-osobnych-udajov',sel:'HAIR CLINIC, s.r.o.',ico:'45 523 941',dic:'2023033496',icd:'SK2023033496',reg:'Zapísaná v Obchodnom registri Mestského súdu Bratislava III, oddiel Sro, vložka č. 64826/B',cp:'Kadernícky veľkoobchod'};
 var HF=(function(){var o={},k;for(k in HFD)o[k]=HFD[k];try{var s=JSON.parse(localStorage.getItem('kvo-hf-v2')||'{}');for(k in s)if(k in HFD)o[k]=s[k]}catch(e){}return o})();
 function hfT(s){return esc(s).replace(/\{(\d+)\}/g,'<span class="fsv">$1</span>')}
-function hfGo(c){if(/^stranka:/.test(c)){openInfo(c.slice(8));return}var m={obchod:'shop',farby:'colors',akcie:'promo',skolenia:'train'};if(m[c]){if(c==='obchod'){FB=[];FO=[];FU=[];FM=[];FCAT=[];CATKEY=null;S.cat='Všetky';S.brand='Všetky';S.mk=null;S.ms=null;S.q='';if($('q'))$('q').value=''}go(m[c]);if(c==='obchod')redrawProducts();window.scrollTo(0,0)}else if(/^https?:/.test(c))window.open(c,'_blank','noopener')}
+function hfGo(c){if(/^stranka:/.test(c)){openInfo(c.slice(8));return}if(c==='zoznamy'||c==='oblubene'){if(S.level<2){openLogin();return}goHome();setTimeout(function(){var e=$('lists')||$('hlistx');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},60);return}var m={obchod:'shop',farby:'colors',akcie:'promo',skolenia:'train'};if(m[c]){if(c==='obchod'){FB=[];FO=[];FU=[];FM=[];FCAT=[];CATKEY=null;S.cat='Všetky';S.brand='Všetky';S.mk=null;S.ms=null;S.q='';if($('q'))$('q').value=''}go(m[c]);if(c==='obchod')redrawProducts();window.scrollTo(0,0)}else if(/^https?:/.test(c))window.open(c,'_blank','noopener')}
 function hfLinks(txt){return String(txt||'').split('\n').map(function(r){return r.trim()}).filter(Boolean).map(function(r){var a=r.split('|'),n=a[0].trim(),c=(a[1]||'').trim();if(!c)return '<span class="fl off" title="Stránka sa pripravuje">'+esc(n)+'</span>';if(c==='e-mail')return '<a href="mailto:'+esc(HF.mail)+'">'+esc(n)+'</a>';if(/^https?:/.test(c))return '<a href="'+esc(c)+'" target="_blank" rel="noopener">'+esc(n)+'</a>';return '<span class="fl" role="link" tabindex="0" data-hfgo="'+esc(c)+'">'+esc(n)+'</span>'}).join('')}
 function hfApply(){
   var tp=document.querySelector('.top .wrap>span:first-child');if(tp)tp.innerHTML=hfT(HF.top)+'<span class="topx"> · Faktúra nad 100 € po odsúhlasení</span>';
@@ -3921,8 +3927,11 @@ function hfApply(){
   var f=$('foot');if(f){
     var chips=String(HF.fch||'').split(',').map(function(x){return x.trim()}).filter(Boolean).map(function(x){return '<span>'+hfT(x)+'</span>'}).join('');
     var leg=[];if(HF.sel)leg.push('Predávajúci: '+esc(HF.sel)+(HF.adr?' · '+esc(HF.adr):''));if(HF.ico)leg.push('IČO: '+esc(HF.ico));if(HF.dic)leg.push('DIČ: '+esc(HF.dic));if(HF.icd)leg.push('IČ DPH: '+esc(HF.icd));if(HF.reg)leg.push(esc(HF.reg));
-    f.innerHTML='<div class="wrap"><div class="fgrid"><div><h3>'+esc(HF.fa)+'</h3><p style="margin:0 0 12px;line-height:1.6">'+esc(HF.ft)+'</p>'+(HF.mail?'<a href="mailto:'+esc(HF.mail)+'" style="color:#fff;font-weight:600">'+esc(HF.mail)+'</a>':'')+(HF.tel?'<span style="display:block;color:#fff;font-weight:600;padding:4px 0">'+esc(HF.tel)+'</span>':'')+'<span style="display:block;padding:4px 0">'+esc([HF.adr,HF.hod].filter(Boolean).join(' · '))+'</span></div>'
-      +[1,2,3].map(function(i){return '<div><h3>'+esc(HF['c'+i])+'</h3>'+hfLinks(HF['l'+i])+'</div>'}).join('')+'</div>'
+    var ic=function(d){return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex:none"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+    var kt='<div><h3>Kontakt</h3><ul class="fct">'+(HF.adr?'<li>'+ic('M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z')+'<span>'+esc(HF.adr)+'</span></li>':'')+(HF.tel?'<li>'+ic('M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .6 3.6 1 1 0 0 1-.25 1z')+'<a href="tel:'+esc(String(HF.tel).replace(/[^+0-9]/g,''))+'">'+esc(HF.tel)+'</a></li>':'')+(HF.mail?'<li>'+ic('M4 6h16v12H4zM4 7l8 6 8-6')+'<a href="mailto:'+esc(HF.mail)+'">'+esc(HF.mail)+'</a></li>':'')+(HF.hod?'<li>'+ic('M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z')+'<span>'+esc(HF.hod)+'</span></li>':'')+'</ul></div>';
+    f.innerHTML='<div class="wrap"><div class="fgrid"><div><div class="fbr"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h3>'+esc(HF.fa)+'</h3></div><p style="margin:10px 0 0;line-height:1.6">'+esc(HF.ft)+'</p></div>'
+      +[1,2].map(function(i){return '<div><h3>'+esc(HF['c'+i])+'</h3>'+hfLinks(HF['l'+i])+'</div>'}).join('')+kt+'</div>'
+      +'<div class="fbot"><span>'+esc(HF.cp)+'</span><span class="fbl">'+hfLinks(HF.l3)+'</span></div>'
       +(chips?'<div class="fchips">'+chips+'</div>':'')+'<div class="flegal"><a href="/kontakt.html" style="color:inherit">Kontakt</a> · <a href="/o-nas.html" style="color:inherit">O nás</a><br>'+(leg.length?leg.join(' · ')+'<br>':'')+'© '+(new Date().getFullYear())+' '+esc(HF.cp)+'</div></div>'}
 }
 document.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-hfgo]');if(x){e.preventDefault();hfGo(x.getAttribute('data-hfgo'))}});
@@ -4132,6 +4141,9 @@ admInit();
 window.addEventListener('popstate',function(){applyPath(readPath())});
 (function(){var p0=readPath();if(p0&&p0!=='/'){applyPath(p0);if(/^\/stary(\/|$)/.test(p0))p0=pathFromState()||'/';try{history.replaceState({p:p0},'',RT.mode==='path'?RT.base+p0.slice(1):location.pathname+location.search+'#'+p0)}catch(e){}}})();
 STARTED=true;
+(function(){var ok=false;try{ok=localStorage.getItem('kvo-cookies')==='1'}catch(e){}var b=$('ckb');if(!b||ok)return;b.hidden=false;
+  $('cko').onclick=function(){try{localStorage.setItem('kvo-cookies','1')}catch(e){}b.hidden=true};
+  $('ckm').onclick=function(){openInfo('ochrana-osobnych-udajov')}})();
 </script>
 </body>
 </html>
