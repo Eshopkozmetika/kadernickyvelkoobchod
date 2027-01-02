@@ -11,7 +11,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'CHYBA') + ' ' 
 await p.goto(url);
 ok(await p.locator('#ckb').isVisible() && /nevyhnutné cookies/.test(await p.locator('#ckb').innerText()) && /Analytické ani marketingové/.test(await p.locator('#ckb').innerText()), 'cookies lišta sa ukáže pri prvej návšteve');
 await p.click('#cko');
-ok(!(await p.locator('#ckb').isVisible()) && (await p.evaluate(() => localStorage.getItem('kvo-cookies'))) === '1', 'cookies lišta po potvrdení zmizne a zapamätá sa');
+ok(!(await p.locator('#ckb').isVisible()) && (await p.evaluate(() => localStorage.getItem('kvo-cookies'))) === 'all', 'cookies lišta po „Prijať všetko“ zmizne a zapamätá sa');
+ok(await p.locator('#ckd').count() === 1 && await p.locator('#ckn').count() === 1, 'cookies lišta má tlačidlá Podrobnosti, Prijať všetko a Odmietnuť');
 ok(/Nakupovanie/.test(await p.locator('#foot').innerText()) && /Môj účet/.test(await p.locator('#foot').innerText()) && /Kontakt/.test(await p.locator('#foot').innerText()) && /Ochrana osobných údajov/.test(await p.locator('#foot').innerText()) && /IČO: 45 523 941/.test(await p.locator('#foot').innerText()), 'pätička: stĺpce Nakupovanie, Môj účet, Kontakt, ochrana údajov a povinné firemné údaje');
 const txt = s => p.locator(s).innerText();
 const level = n => p.click(`#viewseg [data-l="${n}"]`);
@@ -248,12 +249,17 @@ await p.goto(url); await level(2); await p.evaluate(b => { S.showcat = true; S.b
 await p.locator('#grid .card').nth(1).getByText('Do košíka').click(); await p.click('#dshow');
 ok(await p.locator('#upgrid .up').count() > 0, 'pokladňa ponúka odporúčané produkty (upsell)');
 ok(await p.locator('input[name=dlv]').count() === 3 && await p.locator('input[name=pay]').count() >= 3, 'pokladňa ponúka výber doručenia a platby');
-await p.check('input[name=dlv][value=osobne]');
+ok(await p.locator('input[name=dlv]:checked').count() === 0 && await p.locator('input[name=pay]:checked').count() === 0, 'doručenie ani platba nie sú predvyplnené');
+await p.check('input[name=dlv][value=osobne]', { force: true });
 ok(await p.locator('#o-shop').count() === 1 && await p.locator('input[name=pay][value=dobierka]').count() === 0 || await p.locator('input[name=pay][value=dobierka]').isDisabled(), 'osobný odber: výber predajne, bez dobierky');
-await p.check('input[name=dlv][value=packeta]');
+await p.check('input[name=dlv][value=packeta]', { force: true });
 await p.click('#osend');
-ok(/výdajné miesto/i.test(await txt('#oerr')) && /podmienk/i.test(await txt('#oerr')), 'odoslanie vyžaduje výdajné miesto a súhlas');
-await p.fill('#o-pick', 'Test výdajňa'); await p.press('#o-pick', 'Tab'); await p.check('#o-ok'); await p.click('#osend');
+ok(/Doplňte označené/.test(await txt('#oerr')) && /výdajné miesto/i.test(await txt('#pk-e')) && /platby/i.test(await txt('#pay-e')) && /podmienk/i.test(await txt('#oerr') + await txt('#cksum')), 'bez výberu miesta, platby a súhlasu sa objednávka neodošle a červené hlásenia ukážu, čo chýba');
+await p.evaluate(() => { S.pickPt = { id: '123', name: 'Test výdajňa, Bratislava' }; S.pick = S.pickPt.name; ckUI(); });
+ok(/Test výdajňa/.test(await txt('.pkbox')) && await p.locator('#pkgo').count() === 1, 'vybrané výdajné miesto sa ukáže s tlačidlom Zmeniť');
+await p.locator('label.opt', { hasText: 'Platba kartou' }).click();
+for (const [i, v] of [['o-firm', 'Salón Test'], ['o-ico', '12345678'], ['o-os', 'Jana Test'], ['o-tel', '0900123456'], ['o-em', 'jana@test.sk'], ['o-fa', 'Hlavná 1, 81101 Bratislava']]) if (await p.locator('#' + i).count()) await p.fill('#' + i, v);
+await p.check('#o-ok'); await p.click('#osend');
 ok(/UKAZKA-/.test(await txt('#odone')), 'objednávka sa odošle (ukážka)');
 // 14) darček od sumy, kupón, odmena za odporúčanie
 await p.goto(url); await level(2); await p.evaluate(b => { S.showcat = true; S.brand = b; S.cat = 'Všetky'; chips(); redrawProducts(); }, 'HC Laboratory'); await p.click('#vc');
@@ -274,6 +280,7 @@ await p.evaluate(() => { REFS[0].st = 'Odmena pripísaná'; cartUI(); });
 ok(await p.locator('#cksum [data-w]').count() === 1, 'odmena za odporúčanie sa objaví ako kupón v pokladni');
 ok(await p.evaluate(() => { const a = [...document.querySelectorAll('.fsv')]; return a.length > 0 && a.every(e => e.textContent === '79'); }), 'hranica dopravy zdarma (79 €) sa ukazuje v pätičke a na úvode');
 ok(await p.evaluate(() => shipCost(60, null) === 4.99 && shipCost(78.99, null) === 4.99 && shipCost(79, null) === 0), 'doprava: do 79 € stojí 4,99 €, od 79 € je zadarmo');
+await p.evaluate(() => { S.dlvSet = true; S.paySet = true; ckUI(); });
 ok(/Spolu s dopravou/.test(await txt('#cksum')) && /Doprava: [^\n]*\s*zadarmo/.test(await txt('#cksum')), 'pokladňa ukáže dopravu a celkovú sumu s dopravou');
 await p.evaluate(() => { SHIPFEE = 6.5; FREESHIP = 200; ckUI(); });
 ok(/6,50 €/.test(await txt('#cksum')) && /6,50 €/.test(await txt('#dlvopts, #dlv')), 'zmena ceny dopravy v administrácii sa prejaví v pokladni');
@@ -641,7 +648,7 @@ ok(await p.evaluate(() => REPS[0].clients.length) === 3, 'zamestnanec pridelí k
   /* skutočná objednávka z košíka */
   await p.evaluate(() => { setLevel(2); const x = P.find(q => q.p !== null && q.s > 0 && canOrder(q.b, q.c)); x.lvsku = 'TEST-SKU-1'; S.cart = {}; setLine(x.id, x.n, x.p, 2, ''); go('cart'); });
   await p.fill('#o-firm', 'Salón Test'); await p.fill('#o-ico', '12345678'); await p.fill('#o-os', 'Jana Test'); await p.fill('#o-tel', '0900123456'); await p.fill('#o-em', 'jana@test.sk'); await p.fill('#o-fa', 'Hlavná 1');
-  await p.evaluate(() => { S.dlv = 'kurier'; S.pay = 'dobierka'; ckUI(); });
+  await p.evaluate(() => { S.dlv = 'kurier'; S.pay = 'dobierka'; S.dlvSet = true; S.paySet = true; ckUI(); });
   await p.check('#o-ok'); await p.click('#osend');
   ok((await p.locator('#oerr').innerText()).includes('PSČ'), 'kuriér bez PSČ v adrese salónu sa neodošle');
   await p.fill('#o-fa', 'Hlavná 1, 811 01 Bratislava');
