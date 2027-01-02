@@ -30,9 +30,10 @@ jobs:
         run: |
           set -euo pipefail
           U=https://www.kadernickyvelkoobchod.sk
+          D=$(date -u +%F)
           sed -i "s#<link rel=\"canonical\" href=\"\">#<link rel=\"canonical\" href=\"$U/\">#" site/index.html
           printf 'User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' "$U" > site/robots.txt
-          printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s/</loc></url></urlset>\n' "$U" > site/sitemap.xml
+          printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>%s/</loc><lastmod>%s</lastmod></url><url><loc>%s/kontakt.html</loc><lastmod>%s</lastmod></url><url><loc>%s/o-nas.html</loc><lastmod>%s</lastmod></url></urlset>\n' "$U" "$D" "$U" "$D" "$U" "$D" > site/sitemap.xml
       - name: Kontrola pred odoslaním
         run: |
           set -euo pipefail
